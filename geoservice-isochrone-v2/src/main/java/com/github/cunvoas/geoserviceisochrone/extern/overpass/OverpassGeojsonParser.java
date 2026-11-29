@@ -9,7 +9,12 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 
+import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.LinearRing;
+import org.locationtech.jts.geom.Polygon;
+import org.locationtech.jts.geom.PrecisionModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -20,6 +25,7 @@ import com.github.cunvoas.geoserviceisochrone.extern.overpass.geojsondto.DtoGeoj
 import com.github.cunvoas.geoserviceisochrone.model.opendata.ParkOverpass;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.ParkOverpassRepository;
 
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;
@@ -34,16 +40,20 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class OverpassGeojsonParser extends AbstractOverpassParser {
 
+    private static final GeometryFactory GEOM_FACTORY = new GeometryFactory(new PrecisionModel(), 4326);
+
     @Value("${overpass.parser.batch-size:100}")
     private int batchSize;
 
     private final ObjectMapper objectMapper;
     private final ParkOverpassRepository parkOverpassRepository;
+    private final EntityManager entityManager;
 
     @Autowired
-    public OverpassGeojsonParser(ObjectMapper objectMapper, ParkOverpassRepository parkOverpassRepository) {
+    public OverpassGeojsonParser(ObjectMapper objectMapper, ParkOverpassRepository parkOverpassRepository, EntityManager entityManager) {
         this.objectMapper = objectMapper;
         this.parkOverpassRepository = parkOverpassRepository;
+        this.entityManager = entityManager;
     }
 
     /**
@@ -72,7 +82,8 @@ public class OverpassGeojsonParser extends AbstractOverpassParser {
 
     /**
      * Helper pour parser un fichier Overpass à partir d'un Path.
-     * Accumule les entités par batch de {@code batchSize} avant de les persister via saveAll().
+     * Accumule les entités par batch de {@code batchSize} avant de les persister via saveAll(),
+     * puis flush + clear du persistence context pour libérer la mémoire.
      *
      * <p>Configuration Spring :
      * <pre>
@@ -90,19 +101,22 @@ public class OverpassGeojsonParser extends AbstractOverpassParser {
         List<ParkOverpass> batch = new ArrayList<>(batchSize);
         try (InputStream in = Files.newInputStream(path)) {
             this.parseElements(in, feature -> {
-                ParkOverpass entity = map(feature);
-                batch.add(entity);
+                batch.add(map(feature));
                 if (batch.size() >= batchSize) {
-                    parkOverpassRepository.saveAll(batch);
-                    batch.clear();
+                    saveBatch(batch);
                 }
             });
-            // flush du dernier batch partiel
             if (!batch.isEmpty()) {
-                parkOverpassRepository.saveAll(batch);
-                batch.clear();
+                saveBatch(batch);
             }
         }
+    }
+
+    private void saveBatch(List<ParkOverpass> batch) {
+        parkOverpassRepository.saveAll(batch);
+        entityManager.flush();
+        entityManager.clear();
+        batch.clear();
     }
     
     public void parseEntityFromDirectoryPath(Path path) throws IOException {
@@ -164,45 +178,14 @@ public class OverpassGeojsonParser extends AbstractOverpassParser {
     }
 
     /**
-     * Calcule l'aire géodésique d'un Polygon GeoJSON (en m², WGS84).
+     * Calcule l'aire géodésique d'un Polygon GeoJSON (en m², WGS84), trous déduits.
      */
-    private Double computeGeodeticAreaFromGeoJsonPolygon(List<Object> coordinates) {
-        if (coordinates == null || coordinates.isEmpty()) return null;
+    private Double computeGeodeticAreaFromGeoJsonPolygon(List<?> rings) {
+        if (rings == null || rings.isEmpty()) return null;
         try {
-            List<?> exterior = (List<?>) coordinates.get(0);
-            List<LatLon> latlons = new java.util.ArrayList<>();
-            for (Object pt : exterior) {
-                List<?> coord = (List<?>) pt;
-                double lon = ((Number) coord.get(0)).doubleValue();
-                double lat = ((Number) coord.get(1)).doubleValue();
-                latlons.add(new LatLon(lat, lon));
-            }
-            return geodeticArea(latlons);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    /**
-     * Calcule l'aire géodésique d'un MultiPolygon GeoJSON (somme des aires, en m², WGS84).
-     */
-    private Double computeGeodeticAreaFromGeoJsonMultiPolygon(List<Object> coordinates) {
-        if (coordinates == null || coordinates.isEmpty()) return null;
-        double total = 0.0;
-        try {
-            for (Object polyObj : coordinates) {
-                List<?> rings = (List<?>) polyObj;
-                if (!rings.isEmpty()) {
-                    List<?> exterior = (List<?>) rings.get(0);
-                    List<LatLon> latlons = new java.util.ArrayList<>();
-                    for (Object pt : exterior) {
-                        List<?> coord = (List<?>) pt;
-                        double lon = ((Number) coord.get(0)).doubleValue();
-                        double lat = ((Number) coord.get(1)).doubleValue();
-                        latlons.add(new LatLon(lat, lon));
-                    }
-                    total += geodeticArea(latlons);
-                }
+            double total = geodeticArea(toLatLons(rings.get(0)));
+            for (int i = 1; i < rings.size(); i++) {
+                total -= geodeticArea(toLatLons(rings.get(i)));
             }
             return total;
         } catch (Exception e) {
@@ -211,49 +194,72 @@ public class OverpassGeojsonParser extends AbstractOverpassParser {
     }
 
     /**
-     * Convertit une géométrie GeoJSON (Polygon/MultiPolygon) en JTS Geometry.
+     * Calcule l'aire géodésique d'un MultiPolygon GeoJSON (somme des aires, en m², WGS84).
      */
-    private Geometry parseGeoJsonGeometry(com.github.cunvoas.geoserviceisochrone.extern.overpass.geojsondto.DtoGeojsonFeature.Geometry geom) {
+    private Double computeGeodeticAreaFromGeoJsonMultiPolygon(List<?> polygons) {
+        if (polygons == null || polygons.isEmpty()) return null;
+        double total = 0.0;
+        for (Object polyObj : polygons) {
+            Double area = computeGeodeticAreaFromGeoJsonPolygon((List<?>) polyObj);
+            if (area == null) return null;
+            total += area;
+        }
+        return total;
+    }
+
+    private List<LatLon> toLatLons(Object ring) {
+        List<LatLon> latlons = new ArrayList<>();
+        for (Object pt : (List<?>) ring) {
+            List<?> coord = (List<?>) pt;
+            double lon = ((Number) coord.get(0)).doubleValue();
+            double lat = ((Number) coord.get(1)).doubleValue();
+            latlons.add(new LatLon(lat, lon));
+        }
+        return latlons;
+    }
+
+    /**
+     * Convertit une géométrie GeoJSON (Polygon/MultiPolygon) en JTS Geometry, trous inclus.
+     */
+    private Geometry parseGeoJsonGeometry(DtoGeojsonFeature.Geometry geom) {
         if (geom == null || geom.type == null || geom.coordinates == null) return null;
         try {
             if ("Polygon".equalsIgnoreCase(geom.type)) {
-                // coordinates: List<List<List<Double>>>
-                List<?> rings = geom.coordinates;
-                List<org.locationtech.jts.geom.Point> shell = new java.util.ArrayList<>();
-                if (!rings.isEmpty()) {
-                    List<?> exterior = (List<?>) rings.get(0);
-                    for (Object pt : exterior) {
-                        List<?> coord = (List<?>) pt;
-                        double lon = ((Number) coord.get(0)).doubleValue();
-                        double lat = ((Number) coord.get(1)).doubleValue();
-                        shell.add(com.github.cunvoas.geoserviceisochrone.extern.helper.GeoShapeHelper.getPoint(lon, lat));
-                    }
-                }
-                return com.github.cunvoas.geoserviceisochrone.extern.helper.GeoShapeHelper.getPolygon(shell);
+                return toPolygon(geom.coordinates);
             } else if ("MultiPolygon".equalsIgnoreCase(geom.type)) {
-                // coordinates: List<List<List<List<Double>>>>
-                List<org.locationtech.jts.geom.Polygon> outers = new java.util.ArrayList<>();
-                List<?> polygons = geom.coordinates;
-                for (Object polyObj : polygons) {
-                    List<?> rings = (List<?>) polyObj;
-                    List<org.locationtech.jts.geom.Point> shell = new java.util.ArrayList<>();
-                    if (!rings.isEmpty()) {
-                        List<?> exterior = (List<?>) rings.get(0);
-                        for (Object pt : exterior) {
-                            List<?> coord = (List<?>) pt;
-                            double lon = ((Number) coord.get(0)).doubleValue();
-                            double lat = ((Number) coord.get(1)).doubleValue();
-                            shell.add(com.github.cunvoas.geoserviceisochrone.extern.helper.GeoShapeHelper.getPoint(lon, lat));
-                        }
-                    }
-                    outers.add(com.github.cunvoas.geoserviceisochrone.extern.helper.GeoShapeHelper.getPolygon(shell));
+                List<Polygon> polygons = new ArrayList<>();
+                for (Object polyObj : geom.coordinates) {
+                    Polygon polygon = toPolygon((List<?>) polyObj);
+                    if (polygon != null) polygons.add(polygon);
                 }
-                return null;//com.github.cunvoas.geoserviceisochrone.extern.helper.GeoShapeHelper.getMultiPolygon(outers);
+                return polygons.isEmpty() ? null : GEOM_FACTORY.createMultiPolygon(polygons.toArray(new Polygon[0]));
             }
         } catch (Exception e) {
             return null;
         }
         return null;
+    }
+
+    /**
+     * Premier anneau = contour extérieur, anneaux suivants = trous.
+     */
+    private Polygon toPolygon(List<?> rings) {
+        if (rings == null || rings.isEmpty()) return null;
+        LinearRing shell = toRing(rings.get(0));
+        List<LinearRing> holes = new ArrayList<>();
+        for (int i = 1; i < rings.size(); i++) {
+            holes.add(toRing(rings.get(i)));
+        }
+        return GEOM_FACTORY.createPolygon(shell, holes.toArray(new LinearRing[0]));
+    }
+
+    private LinearRing toRing(Object ring) {
+        List<Coordinate> coords = new ArrayList<>();
+        for (Object pt : (List<?>) ring) {
+            List<?> coord = (List<?>) pt;
+            coords.add(new Coordinate(((Number) coord.get(0)).doubleValue(), ((Number) coord.get(1)).doubleValue()));
+        }
+        return GEOM_FACTORY.createLinearRing(coords.toArray(new Coordinate[0]));
     }
     
     /**

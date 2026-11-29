@@ -116,9 +116,6 @@ export default {
 
         // Chain the fetch operations
         await this.fetchRegions();
-        
-        // Fetch com2cos data (this will also call fetchCities if needed)
-        await this.fetchCom2cos();
 
         // Emit the loaded location if we have complete data
         if (locationData) {

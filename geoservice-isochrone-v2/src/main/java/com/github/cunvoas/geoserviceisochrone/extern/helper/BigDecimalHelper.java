@@ -1,6 +1,7 @@
 package com.github.cunvoas.geoserviceisochrone.extern.helper;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 
@@ -26,7 +27,6 @@ public class BigDecimalHelper {
 	 * @return BigDecimal représentant d arrondi à deux décimales
 	 */
 	public static BigDecimal centileFromDouble(Double d) {
-		NumberFormat formatterCent = new DecimalFormat("#0.00");
-		return new BigDecimal(formatterCent.format(d));
+		return BigDecimal.valueOf(d).setScale(2, RoundingMode.HALF_UP);
 	}
 }

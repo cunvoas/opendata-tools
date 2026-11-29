@@ -42,6 +42,12 @@ public class MailjetSender {
 
 	@Autowired
 	private ApplicationBusinessProperties applicationBusinessProperties;
+
+	private final OkHttpClient okHttpClient = new OkHttpClient.Builder()
+			.connectTimeout(60, TimeUnit.SECONDS)
+			.readTimeout(60, TimeUnit.SECONDS)
+			.writeTimeout(60, TimeUnit.SECONDS)
+			.build();
 	
 	/**
 	 * Envoie un e-mail à l'aide de Mailjet.
@@ -52,16 +58,10 @@ public class MailjetSender {
 	 */
 	public EmailToContributor send(EmailToContributor mailToContrib) throws MailjetException, IOException {
         
-        OkHttpClient customHttpClient = new OkHttpClient.Builder()
-                .connectTimeout(60, TimeUnit.SECONDS)
-                .readTimeout(60, TimeUnit.SECONDS)
-                .writeTimeout(60, TimeUnit.SECONDS)
-                .build();
-		
 		 ClientOptions options = ClientOptions.builder()
 				.apiKey(applicationBusinessProperties.getMailjetToken())
 				.apiSecretKey(applicationBusinessProperties.getMailjetSecret())
-				.okHttpClient(customHttpClient)
+				.okHttpClient(okHttpClient)
                 .build();
 
         MailjetClient client = new MailjetClient(options);

@@ -8,7 +8,7 @@ server:
 management:
   # zipkin + brave
   tracing:
-  enabled: false
+    enabled: false
 
 spring:
   lifecycle:
