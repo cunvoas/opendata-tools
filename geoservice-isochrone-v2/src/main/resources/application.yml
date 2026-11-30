@@ -156,9 +156,12 @@ application:
       from: "06-01"
       to: "06-15"
       # Seconde fenêtre, utilisée seulement si la première ne renvoie aucune donnée
-      fallback:
+      fallback1:
         from: "06-16"
         to: "06-30"
+      fallback2:
+        from: "05-16"
+        to: "05-31"
     timeout-ms: 10000
     copernicus:
         client-id: 

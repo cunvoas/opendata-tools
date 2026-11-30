@@ -258,7 +258,7 @@ public class ParkService {
 		if (pivotPj == null) {
 			return;
 		}
-		if (pivotPj!=null && pivotPj.getId()!=null) {
+		if (pivotPj.getId()!=null) {
 			Optional<ParcEtJardin> optPj = parkJardinRepository.findById(pivotPj.getId());
 			if (!optPj.isEmpty()) {
 				pj = optPj.get();
