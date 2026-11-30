@@ -135,21 +135,19 @@ public class ClientCopernicusNdvi {
     @Value("${application.ndvi.window.to:06-06}")
     private String windowTo;
 
-    /** Premier jour de la fenêtre de secours, au format MM-dd (inclus). Vide = pas de secours. */
+    /** Premier jour de la fenêtre de secours 1, au format MM-dd (inclus). Vide = pas de secours. */
     @Value("${application.ndvi.window.fallback1.from:07-01}")
     private String fallback1WindowFrom;
-
-    /** Dernier jour de la fenêtre de secours, au format MM-dd (inclus). Vide = pas de secours. */
-    @Value("${application.ndvi.window.fallback1.to:07-06}")
-    private String fallback2WindowTo;
-
-    /** Premier jour de la fenêtre de secours, au format MM-dd (inclus). Vide = pas de secours. */
-    @Value("${application.ndvi.window.fallback2.from:07-01}")
-    private String fallback2WindowFrom;
-
-    /** Dernier jour de la fenêtre de secours, au format MM-dd (inclus). Vide = pas de secours. */
+    /** Dernier jour de la fenêtre de secours 1, au format MM-dd (inclus). Vide = pas de secours. */
     @Value("${application.ndvi.window.fallback2.to:07-06}")
     private String fallback1WindowTo;
+
+    /** Premier jour de la fenêtre de secours 2, au format MM-dd (inclus). Vide = pas de secours. */
+    @Value("${application.ndvi.window.fallback2.from:07-01}")
+    private String fallback2WindowFrom;
+    /** Dernier jour de la fenêtre de secours 2, au format MM-dd (inclus). Vide = pas de secours. */
+    @Value("${application.ndvi.window.fallback1.to:07-06}")
+    private String fallback2WindowTo;
 
     /**
      * @param restClientBuilder builder fourni par Spring Boot
