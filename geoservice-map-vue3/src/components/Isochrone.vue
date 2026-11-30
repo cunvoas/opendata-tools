@@ -288,6 +288,11 @@ function escapeHtml(value) {
   })[char]);
 }
 
+// Texte échappé dont les <br> saisis et les sauts de ligne deviennent des retours à la ligne.
+function escapeHtmlWithLineBreaks(value) {
+  return escapeHtml(value).replace(/&lt;br\s*\/?&gt;|\r?\n/gi, '<br>');
+}
+
 // needs to be here for map coloring
 // Fonction pour obtenir les couleurs des parcs selon le mode (normal ou daltonien)
 function getParkColor(oms, actif, colorblindMode = false) {
@@ -664,6 +669,7 @@ export default {
 
       // Émettre l'événement pour informer le composant parent du changement de mode
       this.$emit('colorblind-mode-changed', this.colorblindMode);
+      window.dispatchEvent(new CustomEvent('colorblind-mode-changed', { detail: this.colorblindMode }));
     },
     computeParcStyle(feature) {
       if (this.ndviMode && feature?.properties?.ndviEnabled) {
@@ -1332,7 +1338,7 @@ export default {
           const theComment =
             "<h4>Données carroyées</h4>" +
             "<div><b>id Inspire</b>:" +
-            escapeHtml(feature.properties.idInspire) +
+            escapeHtmlWithLineBreaks(feature.properties.idInspire) +
             "</div><div><br/><b>" +
             escapeHtml(feature.properties.commune) +
             "</b></br><b>" +
@@ -1364,7 +1370,7 @@ export default {
               " m²/hab</b></div>" +
               "<div style='padding-top: 1em;'><i><u>Parcs accessibles:</u><br />";
             if (feature.properties.commentParks !== "") {
-              detailData += escapeHtml(feature.properties.commentParks) + "</i></div>";
+              detailData += escapeHtmlWithLineBreaks(feature.properties.commentParks) + "</i></div>";
             } else {
               detailData += "Aucun</i></div>";
             }

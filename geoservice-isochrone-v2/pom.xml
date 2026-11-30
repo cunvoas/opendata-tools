@@ -13,7 +13,7 @@
   
   <groupId>com.github.cunvoas</groupId>
   <artifactId>geoservice-isochrone</artifactId>
-  <version>2.1.5</version>
+  <version>2.1.6</version>
   <name>geoservice-isochrone-v2</name>
 
   <licenses>
@@ -31,6 +31,25 @@
     <!-- Classes de test exclues de l'analyse SonarQube (les tests restent exécutés par Maven) -->
     <sonar.exclusions>**/src/test/**</sonar.exclusions>
   </properties>
+  
+  
+  <!-- OVERRIDE FOR SECURITY REASON-->
+  <dependencyManagement>
+    <dependencies>
+      <!-- GHSA-ghc9-756g-vrcv : org.json corrigé en 20260719 -->
+      <dependency>
+        <groupId>org.json</groupId>
+        <artifactId>json</artifactId>
+        <version>20260719</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.tomcat.embed</groupId>
+        <artifactId>tomcat-embed-core</artifactId>
+        <version>11.0.29</version>
+    </dependency>
+    
+    </dependencies>
+  </dependencyManagement>
   <dependencies>
 
     <dependency>
@@ -256,18 +275,13 @@
       <scope>test</scope>
     </dependency>
     
-    <!-- OVERRIDE FOR SECURITY FIX -->
     <dependency>
         <groupId>org.flywaydb</groupId>
         <artifactId>flyway-core</artifactId>
         <version>13.13.0</version>
     </dependency>
     
-    <dependency>
-        <groupId>org.apache.tomcat.embed</groupId>
-        <artifactId>tomcat-embed-core</artifactId>
-        <version>11.0.29</version>
-    </dependency>
+
     
 
     <!-- Testcontainers PostgreSQL/PostGIS : test E2E CUJ sanity (docs/cuj-sanity-consult-map.md) -->

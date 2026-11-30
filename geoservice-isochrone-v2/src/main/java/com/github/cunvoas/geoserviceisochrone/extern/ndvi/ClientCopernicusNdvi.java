@@ -135,13 +135,19 @@ public class ClientCopernicusNdvi {
     @Value("${application.ndvi.window.to:06-06}")
     private String windowTo;
 
-    /** Premier jour de la fenêtre de secours, au format MM-dd (inclus). Vide = pas de secours. */
-    @Value("${application.ndvi.window.fallback.from:07-01}")
-    private String fallbackWindowFrom;
+    /** Premier jour de la fenêtre de secours 1, au format MM-dd (inclus). Vide = pas de secours. */
+    @Value("${application.ndvi.window.fallback1.from:07-01}")
+    private String fallback1WindowFrom;
+    /** Dernier jour de la fenêtre de secours 1, au format MM-dd (inclus). Vide = pas de secours. */
+    @Value("${application.ndvi.window.fallback2.to:07-06}")
+    private String fallback1WindowTo;
 
-    /** Dernier jour de la fenêtre de secours, au format MM-dd (inclus). Vide = pas de secours. */
-    @Value("${application.ndvi.window.fallback.to:07-06}")
-    private String fallbackWindowTo;
+    /** Premier jour de la fenêtre de secours 2, au format MM-dd (inclus). Vide = pas de secours. */
+    @Value("${application.ndvi.window.fallback2.from:07-01}")
+    private String fallback2WindowFrom;
+    /** Dernier jour de la fenêtre de secours 2, au format MM-dd (inclus). Vide = pas de secours. */
+    @Value("${application.ndvi.window.fallback1.to:07-06}")
+    private String fallback2WindowTo;
 
     /**
      * @param restClientBuilder builder fourni par Spring Boot
@@ -223,10 +229,17 @@ public class ClientCopernicusNdvi {
             return Optional.empty();
         }
         Optional<NdviStatistics> stats = fetchWindow(parkId, parkGeometry, windowFrom, windowTo);
-        if (stats.isEmpty() && StringUtils.hasText(fallbackWindowFrom) && StringUtils.hasText(fallbackWindowTo)) {
-            log.info("NDVI: aucune donnée sur la période principale pour le parc {}, essai de la période de secours", parkId);
-            stats = fetchWindow(parkId, parkGeometry, fallbackWindowFrom, fallbackWindowTo);
+        // first fallback
+        if (stats.isEmpty() && StringUtils.hasText(fallback1WindowFrom) && StringUtils.hasText(fallback1WindowTo)) {
+            log.info("NDVI: aucune donnée sur la période principale pour le parc {}, essai de la période de secours 1", parkId);
+            stats = fetchWindow(parkId, parkGeometry, fallback1WindowFrom, fallback1WindowTo);
         }
+        // second fallback
+        if (stats.isEmpty() && StringUtils.hasText(fallback2WindowFrom) && StringUtils.hasText(fallback2WindowTo)) {
+            log.info("NDVI: aucune donnée sur la période principale pour le parc {}, essai de la période de secours 2", parkId);
+            stats = fetchWindow(parkId, parkGeometry, fallback2WindowFrom, fallback2WindowTo);
+        }
+        
         if (stats.isEmpty()) {
             log.warn("NDVI: aucune donnée exploitable pour le parc {}", parkId);
         }

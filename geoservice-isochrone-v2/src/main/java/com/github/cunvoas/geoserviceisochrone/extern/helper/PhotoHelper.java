@@ -3,6 +3,7 @@ package com.github.cunvoas.geoserviceisochrone.extern.helper;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 
 import javax.imageio.ImageIO;
 
@@ -15,7 +16,6 @@ import com.drew.imaging.ImageProcessingException;
 import com.drew.lang.GeoLocation;
 import com.drew.metadata.Directory;
 import com.drew.metadata.Metadata;
-import com.drew.metadata.Tag;
 import com.drew.metadata.exif.GpsDirectory;
 import com.github.cunvoas.geoserviceisochrone.model.Coordinate;
 
@@ -39,7 +39,7 @@ public class PhotoHelper {
 	 * @throws IOException en cas d'erreur de lecture/écriture
 	 */
 	public void resizeImage(File img, String parkName) throws IOException {
-		this.resizeImage(img, new File(imagesPath + parkName+".jpg"));
+		this.resizeImage(img, Path.of(imagesPath, parkName + ".jpg").toFile());
 	}
 	/**
 	 * Redimensionne une image et l'enregistre dans le fichier de sortie.
@@ -79,28 +79,12 @@ public class PhotoHelper {
 		
 		for (Directory directory : metadata.getDirectories()) {
 			
-			if ("GPS".equals(directory.getName())) {
-				if (directory instanceof GpsDirectory) {
-					GpsDirectory gpsd = (GpsDirectory)directory;
-					GeoLocation geo = gpsd.getGeoLocation();
-					gps=new Coordinate(geo.getLongitude(), geo.getLatitude());
-					
-					break;
+			if ("GPS".equals(directory.getName()) && directory instanceof GpsDirectory gpsd) {
+				GeoLocation geo = gpsd.getGeoLocation();
+				if (geo != null) {
+					gps = new Coordinate(geo.getLongitude(), geo.getLatitude());
 				}
-				
-				// old code to be deleted
-				String lat = "";
-				String lon = "";
-				for (Tag tag : directory.getTags()) {
-					
-					if (tag.getTagType()>=1 && tag.getTagType()<=2) {
-						lat+=" "+tag.getDescription();
-					}
-					if (tag.getTagType()>=3 && tag.getTagType()<=4) {
-						lon+=" "+tag.getDescription();
-					}
-				}
-				gps=new Coordinate(getDecimalGps(lon), getDecimalGps(lat));
+				break;
 			}
 		}
 
