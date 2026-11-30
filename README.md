@@ -10,7 +10,7 @@ La saisie des parcs et jardins est participative : les habitants et associations
 
 L'étude a débuté sur la MEL (Métropole Européenne de Lille), où les données fournies contenaient des erreurs. Des études contradictoires (Préfecture du Nord, Direction du Territoire) ont permis de requalifier certaines données, sans les effacer.
 
-Le projet est déployé sur [autmel.github.io/parcs-et-jardins](https://autmel.github.io/parcs-et-jardins).
+Le projet a été déployé sur [https://autmel.github.io/parcs-et-jardins](https://autmel.github.io/parcs-et-jardins) et est dans sa dernière version sur [https://parcs-et-jardins.autmel.ovh/](https://parcs-et-jardins.autmel.ovh/)
 
 
 ## opendata-tools
