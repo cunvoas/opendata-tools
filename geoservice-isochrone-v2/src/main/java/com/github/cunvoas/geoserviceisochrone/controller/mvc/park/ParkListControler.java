@@ -206,7 +206,7 @@ public class ParkListControler {
 		City city = null;
 		boolean onCity=false;
 		
-		Page<ParcEtJardin> pgPj = null;
+		Page<ParcEtJardin> pgPj = Page.empty(page);
 		if ("commune".equals(type)) {
 			city = serviceReadReferences.getCityById(idCity);
 			pgPj = serviceReadReferences.getParcEtJardinByCityId(idCity, parkCase, page);

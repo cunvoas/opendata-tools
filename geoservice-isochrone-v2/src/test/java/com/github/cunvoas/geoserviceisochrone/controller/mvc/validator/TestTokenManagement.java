@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class TestTokenManagement {
 	
 	TokenManagement tested= new TokenManagement();
+	private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
 	
 	@BeforeEach
 	void setUp() throws Exception {
@@ -27,7 +28,7 @@ class TestTokenManagement {
 	    Field secretFielSecret = TokenManagement.class.getDeclaredField("tokenSecret");
 	    secretFielSecret.setAccessible(true);
 	    byte[] randomKey = new byte[32];
-	    new java.security.SecureRandom().nextBytes(randomKey);
+	    RANDOM.nextBytes(randomKey);
 	    secretFielSecret.set(tested, java.util.Base64.getEncoder().encodeToString(randomKey));
 	}
 

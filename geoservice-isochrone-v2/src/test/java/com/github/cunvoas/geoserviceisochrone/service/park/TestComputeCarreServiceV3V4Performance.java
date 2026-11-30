@@ -129,7 +129,7 @@ public class TestComputeCarreServiceV3V4Performance extends TestBaseUnit {
 
     private static Polygon poly(double... coords) {
         Coordinate[] cs = new Coordinate[coords.length / 2 + 1];
-        for (int i = 0; i < coords.length; i += 2)
+        for (int i = 0; i + 1 < coords.length; i += 2)
             cs[i / 2] = new Coordinate(coords[i], coords[i + 1]);
         cs[cs.length - 1] = cs[0];
         return GF.createPolygon(cs);

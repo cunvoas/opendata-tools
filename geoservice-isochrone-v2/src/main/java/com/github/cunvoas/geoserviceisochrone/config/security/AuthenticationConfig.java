@@ -151,7 +151,7 @@ public class AuthenticationConfig {
 		// check and log WARN if default values
 		if (saltLen == 10) {
 			log.warn("please custom application.security.passwordSaltLen");
-		} else if (saltLen == 10) {
+		} else if (saltLen < 10) {
 			log.error("too small application.security.passwordSaltLen");
 		}
 		

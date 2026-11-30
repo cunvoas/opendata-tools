@@ -119,7 +119,7 @@ public class GeometryReducerIsochroneCarreRechercheStrategy implements CarreRech
     
     
     private Geometry getIsoChroneFromIGN(Point point, String distance) {
-		log.warn("getIsoChrone {}");
+		log.warn("getIsoChrone {}", distance);
 		Geometry ret=null;
 		try {
 			Coordinate coord = new Coordinate(

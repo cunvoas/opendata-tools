@@ -6,6 +6,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.net.URI;
 
 import com.github.cunvoas.geoserviceisochrone.model.Coordinate;
 
@@ -62,6 +65,7 @@ import lombok.extern.slf4j.Slf4j;
 public class ClientIsoChroneApiV2 implements IsoChroneClientService {
 
 	private static final String URL = "https://data.geopf.fr/navigation/isochrone";
+	private static final String USER_AGENT = "geoservice-isochrone-v2";
 
 	private final RestClient restClient;
 
@@ -72,32 +76,29 @@ public class ClientIsoChroneApiV2 implements IsoChroneClientService {
 
 	@Override
 	public String getIsoChrone(Coordinate coordinate, String duration) {
-		StringBuilder sb = new StringBuilder(URL);
-		sb.append("?gp-access-lib=3.4.1&apiKey=calcul&resource=bdtopo-valhalla&point=");
-		sb.append(coordinate.getLongitude());
-		sb.append(",");
-		sb.append(coordinate.getLatitude());
-		sb.append("&costValue=");
-		sb.append(duration);
-		sb.append("&direction=departure&costType=time&profile=pedestrian&timeUnit=second&distanceUnit=meter&crs=EPSG:4326&constraints=");
-
-		String url = sb.toString();
+		URI uri = UriComponentsBuilder.fromUriString(URL)
+				.queryParam("gp-access-lib", "3.4.1")
+				.queryParam("apiKey", "calcul")
+				.queryParam("resource", "bdtopo-valhalla")
+				.queryParam("point", coordinate.getLongitude() + "," + coordinate.getLatitude())
+				.queryParam("costValue", duration)
+				.queryParam("direction", "departure")
+				.queryParam("costType", "time")
+				.queryParam("profile", "pedestrian")
+				.queryParam("timeUnit", "second")
+				.queryParam("distanceUnit", "meter")
+				.queryParam("crs", "EPSG:4326")
+				.queryParam("constraints", "")
+				.build()
+				.toUri();
+		String url = uri.toString();
 		log.debug(url);
-
-		HttpHeaders headers = new HttpHeaders();
-		headers.setAccept(java.util.Collections.singletonList(MediaType.APPLICATION_JSON));
-		headers.add("authority", "wxs.ign.fr");
-		headers.add("accept-language", "fr-FR,fr");
-		headers.add("sec-fetch-dest", "empty");
-		headers.add("sec-fetch-mode", "cors");
-		headers.add("sec-fetch-site", "cross-site");
-		headers.add("Referer", "https://storage.gra.cloud.ovh.net/");
-		headers.add("Origin", "https://storage.gra.cloud.ovh.net/");
 
 		try {
 			String response = restClient.get()
-					.uri(url)
-					.headers(httpHeaders -> httpHeaders.addAll(headers))
+					.uri(uri)
+					.accept(MediaType.APPLICATION_JSON)
+					.header(HttpHeaders.USER_AGENT, USER_AGENT)
 					.retrieve()
 					.body(String.class);
 			return response;

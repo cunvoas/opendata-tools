@@ -35,7 +35,7 @@ import com.github.cunvoas.geoserviceisochrone.service.entrance.ServiceReadRefere
 @SpringBootTest
 //@ActiveProfiles({"dev"})
 @ActiveProfiles({"pi_nuc"})
-//@Disabled("Appel réel CDSE : credentials requis + consommation du quota mensuel (10 000 req/mois)")
+@Disabled("Appel réel CDSE : credentials requis + consommation du quota mensuel (10 000 req/mois)")
 class TestClientCopernicusNdviLive  {
 
     @Autowired

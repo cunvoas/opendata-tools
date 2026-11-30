@@ -20,12 +20,14 @@ class TestOverpassGeojsonParser {
     private ObjectMapper objectMapper;
     private ParkOverpassRepository parkOverpassRepository;
     private OverpassGeojsonParser parser;
+    private jakarta.persistence.EntityManager entityManager;
 
     @BeforeEach
     void setUp() {
         objectMapper = new ObjectMapper();
         parkOverpassRepository = org.mockito.Mockito.mock(ParkOverpassRepository.class);
-        parser = new OverpassGeojsonParser(objectMapper, parkOverpassRepository);
+        entityManager = org.mockito.Mockito.mock(jakarta.persistence.EntityManager.class);
+        parser = new OverpassGeojsonParser(objectMapper, parkOverpassRepository, entityManager);
     }
 
     @Test

@@ -1,7 +1,10 @@
 package com.github.cunvoas.geoserviceisochrone.extern.helper;
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.Date;
 import java.util.List;
 
 import org.locationtech.jts.geom.Coordinate;
@@ -52,7 +55,7 @@ public class GeoJson2GeometryHelper {
 	 * @ en cas d'erreur de parsing JSON
 	 */
 	public Geometry parse(String geoJson) throws ParseException {
-		Geometry ret = geoJsonReader.read(geoJson);
+		Geometry ret;
 		
 		//JSonNode of root
 		JsonNode rootNode = mapper.readTree(geoJson);
@@ -219,7 +222,16 @@ public class GeoJson2GeometryHelper {
 	}
 	
 
-	private static final DateFormat DF =new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+	private static final DateTimeFormatter DF = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+	private static Date parseDate(JsonNode node) {
+		try {
+			return Date.from(LocalDateTime.parse(node.asText(), DF).atZone(ZoneId.systemDefault()).toInstant());
+		} catch (DateTimeParseException ignore) {
+			return null;
+		}
+	}
+
 	@SuppressWarnings("deprecation")
 	public IgnTopoVegetal parseIgnTopo(String geoJsonLine)  {
 		//JSonNode of root
@@ -269,25 +281,13 @@ public class GeoJson2GeometryHelper {
 		
 		
 		node = rootNode.findValue("DATE_CREAT");
-		try {
-			ret.setDateCreated( DF.parse(node.asText()));
-		} catch (java.text.ParseException ignore) {
-		}
+		ret.setDateCreated(parseDate(node));
 		node = rootNode.findValue("DATE_MAJ");
-		try {
-			ret.setDateUpdated( DF.parse(node.asText()));
-		} catch (java.text.ParseException ignore) {
-		}
+		ret.setDateUpdated(parseDate(node));
 		node = rootNode.findValue("DATE_APP");
-		try {
-			ret.setDateApp( DF.parse(node.asText()));
-		} catch (java.text.ParseException ignore) {
-		}
+		ret.setDateApp(parseDate(node));
 		node = rootNode.findValue("DATE_CONF");
-		try {
-			ret.setDateConf( DF.parse(node.asText()));
-		} catch (java.text.ParseException ignore) {
-		}
+		ret.setDateConf(parseDate(node));
 		
 		return ret;
 	}

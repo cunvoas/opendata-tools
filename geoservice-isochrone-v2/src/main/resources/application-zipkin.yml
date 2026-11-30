@@ -1,18 +1,25 @@
 # https://medium.com/@ksandeeptech07/integrating-prometheus-with-spring-boot-for-metrics-alerts-and-monitoring-5b2c31995ddb
 # https://levelup.gitconnected.com/java-23-springboot-3-3-4-metrics-micrometer-aop-part-6-808dcb97dcb7
 
+# zipkin + micrometer tracing (spring.sleuth / spring.zipkin supprimés, obsolètes depuis Boot 3)
+# requière la lib: micrometer-tracing-bridge-brave
 
-# zipkin + sleuth
-spring:
-    sleuth:
-        sampler.probability: 1.0
-    zipkin:
-        baseUrl: http://zipkin:9411/
-        sender.type: web
-    
 management:
+  tracing:
+    enabled: true
+    sampling:
+      # 10% par défaut, surchargeable via ZIPKIN_SAMPLING_PROBABILITY=1.0 pour le debug
+      probability: ${ZIPKIN_SAMPLING_PROBABILITY:0.1}
   zipkin:
     tracing:
-      endpoint: http://zipkin:9411/api/v2/spans
+      endpoint: ${ZIPKIN_ENDPOINT:http://zipkin:9411/api/v2/spans}
       connect-timeout: 1s
       read-timeout: 10s
+
+# traceId/spanId dans les logs sans passer le logger global en DEBUG
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:isochrone},%X{traceId:-},%X{spanId:-}]"
+  level:
+    zipkin2: WARN
+    io.micrometer.tracing: INFO
