@@ -52,28 +52,35 @@ class TestCpuTemperatureService {
 
 	@Test
 	void overheated_when_metric_exceeds_threshold() {
-		metricsBody = "# HELP cpu_temperature\ncpu_temperature{cpu=\"0\"} 82.5\n";
+		metricsBody = "{\"cpu_temperature\": 82.5, \"ram\": {\"total_kb\": 1}}";
 
 		assertTrue(service(75d).isCpuOverheated());
 	}
 
 	@Test
 	void nominal_when_metric_is_below_threshold() {
-		metricsBody = "cpu_temperature{cpu=\"0\"} 60\n";
+		metricsBody = "{\"cpu_temperature\": 60.0, \"advice\": null}";
 
 		assertFalse(service(75d).isCpuOverheated());
 	}
 
 	@Test
-	void ignores_comment_lines() {
-		metricsBody = "# cpu_temperature 99\ncpu_temperature 50\n";
+	void returns_false_when_metric_is_null() {
+		metricsBody = "{\"cpu_temperature\": null}";
 
 		assertFalse(service(75d).isCpuOverheated());
 	}
 
 	@Test
 	void returns_false_when_metric_is_absent() {
-		metricsBody = "other_metric 12\n";
+		metricsBody = "{\"ambient_temperature\": 99}";
+
+		assertFalse(service(75d).isCpuOverheated());
+	}
+
+	@Test
+	void returns_false_when_body_is_not_json() {
+		metricsBody = "cpu_temperature 99";
 
 		assertFalse(service(75d).isCpuOverheated());
 	}
