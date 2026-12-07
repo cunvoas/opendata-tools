@@ -18,4 +18,13 @@ describe('ecrireAuProjet', () => {
     const sujet = decodeURIComponent(window.location.href.split('?subject=')[1])
     expect(sujet).toBe("Isochrone: Demande d'accès")
   })
+
+  it('encode aussi le corps du message avec retours à la ligne CRLF quand fourni', () => {
+    ecrireAuProjet("Isochrone: Demande d'accès", "Bonjour,\n\nLigne 2")
+
+    const query = window.location.href.split('?')[1]
+    const params = new URLSearchParams(query)
+    expect(params.get('subject')).toBe("Isochrone: Demande d'accès")
+    expect(params.get('body')).toBe("Bonjour,\r\n\r\nLigne 2")
+  })
 })

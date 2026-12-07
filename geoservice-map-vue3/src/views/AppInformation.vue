@@ -341,7 +341,7 @@
 import { features } from '../utils/config.js';
 import { NDVI_CATEGORIES } from '../utils/ndvi.js';
 import { hexToRgba } from '../utils/color.js';
-import { ecrireAuProjet } from '../utils/contact.js';
+import { ecrireAuProjet, DEMANDE_CONTRIBUTION } from '../utils/contact.js';
 
 export default {
     name: "AppInformation",
@@ -409,7 +409,7 @@ export default {
                 : base + ' bg-slate-100 text-slate-600 hover:bg-slate-200';
         },
         sendRequest() {
-            ecrireAuProjet("Isochrone: Demande d'accès pour contribution");
+            ecrireAuProjet(DEMANDE_CONTRIBUTION.sujet, DEMANDE_CONTRIBUTION.corps);
         }
     }
 };

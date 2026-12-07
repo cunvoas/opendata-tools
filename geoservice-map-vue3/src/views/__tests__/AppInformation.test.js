@@ -4,6 +4,12 @@ import AppInformation from '../AppInformation.vue'
 import { features } from '../../utils/config.js'
 import { NDVI_CATEGORIES } from '../../utils/ndvi.js'
 import { hexToRgba } from '../../utils/color.js'
+import { ecrireAuProjet, DEMANDE_CONTRIBUTION } from '../../utils/contact.js'
+
+vi.mock('../../utils/contact.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  ecrireAuProjet: vi.fn()
+}))
 
 vi.mock('../../utils/config.js', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -50,6 +56,19 @@ describe('AppInformation.vue', () => {
     expect(svg.exists()).toBe(true)
     expect(svg.attributes('role')).toBe('img')
     expect(svg.attributes('aria-label')).toBeTruthy()
+  })
+
+  it('le lien email de contribution transmet le sujet et le modèle de corps de message', async () => {
+    ecrireAuProjet.mockClear()
+    const wrapper = mount(AppInformation)
+    const lienEmail = wrapper.findAll('a').find((a) => a.text() === 'email')
+    expect(lienEmail).toBeTruthy()
+
+    await lienEmail.trigger('click')
+    expect(ecrireAuProjet).toHaveBeenCalledWith(DEMANDE_CONTRIBUTION.sujet, DEMANDE_CONTRIBUTION.corps)
+    expect(DEMANDE_CONTRIBUTION.corps).toContain('Bonjour,')
+    expect(DEMANDE_CONTRIBUTION.corps).toContain('Page HelloAsso : [Lien vers votre page HelloAsso]')
+    expect(DEMANDE_CONTRIBUTION.corps).toContain('[Nom de votre association]')
   })
 })
 

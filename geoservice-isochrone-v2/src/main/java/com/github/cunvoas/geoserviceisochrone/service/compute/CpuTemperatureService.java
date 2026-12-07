@@ -2,6 +2,8 @@ package com.github.cunvoas.geoserviceisochrone.service.compute;
 
 import java.time.Duration;
 
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -38,6 +40,8 @@ public class CpuTemperatureService {
 
     /** Propriétés de configuration (seuil, URL, timeout). */
     private final FeatureFlippingProperties featureFlippingProperties;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
      * Constructeur — initialise le client HTTP avec le timeout configuré.
@@ -87,19 +91,12 @@ public class CpuTemperatureService {
                 .retrieve()
                 .body(String.class);
             if (metrics == null) return false;
-            for (String line : metrics.split("\n")) {
-                line = line.trim();
-                if (line.contains("cpu_temperature") && !line.startsWith("#")) {
-                    String[] parts = line.split("\\s+");
-                    if (parts.length >= 2) {
-                        double temp = Double.parseDouble(parts[parts.length - 1]);
-                        double threshold = featureFlippingProperties.getCpuTempThreshold();
-                        if (temp > threshold) {
-                            log.warn("CPU temp {}°C > threshold {}°C, inhibiting batch", temp, threshold);
-                            return true;
-                        }
-                        return false;
-                    }
+            JsonNode temp = objectMapper.readTree(metrics).path("cpu_temperature");
+            if (temp.isNumber()) {
+                double threshold = featureFlippingProperties.getCpuTempThreshold();
+                if (temp.asDouble() > threshold) {
+                    log.warn("CPU temp {}°C > threshold {}°C, inhibiting batch", temp.asDouble(), threshold);
+                    return true;
                 }
             }
         } catch (Exception e) {
