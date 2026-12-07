@@ -4,9 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import org.locationtech.jts.geom.Geometry;
-import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.Point;
-import org.locationtech.jts.geom.PrecisionModel;
 import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.geojson.GeoJsonReader;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +23,6 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class AdressGeoJsonParser {
 
-	private static GeometryFactory factory = new GeometryFactory(new PrecisionModel(), 4326);
 	
 	// possible because is threadsafe
 	private final ObjectMapper objectMapper;

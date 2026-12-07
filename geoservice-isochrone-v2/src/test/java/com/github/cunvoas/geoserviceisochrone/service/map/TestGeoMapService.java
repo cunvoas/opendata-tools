@@ -20,12 +20,10 @@ import com.github.cunvoas.geoserviceisochrone.repo.GeometryQueryHelper;
 
 import tools.jackson.core.exc.StreamWriteException;
 import tools.jackson.databind.DatabindException;
-import tools.jackson.databind.ObjectMapper;
 
 class TestGeoMapService {
 
 	private final GeoMapServiceV2 tested = new GeoMapServiceV2();
-	private final ObjectMapper mapper = new ObjectMapper();
 
 
 	@Test

@@ -1,8 +1,6 @@
 package com.github.cunvoas.geoserviceisochrone.controller.mvc.park;
 
 import java.text.DateFormat;
-import java.text.DecimalFormat;
-import java.text.NumberFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.List;
@@ -54,7 +52,6 @@ public class ParkNewControler {
 	
 	private static final DateFormat DF1 =new SimpleDateFormat("dd/MM/yyyy");
 	private static final DateFormat DF2 =new SimpleDateFormat("yyyy-MM-dd");
-	private NumberFormat NF = new DecimalFormat("#.##O");
 	
 	private final TokenManagement tokenManagement;
 	private final ServiceReadReferences serviceReadReferences;

@@ -184,7 +184,7 @@ export function buildShareableUrl(locationData) {
   return buildUrlWithParams({
     regionId: locationData.regionId,
     c2cId: locationData.com2coId,
-    city: city,
+    city,
     keepExisting: false
   });
 }

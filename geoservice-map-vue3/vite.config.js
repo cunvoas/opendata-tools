@@ -31,6 +31,7 @@ const versionPlugin = {
     if (id.includes('virtual-version')) {
       return id
     }
+    return null
   },
   async generateBundle() {
     const packageJson = JSON.parse(fs.readFileSync('./package.json', 'utf-8'))

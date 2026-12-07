@@ -1,7 +1,5 @@
 package com.github.cunvoas.geoserviceisochrone.controller.geojson;
 
-import org.locationtech.jts.geom.GeometryFactory;
-import org.locationtech.jts.geom.PrecisionModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +18,6 @@ import com.github.cunvoas.geoserviceisochrone.service.map.GeoMapServiceV2;
 @RequestMapping("/map/cadastre")
 public class GeoJsonCadastreController {
 
-	private static GeometryFactory factory = new GeometryFactory(new PrecisionModel(), 4326);
 	
     private final GeoMapServiceV2 geoMapService;
 
