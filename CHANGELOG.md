@@ -1,5 +1,9 @@
 # Changelog
 
+## V2.1.6 - 2026-12-06
+
+ - différents fix cybersécurité libs
+ 
 ## V2.1.5 - 2026-11-27
 
  - différents fix cybersécurité applicatifs
