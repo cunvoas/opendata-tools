@@ -103,8 +103,7 @@ public class ServicePublicationExporter {
 		List<CommunauteCommune> lc2c = serviceReadReferences.getCommunauteCommune();
 		for (CommunauteCommune com2co : lc2c) {
 
-			for (int i = 0; i < tAnnees.length; i++) {
-				Integer annee=tAnnees[i];
+			for (Integer annee : tAnnees) {
 				this.writeGeoJsonIris(com2co, annee);
 			}
 		}
@@ -171,8 +170,7 @@ public class ServicePublicationExporter {
 		List<CommunauteCommune> lc2c = serviceReadReferences.getCommunauteCommune();
 		for (CommunauteCommune com2co : lc2c) {
 
-			for (int i = 0; i < tAnnees.length; i++) {
-				Integer annee=tAnnees[i];
+			for (Integer annee : tAnnees) {
 				this.writeGeoJsonCarreaux(com2co, annee);
 			}	
 		}
@@ -240,8 +238,7 @@ public class ServicePublicationExporter {
 		for (Cadastre cadastre : cadastres) {
 			Geometry envel = cadastre.getGeoShape().getEnvelope();
 			Coordinate[] coords = envel.getCoordinates();
-			for (int i = 0; i < coords.length; i++) {
-				Coordinate c = coords[i];
+			for (Coordinate c : coords) {
 				
 				if (c.getX()>maxX) {
 					maxX = c.getX();
@@ -287,8 +284,7 @@ public class ServicePublicationExporter {
     	List<CommunauteCommune> com2cos = serviceReadReferences.getCommunauteCommune();
     	for (CommunauteCommune com2co : com2cos) {
 			
-			for (int i = 0; i < tAnnees.length; i++) {
-				Integer annee=tAnnees[i];
+			for (Integer annee : tAnnees) {
 				this.writeGeoJsonParkOutline(com2co, annee);
 			}
     	}
@@ -341,8 +337,7 @@ public class ServicePublicationExporter {
     	List<CommunauteCommune> com2cos = serviceReadReferences.getCommunauteCommune();
     	for (CommunauteCommune com2co : com2cos) {
 
-			for (int i = 0; i < tAnnees.length; i++) {
-				Integer annee=tAnnees[i];
+			for (Integer annee : tAnnees) {
 				this.writeGeoJsonIsochrone(com2co, annee);
 
 			}

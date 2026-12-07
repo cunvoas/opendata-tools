@@ -28,7 +28,7 @@ public abstract class AbstractComputeService {
 	 * @param parkJardinRepository accès aux parcs et jardins
 	 * @param inseeCarre200mOnlyShapeRepository accès aux géométries des carrés
 	 */
-	public AbstractComputeService(
+	protected AbstractComputeService(
 				ParkJardinRepository parkJardinRepository,
 				InseeCarre200mOnlyShapeRepository inseeCarre200mOnlyShapeRepository
 				) {

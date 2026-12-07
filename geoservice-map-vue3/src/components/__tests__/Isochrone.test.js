@@ -350,8 +350,8 @@ describe('Isochrone - changement d’année', () => {
     wrapper.vm.boundNeLat = 50.7;
     wrapper.vm.boundNeLng = 3.1;
     wrapper.vm.annee = 2019;
-    const isochrones = vi.spyOn(wrapper.vm, 'callGeoJsonIsochrones').mockImplementation(() => {});
-    const carres = vi.spyOn(wrapper.vm, 'callGeoJsonCarres').mockImplementation(() => {});
+    const isochrones = vi.spyOn(wrapper.vm, 'callGeoJsonIsochrones').mockImplementation(() => { /* volontairement vide : pas d'appel réseau */ });
+    const carres = vi.spyOn(wrapper.vm, 'callGeoJsonCarres').mockImplementation(() => { /* volontairement vide : pas d'appel réseau */ });
 
     wrapper.vm.onAnnee();
 

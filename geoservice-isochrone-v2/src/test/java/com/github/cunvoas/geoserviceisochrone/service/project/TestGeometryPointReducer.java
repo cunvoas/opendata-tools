@@ -1,6 +1,7 @@
 package com.github.cunvoas.geoserviceisochrone.service.project;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,8 +27,8 @@ class TestGeometryPointReducer {
 
 	@Test
 	void null_and_empty_geometries_are_returned_as_is() {
-		assertEquals(null, tested.reduceByConvexHull(null));
-		assertEquals(null, tested.reduceConvexHullToMax10Min6(null));
+		assertNull(tested.reduceByConvexHull(null));
+		assertNull(tested.reduceConvexHullToMax10Min6(null));
 		assertEquals(0, tested.getPoints(null).size());
 	}
 

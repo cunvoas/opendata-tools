@@ -43,7 +43,7 @@ describe('metaRoute', () => {
     expect(meta.title).toContain('Lille')
     expect(meta.title).toMatch(/espaces verts/i)
     expect(meta.title).not.toBe(meta.description)
-    expect(meta.description).toMatch(/205[\s\u202f]789 habitants/)
+    expect(meta.description).toMatch(/205[\s\u202f]789 habitants/u)
     expect(meta.robots).toBeUndefined()
   })
 

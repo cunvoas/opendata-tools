@@ -31,11 +31,8 @@ import com.github.cunvoas.geoserviceisochrone.service.park.ParkService;
 class TestAdmUtilCsvParkEntranceUpdateParser {
 	
 
-	private CsvParkGeomUpdateParser testedGeomUpdate = new CsvParkGeomUpdateParser();
-	private CsvParkEntranceParser tested = new CsvParkEntranceParser();
 	private CsvParkUpdateParser testedUpdate = new CsvParkUpdateParser();
 	private CsvRbxParkJardinParser testedParcRbx = new CsvRbxParkJardinParser();
-	private CsvRbxJardinFamilleParser testedJardinRbx = new CsvRbxJardinFamilleParser();
 	private CsvTrgParkJardinParser testedParcTrg = new CsvTrgParkJardinParser();
 	
 	@Autowired

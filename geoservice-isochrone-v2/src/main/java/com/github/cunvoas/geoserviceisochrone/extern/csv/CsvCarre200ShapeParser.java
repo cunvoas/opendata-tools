@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.stereotype.Component;
-import com.github.cunvoas.geoserviceisochrone.util.NumberHelper;
 
 /**
  * Parseur CSV pour l'import de carreaux INSEE 200m. Permet de gérer les entêtes et la conversion de colonnes.
@@ -73,21 +72,5 @@ public class CsvCarre200ShapeParser {
 	}
 	
 	
-	/**
-	 * Convertit une chaîne en Double. Retourne 0 si la chaîne est vide ou nulle.
-	 * @param val la valeur à convertir
-	 * @return la valeur convertie en Double, ou 0 si la chaîne est vide
-	 */
-	private Double parseDouble(String val) {
-		Double ret = Double.valueOf(0);
-		
-		if (val!=null && val.trim().length()>0) {
-			Double parsed = NumberHelper.toDouble(val);
-			if (parsed != null) {
-				ret = parsed;
-			}
-		}
-		return ret;
-	}
 	
 }

@@ -51,12 +51,6 @@ import lombok.extern.slf4j.Slf4j;
 public class ProjectSimulatorService {
 
 
-	/**
-	 * Surface d'un carré INSEE 200m x 200m = 40 000 m²
-	 * Représente l'unité de base pour les analyses géographiques.
-	 * Cette valeur est légèrement approximative (±1) selon les données INSEE.
-	 */
-	private static final Double SURFACE_CARRE = 40_000d;
 
 
 	@Autowired

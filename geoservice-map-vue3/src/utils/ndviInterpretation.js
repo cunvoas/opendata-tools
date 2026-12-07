@@ -11,27 +11,15 @@ export function interpreterStatistiquesNdvi({ moyenne, minimum, maximum, ecartTy
   // Un diagnostic partiel serait trompeur, et null < 0,1 vaut vrai en JavaScript.
   if ([moy, min, max, ecart].includes(null)) return '';
 
-  let vigueur;
-  if (moy < 0.1) {
-    vigueur = "Absence de végétation (surfaces minérales, eau, sols nus)";
-  } else if (moy < 0.2) {
-    vigueur = "Sol nu ou végétation morte/sèche";
-  } else if (moy < 0.4) {
-    vigueur = "Végétation très clairsemée ou en stress (pelouse tondue, début de levée)";
-  } else if (moy < 0.7) {
-    vigueur = "Végétation en croissance active, couverture du sol modérée";
-  } else {
-    vigueur = "Zone de saturation : canopée dense, forêt ou végétation à son maximum ; une plante malade peut encore afficher 0,85";
-  }
+  const vigueur = moy < 0.1 ? "Absence de végétation (surfaces minérales, eau, sols nus)"
+    : moy < 0.2 ? "Sol nu ou végétation morte/sèche"
+    : moy < 0.4 ? "Végétation très clairsemée ou en stress (pelouse tondue, début de levée)"
+    : moy < 0.7 ? "Végétation en croissance active, couverture du sol modérée"
+    : "Zone de saturation : canopée dense, forêt ou végétation à son maximum ; une plante malade peut encore afficher 0,85";
 
-  let heterogeneite;
-  if (ecart < 0.08) {
-    heterogeneite = "Zone parfaitement homogène (pelouse uniforme ou bois continu)";
-  } else if (ecart < 0.15) {
-    heterogeneite = "Zone relativement uniforme avec de légères variations";
-  } else {
-    heterogeneite = "Forte mosaïque paysagère (mélange de sols nus, pelouses, massifs et/ou arbres)";
-  }
+  const heterogeneite = ecart < 0.08 ? "Zone parfaitement homogène (pelouse uniforme ou bois continu)"
+    : ecart < 0.15 ? "Zone relativement uniforme avec de légères variations"
+    : "Forte mosaïque paysagère (mélange de sols nus, pelouses, massifs et/ou arbres)";
 
   const remarquables = [];
   if (min < 0.1) remarquables.push("des surfaces non-végétalisées (sols nus, bâtis, routes)");

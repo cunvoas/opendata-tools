@@ -173,6 +173,11 @@ public class GeoJsonForMvcController {
         return geoMapService.findAllCadastreByArea(swLat, swLng, neLat, neLng);
     }
 	
+	/**
+	 * Parcs proposés pour un meta de proposition, sur l'ensemble du territoire.
+	 * @param idMeta identifiant de la proposition
+	 * @return objet GeoJSON des proposition de parcs
+	 */
 	@GetMapping("/proposal/{idMeta}")
 	public GeoJsonRoot getParkProposalByArea(
 			@PathVariable("idMeta") Long idMeta
@@ -180,6 +185,11 @@ public class GeoJsonForMvcController {
 		return geoMapService.findParkProposalByArea(null, null, null, idMeta);
 	}
 
+	/**
+	 * Travaux des parcs proposés pour un meta.
+	 * @param idMeta identifiant de la proposition
+	 * @return objet GeoJSON des travaux
+	 */
 	@GetMapping("/proposal/{idMeta}/work")
 	public GeoJsonRoot getParkProposalWorkByMeta(
 			@PathVariable("idMeta") Long idMeta

@@ -43,7 +43,6 @@ class TestComputeCarreServiceV3V4Performance extends TestBaseUnit {
 
     private static final GeometryFactory GF = new GeometryFactory(new PrecisionModel(), 4326);
     private static final int WARMUP_ITERS = 3;
-    private static final int MEASURE_ITERS = 10;
 
     @Mock private ApplicationBusinessProperties properties;
     @Mock private ParkAreaRepository parkAreaRepository;

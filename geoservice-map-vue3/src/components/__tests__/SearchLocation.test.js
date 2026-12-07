@@ -44,8 +44,8 @@ function mockAxiosForAllCalls() {
 beforeEach(() => {
   localStorage.clear()
   axios.get.mockReset()
-  vi.spyOn(console, 'log').mockImplementation(() => {})
-  vi.spyOn(console, 'error').mockImplementation(() => {})
+  vi.spyOn(console, 'log').mockImplementation(() => { /* volontairement vide : silence la console */ })
+  vi.spyOn(console, 'error').mockImplementation(() => { /* volontairement vide : silence la console */ })
 })
 
 afterEach(() => {

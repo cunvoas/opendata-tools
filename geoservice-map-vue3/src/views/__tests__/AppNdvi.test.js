@@ -60,7 +60,7 @@ describe('AppNdvi', () => {
   beforeEach(() => {
     window.history.replaceState({}, '', '/');
     localStorage.clear();
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => { /* volontairement vide : silence la console */ });
   });
 
   afterEach(() => {

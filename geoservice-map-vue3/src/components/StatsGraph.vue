@@ -123,7 +123,7 @@ export default {
           },
           tooltip: {
             callbacks: {
-              label: function(context) {
+              label(context) {
                 const value = context.parsed.y;
                 const dataset = context.dataset;
                 const total = dataset.data.reduce((acc, val) => acc + val, 0);
@@ -158,7 +158,7 @@ export default {
           },
           tooltip: {
             callbacks: {
-              label: function(context) {
+              label(context) {
                 const value = context.parsed;
                 const dataset = context.dataset;
                 const total = dataset.data.reduce((acc, val) => acc + val, 0);
@@ -209,10 +209,7 @@ export default {
   computed: {
     shouldDisplayBarChart() {
       // Ne pas afficher le graphique en barres si c'est une communauté de communes ET que le type est 'all'
-      if (this.locationType === 'com2co' && this.currentGraphType === 'all') {
-        return false;
-      }
-      return true;
+      return !(this.locationType === 'com2co' && this.currentGraphType === 'all');
     }
   },
   methods: {
