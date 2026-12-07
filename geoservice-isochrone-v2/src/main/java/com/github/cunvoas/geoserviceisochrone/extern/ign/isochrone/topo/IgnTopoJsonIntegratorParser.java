@@ -16,6 +16,9 @@ import com.github.cunvoas.geoserviceisochrone.repo.ignTopo.IgnTopoVegetalReposit
 
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * Intègre les entités de végétation IGN-TOPO à partir d'un fichier GeoJSON, par lots de 100.
+ */
 @Component
 @Slf4j
 public class IgnTopoJsonIntegratorParser {

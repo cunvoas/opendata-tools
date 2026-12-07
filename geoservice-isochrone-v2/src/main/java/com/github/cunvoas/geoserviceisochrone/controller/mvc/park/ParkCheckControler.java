@@ -37,6 +37,12 @@ public class ParkCheckControler {
 	private final ServiceParcPrefecture serviceParcPrefecture;
 	private final ParkTypeService parkTypeService;
 
+	/**
+	 * Constructeur d'injection du contrôleur de contrôle des parcs.
+	 * @param serviceReadReferences service des référentiels
+	 * @param serviceParcPrefecture service des parcs de préfecture
+	 * @param parkTypeService service des types de parc
+	 */
 	@Autowired
 	public ParkCheckControler(ServiceReadReferences serviceReadReferences, ServiceParcPrefecture serviceParcPrefecture, ParkTypeService parkTypeService) {
 		this.serviceReadReferences = serviceReadReferences;

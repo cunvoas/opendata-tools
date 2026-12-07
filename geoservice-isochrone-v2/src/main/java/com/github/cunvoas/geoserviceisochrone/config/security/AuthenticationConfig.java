@@ -125,6 +125,10 @@ public class AuthenticationConfig {
         return http.build();
 	}
 
+	/**
+	 * Fournit le filtre qui expose le cookie CSRF à chaque requête.
+	 * @return le filtre CSRF
+	 */
 	@Bean
 	public CsrfCookieFilter csrfCookieFilter() {
 		return new CsrfCookieFilter();

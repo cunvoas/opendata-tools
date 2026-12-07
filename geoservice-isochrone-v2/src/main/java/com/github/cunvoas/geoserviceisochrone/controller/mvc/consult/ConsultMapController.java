@@ -26,6 +26,10 @@ public class ConsultMapController {
 
     private final ServiceReadReferences serviceReadReferences;
 
+    /**
+     * Constructeur d'injection du contrôleur de consultation cartographique.
+     * @param serviceReadReferences service des référentiels
+     */
     @Autowired
     public ConsultMapController(ServiceReadReferences serviceReadReferences) {
         this.serviceReadReferences = serviceReadReferences;
@@ -34,6 +38,12 @@ public class ConsultMapController {
     private static final String VIEW = "consultMap";
     private static final String FORM_KEY = "territoire";
 
+    /**
+     * Affiche la page de consultation cartographique.
+     * @param form formulaire territorial
+     * @param model modèle de la vue
+     * @return nom de la vue
+     */
     @GetMapping({"", "/map"})
     public String show(@ModelAttribute FormConsultMap form, Model model) {
         populate(form);
@@ -44,6 +54,12 @@ public class ConsultMapController {
         return VIEW;
     }
 
+    /**
+     * Change la région : réinitialise l'EPCI et la commune.
+     * @param form formulaire territorial
+     * @param model modèle de la vue
+     * @return nom de la vue
+     */
     @PostMapping("/region")
     public String changeRegion(@ModelAttribute FormConsultMap form, Model model) {
         form.setIdCommunauteDeCommunes(null);
@@ -51,12 +67,24 @@ public class ConsultMapController {
         return show(form, model);
     }
 
+    /**
+     * Change l'EPCI : réinitialise la commune.
+     * @param form formulaire territorial
+     * @param model modèle de la vue
+     * @return nom de la vue
+     */
     @PostMapping("/epci")
     public String changeEpci(@ModelAttribute FormConsultMap form, Model model) {
         form.setIdCommune(null);
         return show(form, model);
     }
 
+    /**
+     * Change la commune : recentre la carte sur ses coordonnées.
+     * @param form formulaire territorial
+     * @param model modèle de la vue
+     * @return nom de la vue
+     */
     @PostMapping("/city")
     public String changeCity(@ModelAttribute FormConsultMap form, Model model) {
         if (form.getIdCommune() != null) {
@@ -69,6 +97,10 @@ public class ConsultMapController {
         return show(form, model);
     }
 
+    /**
+     * Renseigne le formulaire : listes territoriales, noms et commune présélectionnée.
+     * @param form formulaire à compléter
+     */
     private void populate(FormConsultMap form) {
         log.debug("populate() - idRegion={}, idCommunauteDeCommunes={}, idCommune={}", 
             form.getIdRegion(), form.getIdCommunauteDeCommunes(), form.getIdCommune());

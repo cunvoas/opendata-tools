@@ -2,6 +2,9 @@ package com.github.cunvoas.geoserviceisochrone.extern.overpass.common;
 
 import java.util.List;
 
+/**
+ * Base commune des parseurs Overpass, avec le calcul de l'aire géodésique.
+ */
 public abstract class AbstractOverpassParser {
 	
     /**

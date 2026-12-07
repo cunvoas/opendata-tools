@@ -20,6 +20,10 @@ public class GeoJsonCarreInseeController {
 
     private final GeoMapServiceV2 inseeCarre200mService;
 
+    /**
+     * Constructeur d'injection du contrôleur des carrés INSEE 200 m.
+     * @param inseeCarre200mService service de cartographie
+     */
     @Autowired
     public GeoJsonCarreInseeController(GeoMapServiceV2 inseeCarre200mService) {
         this.inseeCarre200mService = inseeCarre200mService;

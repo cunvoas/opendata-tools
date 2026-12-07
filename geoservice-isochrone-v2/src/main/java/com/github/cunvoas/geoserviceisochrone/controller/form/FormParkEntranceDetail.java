@@ -19,6 +19,12 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper=false)
 public class FormParkEntranceDetail {
 	
+	/**
+	 * Constructeur vide, utilisé pour le binding du formulaire.
+	 */
+	/**
+	 * Constructeur vide, requis pour la liaison des données du formulaire.
+	 */
 	public FormParkEntranceDetail() {
 		super();
 	}

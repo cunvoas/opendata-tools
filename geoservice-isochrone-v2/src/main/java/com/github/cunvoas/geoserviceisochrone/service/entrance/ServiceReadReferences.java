@@ -133,8 +133,8 @@ public class ServiceReadReferences {
 	
 	/**
 	 * Retourne une entité CommunauteCommune à partir de l'identifiant.
-	 * @param id
-	 * @return
+	 * @param id identifiant de la communauté de communes
+	 * @return la communauté de communes, ou null si absente
 	 */
 	public CommunauteCommune getCommunauteCommuneById(Long id) {
 		Optional<CommunauteCommune> opt=communauteCommuneRepository.findById(id);
@@ -146,9 +146,9 @@ public class ServiceReadReferences {
 	
 
 	/**
-	 * Retourne une entité CommunauteCommune à partir de l'identifiant.
-	 * @param id
-	 * @return
+	 * Retourne les communautés de communes d'une région.
+	 * @param id identifiant de la région
+	 * @return liste des communautés de communes de la région
 	 */
 	public List<CommunauteCommune> getCommunauteCommuneByRegionId(Long id) {
 		return communauteCommuneRepository.findByRegionId(id);
@@ -228,6 +228,11 @@ public class ServiceReadReferences {
 		return isInseeDense(city.getInseeCode());
 	}
 
+	/**
+	 * Indique si une commune est classée dense, via son code de densité INSEE.
+	 * @param inseeCode code INSEE de la commune
+	 * @return TRUE si dense, FALSE sinon, null si le code est absent ou inconnu
+	 */
 	private Boolean isInseeDense(String inseeCode) {
 		if (inseeCode == null) {
 			return null;

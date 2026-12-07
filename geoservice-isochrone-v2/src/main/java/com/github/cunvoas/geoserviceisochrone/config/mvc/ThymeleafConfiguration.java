@@ -34,6 +34,9 @@ public class ThymeleafConfiguration  implements WebMvcConfigurer, ApplicationCon
 		this.applicationContext = applicationContext;
 	}
 
+    /**
+     * Constructeur par défaut.
+     */
     public ThymeleafConfiguration() {
         super();
     }

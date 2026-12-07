@@ -5,8 +5,14 @@ package com.github.cunvoas.geoserviceisochrone.service.solver.sort;
  */
 public final class ProposalSortStrategyFactory {
 
+    /**
+     * Interdit l'instanciation de la fabrique.
+     */
     private ProposalSortStrategyFactory() {}
 
+    /**
+     * Critère de tri des propositions.
+     */
     public enum Type {
         DEFICIT,
         PERSONA,
@@ -15,6 +21,12 @@ public final class ProposalSortStrategyFactory {
         MISSING_POPULATION
     }
 
+    /**
+     * Crée la stratégie de tri correspondant au type demandé.
+     * @param type critère de tri
+     * @return stratégie de tri
+     * @throws IllegalArgumentException si le type est inconnu
+     */
     public static ProposalSortStrategy create(Type type) {
         switch (type) {
             case DEFICIT:

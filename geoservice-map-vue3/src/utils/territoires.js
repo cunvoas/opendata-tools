@@ -16,12 +16,18 @@ export function formaterNom(nom) {
     .replace(/(^|[\s\-'])(\p{L})/gu, (m, sep, lettre) => sep + lettre.toLocaleUpperCase('fr'));
 }
 
+/** URL publique d'une commune, à partir de son code INSEE. */
 export const urlCommune = (insee) => `/stats/${insee}`;
+/** URL publique d'un EPCI, à partir de son numéro Siren. */
 export const urlEpci = (siren) => `/stats/epci/${siren}`;
 
+/** Commune publiée par son code INSEE, ou null. */
 export const communeParInsee = (insee) => parInsee.get(String(insee)) ?? null;
+/** Commune publiée par son id technique, ou null. */
 export const communeParId = (id) => parIdTechnique.get(String(id)) ?? null;
+/** EPCI publié par son numéro Siren, ou null. */
 export const epciParSiren = (siren) => parSiren.get(String(siren)) ?? null;
+/** EPCI publié par son dossier de publication, ou null. */
 export const epciParDossier = (dossier) => parDossier.get(String(dossier)) ?? null;
 
 /** Communes les plus peuplées, pour le maillage interne de l'index. */
@@ -32,15 +38,30 @@ export function titreCommune(commune) {
   return `Espaces verts à ${commune.nom} : m² par habitant | Parcs & Jardins`;
 }
 
+/**
+ * Description SEO d'une commune : population et surface de parcs accessibles.
+ * @param {{nom: string, population: number}} commune - commune publiée.
+ * @returns {string} description de la page.
+ */
 export function descriptionCommune(commune) {
   const habitants = new Intl.NumberFormat('fr-FR').format(commune.population);
   return `Espaces verts à ${commune.nom} (${habitants} habitants) : surface de parcs et jardins accessible à pied par habitant, répartition de la population et comparaison aux seuils de l'OMS.`;
 }
 
+/**
+ * Titre SEO d'un EPCI.
+ * @param {{nom: string}} epci - EPCI publié.
+ * @returns {string} titre de la page.
+ */
 export function titreEpci(epci) {
   return `Espaces verts : ${epci.nom} | Parcs & Jardins`;
 }
 
+/**
+ * Description SEO d'un EPCI : répartition des habitants par surface de parcs accessibles.
+ * @param {{nom: string}} epci - EPCI publié.
+ * @returns {string} description de la page.
+ */
 export function descriptionEpci(epci) {
   return `Statistiques des espaces verts de ${epci.nom} : répartition des habitants par surface de parcs et jardins accessible à pied, selon les seuils de l'OMS.`;
 }
@@ -80,6 +101,7 @@ export function metaRoute(route) {
  * @returns {string|null} route canonique, ou null si le territoire n'est pas publié.
  */
 export function routeDepuisParametres(query = {}) {
+  /** Première valeur d'un paramètre répété (`?city=a&city=b`). */
   const valeur = (v) => (Array.isArray(v) ? v[0] : v);
   const city = valeur(query.city);
   if (city) {

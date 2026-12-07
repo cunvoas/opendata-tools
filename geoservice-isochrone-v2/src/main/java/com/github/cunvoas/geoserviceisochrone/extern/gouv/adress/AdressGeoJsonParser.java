@@ -31,6 +31,10 @@ public class AdressGeoJsonParser {
 	private final ObjectMapper objectMapper;
 	private final GeoJsonReader geoJsonReader = new GeoJsonReader();
 	 
+	/**
+	 * Construit le parseur avec le mapper JSON Spring.
+	 * @param objectMapper mapper JSON à utiliser
+	 */
 	@Autowired
 	public AdressGeoJsonParser(ObjectMapper objectMapper) {
 		super();

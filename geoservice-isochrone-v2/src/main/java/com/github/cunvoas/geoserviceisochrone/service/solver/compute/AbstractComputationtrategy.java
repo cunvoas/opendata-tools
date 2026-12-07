@@ -11,6 +11,9 @@ import com.github.cunvoas.geoserviceisochrone.service.solver.sort.ProposalSortSt
 
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * Base commune des stratégies de calcul de propositions : tri, voisinage et constantes.
+ */
 @Slf4j
 public abstract class AbstractComputationtrategy implements ProposalComputationStrategy {
 

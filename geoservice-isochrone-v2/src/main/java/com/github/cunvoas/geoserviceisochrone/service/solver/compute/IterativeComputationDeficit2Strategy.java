@@ -26,6 +26,10 @@ public class IterativeComputationDeficit2Strategy extends AbstractComputationtra
 
     private final double minParkSurface;
 
+    /**
+     * Stratégie itérative par déficit, avec le facteur minimal de surface de parc.
+     * @param minParkSurface surface minimale d'un parc (m²)
+     */
     public IterativeComputationDeficit2Strategy(double minParkSurface) {
         this.minParkSurface = minParkSurface;
     }

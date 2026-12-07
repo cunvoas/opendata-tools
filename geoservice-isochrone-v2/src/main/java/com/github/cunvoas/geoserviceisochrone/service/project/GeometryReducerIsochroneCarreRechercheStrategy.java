@@ -118,6 +118,12 @@ public class GeometryReducerIsochroneCarreRechercheStrategy implements CarreRech
     }
     
     
+    /**
+     * Appelle le service isochrone IGN pour un point et retourne sa géométrie.
+     * @param point point central de l'isochrone
+     * @param distance distance de marche en mètres
+     * @return géométrie de l'isochrone, null si la réponse IGN est vide
+     */
     private Geometry getIsoChroneFromIGN(Point point, String distance) {
 		log.warn("getIsoChrone {}", distance);
 		Geometry ret=null;
@@ -149,6 +155,9 @@ public class GeometryReducerIsochroneCarreRechercheStrategy implements CarreRech
      * comparator for binary search.
      */
     private PSIComparator COMP_INSTANCE = new PSIComparator();
+    /**
+     * Ordre des isochrones par projet puis par point, utilisé pour la recherche binaire.
+     */
     private static class PSIComparator implements Comparator<ProjectSimulatorIsochone> {
 		@Override
 		public int compare(ProjectSimulatorIsochone o1, ProjectSimulatorIsochone o2) {

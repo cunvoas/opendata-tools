@@ -73,6 +73,10 @@ public class Genetic1Strategy extends AbstractComputationtrategy {
 
     private final double minParkSurface;
 
+    /**
+     * Stratégie génétique avec le facteur minimal de surface de parc.
+     * @param minParkSurface surface minimale d'un parc (m²)
+     */
     public Genetic1Strategy(double minParkSurface) {
         this.minParkSurface = minParkSurface;
     }
@@ -121,6 +125,14 @@ public class Genetic1Strategy extends AbstractComputationtrategy {
         private final double[] initPopulation;
         private final double[] initSurfacePerCapita;
 
+        /**
+         * Construit un chromosome à partir de ses gènes et de l'état des carrés.
+         * @param representation surfaces proposées par carré
+         * @param carres carrés du territoire
+         * @param minSpc seuil minimal de surface par habitant
+         * @param recoSpc surface recommandée par habitant
+         * @param neighbors index des voisins de chaque carré
+         */
         ParkChromosome(List<Double>           representation,
                        List<ParkProposalWork>  carres,
                        Double                 minSpc,
@@ -490,6 +502,17 @@ public class Genetic1Strategy extends AbstractComputationtrategy {
         return neighborIdx;
     }
 
+    /**
+     * Décode le chromosome en propositions, en appliquant les gènes dans l'ordre des carrés.
+     * @param genes surfaces proposées par carré
+     * @param keys identifiants des carrés, dans l'ordre des gènes
+     * @param squaresOnTerritoryMap carrés du territoire, mis à jour
+     * @param carres carrés triés, mis à jour
+     * @param minSpc seuil minimal de surface par habitant
+     * @param recoSpc surface recommandée par habitant
+     * @param urbanDistance distance d'accessibilité en mètres
+     * @return propositions générées
+     */
     private List<ParkProposal> decodeChromosome(List<Double>                  genes,
                                                  List<String>                  keys,
                                                  Map<String, ParkProposalWork> squaresOnTerritoryMap,

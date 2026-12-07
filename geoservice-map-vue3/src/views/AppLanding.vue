@@ -198,8 +198,11 @@ import { CHIFFRES_DU, CHIFFRES_PROJET } from '../utils/chiffresProjet.js';
 const MINIMUM_DENSE = 10;
 const MINIMUM_PERIURBAIN = 25;
 const ID_JSON_LD = 'json-ld-accueil';
+/** Entier formaté à la française (espaces de milliers). */
 const nombre = (valeur) => new Intl.NumberFormat('fr-FR').format(valeur);
+/** Nombre formaté avec une décimale maximum. */
 const pourcent = (valeur) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(valeur);
+/** Nombre formaté, ou null si la valeur est absente. */
 const decimal = (valeur) => (valeur == null ? null : pourcent(valeur));
 
 export default {

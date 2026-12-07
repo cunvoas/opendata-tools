@@ -118,6 +118,19 @@ public class BatchJobService implements DisposableBean{
 	private final IComputeIrisService computeIrisService;
 	private final CpuTemperatureService cpuTemperatureService;
 
+	/**
+	 * Constructeur injectant les dépôts de calcul des jobs.
+	 * @param applicationBusinessProperties propriétés métier de l'application
+	 * @param cadastreRepository accès aux cadastres
+	 * @param inseeCarre200mOnlyShapeRepository accès aux géométries des carrés
+	 * @param irisShapeRepository accès aux contours IRIS
+	 * @param computeJobCarreRepository accès aux jobs de calcul des carrés
+	 * @param parkAreaRepository accès aux zones de parc
+	 * @param computeCarreService service de calcul des carrés
+	 * @param computeJobIrisRepository accès aux jobs de calcul IRIS
+	 * @param computeIrisService service de calcul des IRIS
+	 * @param cpuTemperatureService service de température CPU
+	 */
 	public BatchJobService(ApplicationBusinessProperties applicationBusinessProperties,
 			CadastreRepository cadastreRepository,
 			InseeCarre200mOnlyShapeRepository inseeCarre200mOnlyShapeRepository,

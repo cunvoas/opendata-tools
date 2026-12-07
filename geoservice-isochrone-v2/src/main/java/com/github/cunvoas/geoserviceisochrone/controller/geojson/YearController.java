@@ -19,6 +19,10 @@ public class YearController {
 
   private final ApplicationBusinessProperties applicationBusinessProperties;
 
+  /**
+  * Constructeur d'injection du contrôleur des années.
+  * @param applicationBusinessProperties propriétés métier (millésimes)
+  */
   @Autowired
   public YearController(ApplicationBusinessProperties applicationBusinessProperties) {
     this.applicationBusinessProperties = applicationBusinessProperties;

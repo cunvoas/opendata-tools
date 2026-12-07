@@ -46,6 +46,10 @@ public class CsvParkGeomUpdateParser {
         
         private String column;
 
+        /**
+         * Associe l'entête à son nom de colonne CSV.
+         * @param column nom de la colonne CSV
+         */
         CsvParkGeomUpdateCsvHeaders(String column) {
             this.column = column;
         }

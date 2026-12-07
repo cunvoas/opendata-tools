@@ -42,6 +42,13 @@ public class CityAssociationControler {
 	private final ApplicationBusinessProperties applicationBusinessProperties;
 	private final TokenManagement tokenManagement;
 
+	/**
+	 * Constructeur d'injection du contrôleur d'association des villes.
+	 * @param cityAssociationService service d'association des villes
+	 * @param serviceReadReferences service des référentiels
+	 * @param applicationBusinessProperties propriétés métier
+	 * @param tokenManagement gestionnaire de jetons
+	 */
 	@Autowired
 	public CityAssociationControler(CityAssociationService cityAssociationService, 
 			ServiceReadReferences serviceReadReferences,

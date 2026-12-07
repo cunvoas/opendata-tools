@@ -19,6 +19,9 @@ import com.github.cunvoas.geoserviceisochrone.controller.mvc.validator.TokenMana
 import com.github.cunvoas.geoserviceisochrone.model.admin.Contributeur;
 import com.github.cunvoas.geoserviceisochrone.service.entrance.ServiceReadReferences;
 
+/**
+ * Contrôleur de gestion des calculs : formulaire de demande, sélection territoriale et publication.
+ */
 @Controller
 @PreAuthorize("hasAnyAuthority('ADMINISTRATOR','ASSO_MANAGER')")
 @RequestMapping("/mvc/management/compute")
@@ -28,6 +31,9 @@ public class ComputeRequestControler {
     private final ApplicationBusinessProperties applicationBusinessProperties;
     private final TokenManagement tokenManagement;
 
+    /**
+     * Injecte les services de référence, les propriétés métier et le gestionnaire de jetons.
+     */
     @Autowired
     public ComputeRequestControler(ServiceReadReferences serviceReadReferences,
             ApplicationBusinessProperties applicationBusinessProperties,
@@ -37,6 +43,11 @@ public class ComputeRequestControler {
         this.tokenManagement = tokenManagement;
     }
 
+    /**
+     * Affiche le formulaire de demande de calcul, pré-positionné sur le territoire du contributeur.
+     * @param model modèle de la vue
+     * @return nom de la vue
+     */
     @GetMapping("/request")
     public String show(Model model) {
         FormComputeRequest form = new FormComputeRequest();
@@ -44,6 +55,10 @@ public class ComputeRequestControler {
         return populateModel(form, model);
     }
 
+    /**
+     * Renseigne région, EPCI et commune avec le périmètre du contributeur connecté.
+     * @param form formulaire à compléter
+     */
     private void locateUser(FormComputeRequest form) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication.getPrincipal() instanceof Contributeur contrib) {
@@ -53,6 +68,12 @@ public class ComputeRequestControler {
         }
     }
 
+    /**
+     * Change la région : réinitialise l'EPCI et la commune.
+     * @param form formulaire saisi
+     * @param model modèle de la vue
+     * @return nom de la vue
+     */
     @PostMapping("/region")
     public String changeRegion(@ModelAttribute FormComputeRequest form, Model model) {
         form.setIdCommunauteDeCommunes(null);
@@ -60,17 +81,35 @@ public class ComputeRequestControler {
         return populateModel(form, model);
     }
 
+    /**
+     * Change l'EPCI : réinitialise la commune.
+     * @param form formulaire saisi
+     * @param model modèle de la vue
+     * @return nom de la vue
+     */
     @PostMapping("/epci")
     public String changeEpci(@ModelAttribute FormComputeRequest form, Model model) {
         form.setIdCommune(null);
         return populateModel(form, model);
     }
 
+    /**
+     * Change la commune sélectionnée.
+     * @param form formulaire saisi
+     * @param model modèle de la vue
+     * @return nom de la vue
+     */
     @PostMapping("/city")
     public String changeCity(@ModelAttribute FormComputeRequest form, Model model) {
         return populateModel(form, model);
     }
 
+    /**
+     * Alimente le modèle (listes territoriales, années, jeton) et retourne la vue.
+     * @param form formulaire courant
+     * @param model modèle de la vue
+     * @return nom de la vue
+     */
     private String populateModel(FormComputeRequest form, Model model) {
         model.addAttribute("form", form);
         model.addAttribute("regions", serviceReadReferences.getRegion());

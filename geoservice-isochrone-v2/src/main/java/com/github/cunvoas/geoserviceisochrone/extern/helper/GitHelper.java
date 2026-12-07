@@ -211,12 +211,24 @@ public class GitHelper {
 		}
 	}
 
+	/**
+	 * État local du dépôt : SHA de HEAD, branche courante et présence du dépôt.
+	 */
 	public record RepoState(String head, String branch, boolean repositoryFound) {
 	}
 
+	/**
+	 * Résultat d'un commit : SHA, état du push et message.
+	 */
 	public record CommitResult(String sha, boolean pushed, String message) {
 	}
 
+	/**
+	 * Ajoute récursivement les fichiers d'un dossier à l'index.
+	 * @param git dépôt JGit ouvert
+	 * @param folderPath dossier relatif à la racine du dépôt
+	 * @throws Exception si le dossier est absent ou en cas d'erreur JGit
+	 */
 	private void stageFolder(Git git, String folderPath) throws Exception {
 		// Ajout récursif : on parcourt les fichiers si pattern unique insuffisant
 		Path base = Paths.get(git.getRepository().getWorkTree().getAbsolutePath(), folderPath);
@@ -235,6 +247,12 @@ public class GitHelper {
 		add.call();
 	}
 
+	/**
+	 * Crée le commit automatique de publication pour un dossier.
+	 * @param git dépôt JGit ouvert
+	 * @param folderPath dossier concerné, utilisé dans le message
+	 * @return SHA du commit, ou null si la publication est désactivée
+	 */
 	private String commit(Git git, String folderPath) throws Exception {
 		
 		if (publishGeoData) {
@@ -249,6 +267,11 @@ public class GitHelper {
 		return null;
 	}
 
+	/**
+	 * Pousse les commits vers origin avec les credentials configurés.
+	 * @param git dépôt JGit ouvert
+	 * @throws Exception en cas d'échec du push
+	 */
 	private void push(Git git) throws Exception {
 		CredentialsProvider cp =
 				new UsernamePasswordCredentialsProvider(username, token);
@@ -258,5 +281,10 @@ public class GitHelper {
 				.call();
 	}
 
+	/**
+	 * Vrai si la chaîne est nulle ou ne contient que des espaces.
+	 * @param s chaîne à tester
+	 * @return vrai si vide ou blanche
+	 */
 	private boolean isBlank(String s) { return s == null || s.trim().isEmpty(); }
 }

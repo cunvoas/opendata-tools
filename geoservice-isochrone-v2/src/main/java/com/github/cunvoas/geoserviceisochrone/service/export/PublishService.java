@@ -45,6 +45,12 @@ public class PublishService {
 
     private final Map<String, PublicationStatus> statuses = new ConcurrentHashMap<>();
 
+    /**
+     * Crée le statut initial d'une publication, avec ses étapes.
+     * @param c2cId identifiant de l'EPCI
+     * @param requestedYear année demandée
+     * @return statut initial
+     */
     private PublicationStatus newStatus(Long c2cId, Integer requestedYear) {
         PublicationStatus status = new PublicationStatus();
         status.setCom2coId(c2cId);
@@ -104,11 +110,19 @@ public class PublishService {
         run(status);
     }
 
+    /**
+     * Lance une publication asynchrone à partir de son statut déjà préparé.
+     * @param status statut de la publication
+     */
     @Async
     public void publishAsync(PublicationStatus status) {
         run(status);
     }
 
+    /**
+     * Exécute la production des fichiers d'une publication et renseigne son statut.
+     * @param status statut à mettre à jour
+     */
     private void run(PublicationStatus status) {
         Long c2cId = status.getCom2coId();
         Integer requestedYear = status.getYear();
@@ -195,6 +209,13 @@ public class PublishService {
         return source.copy();
     }
 
+    /**
+     * Exécute une étape de production, enregistre ses fichiers et gère son échec.
+     * @param status statut à mettre à jour
+     * @param stepCode code de l'étape
+     * @param step traitement de production
+     * @param paths fichiers attendus de l'étape
+     */
     private void produce(PublicationStatus status, String stepCode, ThrowingRunnable step, String... paths) {
         status.startStep(stepCode);
         try {
@@ -218,6 +239,13 @@ public class PublishService {
         }
     }
 
+    /**
+     * Ajoute un fichier au statut, avec sa taille et sa date s'il existe.
+     * @param status statut à compléter
+     * @param type type de fichier
+     * @param path chemin du fichier, peut être null
+     * @param error message d'erreur éventuel
+     */
     private void record(PublicationStatus status, String type, String path, String error) {
         File file = path == null ? null : new File(path);
         boolean produced = file != null && file.isFile();
@@ -242,6 +270,11 @@ public class PublishService {
         }
     }
 
+    /**
+     * Chemins des référentiels produits pour un EPCI.
+     * @param com2co communauté de communes
+     * @return chemins des fichiers référentiels
+     */
     private String[] referentialPaths(CommunauteCommune com2co) {
         String base = applicationBusinessProperties.getJsonFileFolder();
         List<String> paths = new ArrayList<>();
@@ -255,30 +288,65 @@ public class PublishService {
         return paths.toArray(new String[0]);
     }
 
+    /**
+     * Villes de l'EPCI, liste vide si elle n'est pas chargée.
+     * @param com2co communauté de communes
+     * @return villes de l'EPCI
+     */
     private List<City> cities(CommunauteCommune com2co) {
         return com2co.getCities() == null ? List.of() : com2co.getCities();
     }
 
+    /**
+     * Chemin du fichier des contours de parcs.
+     * @param c2cId identifiant de l'EPCI
+     * @param year année de référence
+     * @return chemin du fichier GeoJSON
+     */
     private String parkOutlinePath(Long c2cId, Integer year) {
         return applicationBusinessProperties.getJsonFileFolder()
                 + "/geojson/parkOutline/" + c2cId + "/parkOutline_" + year + "_" + c2cId + ".json";
     }
 
+    /**
+     * Chemin du fichier des isochrones.
+     * @param c2cId identifiant de l'EPCI
+     * @param year année de référence
+     * @return chemin du fichier GeoJSON
+     */
     private String isochronePath(Long c2cId, Integer year) {
         return applicationBusinessProperties.getJsonFileFolder()
                 + "/geojson/isochrones/" + c2cId + "/isochrone_" + year + "_" + c2cId + ".json";
     }
 
+    /**
+     * Chemin du fichier des carreaux.
+     * @param c2cId identifiant de l'EPCI
+     * @param year année de référence
+     * @return chemin du fichier GeoJSON
+     */
     private String carrePath(Long c2cId, Integer year) {
         return applicationBusinessProperties.getJsonFileFolder()
                 + "/geojson/carres/" + c2cId + "/carre_" + year + "_" + c2cId + ".json";
     }
 
+    /**
+     * Chemin du fichier des IRIS.
+     * @param c2cId identifiant de l'EPCI
+     * @param year année de référence
+     * @return chemin du fichier GeoJSON
+     */
     private String irisPath(Long c2cId, Integer year) {
         return applicationBusinessProperties.getJsonFileFolder()
                 + "/geojson/iris/" + c2cId + "/iris_" + year + "_" + c2cId + ".json";
     }
 
+    /**
+     * Chemins des fichiers de stats par ville de l'EPCI.
+     * @param com2co communauté de communes
+     * @param year année de référence
+     * @return chemins des fichiers de stats
+     */
     private String[] statsCityPaths(CommunauteCommune com2co, Integer year) {
         return cities(com2co).stream()
                 .map(city -> {
@@ -290,30 +358,67 @@ public class PublishService {
                 .toArray(String[]::new);
     }
 
+    /**
+     * Chemin d'un fichier de stats EPCI selon son suffixe.
+     * @param c2cId identifiant de l'EPCI
+     * @param year année de référence
+     * @param suffix type de stats (urbans, suburbs, all)
+     * @return chemin du fichier JSON
+     */
     private String statsPath(Long c2cId, Integer year, String suffix) {
         return applicationBusinessProperties.getJsonFileFolder()
                 + "/data/stats/com2co/" + c2cId + "/stats_c2c_" + c2cId + "_" + suffix + "_" + year + ".json";
     }
 
+    /**
+     * Chemin du fichier NDVI de l'EPCI.
+     * @param c2cId identifiant de l'EPCI
+     * @param year année de référence
+     * @return chemin du fichier JSON
+     */
     private String ndviPath(Long c2cId, Integer year) {
         return applicationBusinessProperties.getJsonFileFolder()
                 + "/data/ndvi/" + c2cId + "/ndvi_" + year + "_" + c2cId + ".json";
     }
 
+    /**
+     * Chemin de l'index des territoires publiés.
+     * @return chemin du fichier territoires.json
+     */
     private String territoiresPath() {
         return applicationBusinessProperties.getJsonFileFolder() + "/data/territoires.json";
     }
 
+    /**
+     * Clé du statut d'une publication, par EPCI et année.
+     * @param c2cId identifiant de l'EPCI
+     * @param year année de référence
+     * @return clé au format id:année
+     */
     private String key(Long c2cId, Integer year) {
         return c2cId + ":" + year;
     }
 
+    /**
+     * Étape de production pouvant lever une exception.
+     */
     @FunctionalInterface
     private interface ThrowingRunnable {
+        /**
+         * Exécute l'étape de production.
+         * @throws Exception en cas d'échec de production
+         */
         void run() throws Exception;
     }
 
+    /**
+     * Erreur de production, remontée avec le message du statut.
+     */
     private static class ProductionException extends RuntimeException {
+        /**
+         * Constructeur.
+         * @param message message d'erreur
+         */
         ProductionException(String message) {
             super(message);
         }

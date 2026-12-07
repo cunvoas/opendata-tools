@@ -22,16 +22,30 @@ public class DtoIsoChroneParser {
 
 	private final ObjectMapper objectMapper;
 	
+	/**
+	 * Construit le parseur avec le mapper JSON Spring.
+	 * @param objectMapper mapper JSON à utiliser
+	 */
 	@Autowired
 	public DtoIsoChroneParser(ObjectMapper objectMapper) {
 		super();
 		this.objectMapper = objectMapper;
 	}
 
+	/**
+	 * Désérialise une réponse isochrone JSON en DTO.
+	 * @param json contenu JSON à lire
+	 * @return DTO désérialisé
+	 */
 	public DtoIsoChrone parseIsoChrone(String json) {
 		return objectMapper.readValue(json, DtoIsoChrone.class);
 	}
 
+	/**
+	 * Sérialise un DTO isochrone en JSON.
+	 * @param dto DTO à sérialiser
+	 * @return représentation JSON
+	 */
 	public String format(DtoIsoChrone dto) {
 		return objectMapper.writeValueAsString(dto);
 	}

@@ -3,6 +3,9 @@ package com.github.cunvoas.geoserviceisochrone.extern.ign.isochrone.client.dto;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * DTO de la réponse isochrone IGN : point d'origine, paramètres de calcul, géométrie et contraintes.
+ */
 public class DtoIsoChrone {
 	 private String point;
 	 private String resource;

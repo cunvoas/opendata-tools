@@ -6,6 +6,10 @@ package com.github.cunvoas.geoserviceisochrone.service.analytics;
  */
 public class NoStatsException extends RuntimeException {
 
+	/**
+	 * Exception levée quand aucune statistique n'existe pour le territoire.
+	 * @param cible territoire demandé, inclus dans le message
+	 */
 	public NoStatsException(String cible) {
 		super("Aucune statistique pour " + cible);
 	}

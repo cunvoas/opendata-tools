@@ -2,6 +2,9 @@ package com.github.cunvoas.geoserviceisochrone.controller.rest.bo;
 
 import lombok.Data;
 
+/**
+ * Demande de calcul : jeton et identifiant du périmètre (parc, ville, EPCI).
+ */
 @Data
 public class ComputeJobRequest {
 	

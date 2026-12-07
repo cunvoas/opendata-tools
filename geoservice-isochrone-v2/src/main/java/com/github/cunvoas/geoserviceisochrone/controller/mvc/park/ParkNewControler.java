@@ -66,6 +66,9 @@ public class ParkNewControler {
 	private final UploadFormValidator validatorUpload;
 	private final PhotoService photoService;
 
+	/**
+	 * Constructeur d'injection du contrôleur de saisie des parcs.
+	 */
 	@Autowired
 	public ParkNewControler(TokenManagement tokenManagement,
 	                       ServiceReadReferences serviceReadReferences,
@@ -334,9 +337,9 @@ public class ParkNewControler {
 	
 	/**
 	 * First call a.
-	 * @param form
-	 * @param model
-	 * @return
+	 * @param form formulaire de création de parc
+	 * @param model modèle de la vue
+	 * @return nom de la vue du formulaire
 	 */
 	@GetMapping
 	public String getForm(@ModelAttribute FormParkNew form, Model model) {
@@ -355,10 +358,10 @@ public class ParkNewControler {
 	
 	/**
 	 * populate form from business.
-	 * @param form
-	 * @param model
-	 * @param pj
-	 * @return
+	 * @param form formulaire à remplir
+	 * @param model modèle de la vue
+	 * @param pj parc source
+	 * @return nom de la vue du formulaire
 	 */
 	private String getForm(@ModelAttribute FormParkNew form, Model model, ParcEtJardin pj) {
 
@@ -456,6 +459,11 @@ public class ParkNewControler {
 	}
 		
 
+	/**
+	 * Construit le DTO de stockage de la photo (dossier région/EPCI ou département, puis commune).
+	 * @param form formulaire contenant le fichier et la localisation
+	 * @return DTO prêt à enregistrer
+	 */
 	private PhotoDto getPhotoPath(FormParkNew form) {
 		
 		PhotoDto dto = new PhotoDto();

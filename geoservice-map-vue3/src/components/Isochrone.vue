@@ -371,6 +371,12 @@ function getSquareColor(zoneDense, densite, colorblindMode = false) {
   return color;
 }
 
+/**
+ * Construit le HTML de la légende des couleurs (densité ou périurbain).
+ * @param {boolean} legendeDense - true pour la légende dense, false pour la périurbaine.
+ * @param {boolean} [colorblindMode=false] - utilise la palette adaptée au daltonisme.
+ * @returns {string} HTML de la légende.
+ */
 function getColorLegend(legendeDense, colorblindMode = false) {
   
   const gradesDense = ['0','3','7','10','12'];

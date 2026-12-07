@@ -17,6 +17,11 @@ import com.github.cunvoas.geoserviceisochrone.model.isochrone.ParkAreaComputedId
 @Repository
 public interface ParkAreaComputedRepository extends JpaRepository<ParkAreaComputed, ParkAreaComputedId>{
 	
+	/**
+	 * Nombre de lignes calculées pour une année.
+	 * @param annee année de référence
+	 * @return nombre de lignes
+	 */
 	long countByAnnee(Integer annee);
 
 	/**
