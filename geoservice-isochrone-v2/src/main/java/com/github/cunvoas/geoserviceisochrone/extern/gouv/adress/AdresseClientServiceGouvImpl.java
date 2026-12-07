@@ -66,7 +66,7 @@ public class AdresseClientServiceGouvImpl implements AdresseClientService {
 			
 		} catch (Exception e) {
 			log.error("adress not parsable", e);
-			return null;
+			return Set.of();
 		}
 	}
 	

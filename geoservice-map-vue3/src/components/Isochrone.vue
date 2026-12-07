@@ -1,260 +1,3 @@
-<template>
-  <div>
-    <div role="group" aria-label="Calques et options de la carte">
-    <label for="annee">Année</label>
-    <select id="annee" @change="onAnnee" class="compact-select" v-model="annee">
-      <option value="2021" selected="selected">2021</option>
-      <option value="2019">2019</option>
-      <option value="2017">2017</option>
-      <option value="2015">2015</option>
-    </select>
-
-    <label
-      for="cbParcs"
-      title="Affiche les contours des parcs."
-    >
-      | Parcs
-    </label>
-    <input id="cbParcs" v-model="showParcs" type="checkbox" />
-
-    <label
-      for="cbIsochrones"
-      title="Affiche les isochrones pour visualiser les zones d'accessibilité aux parcs."
-    >
-      | Isochrones
-    </label>
-    <input id="cbIsochrones" v-model="showIsochrones" type="checkbox" />
-
-    <label
-      for="cbCarre"
-      title="Affiche les données carroyées (grille de 200 m) pour visualiser la surface de parcs accessible par habitant."
-    >
-      | Carreaux INSEE
-    </label>
-    <input id="cbCarre" v-model="showCarre" type="checkbox" />
-
-    <label for="cbCadastre"
-      title="Affiche les limites communales issues du cadastre."
-      > | Cadastre</label>
-    <input id="cbCadastre" v-model="showCadastre" type="checkbox" />
-
-    <br />
-    </div>
-
-    <l-map
-      ref="leafletMap"
-      :zoom="zoom"
-      :center="center"
-      :min-zoom="minZoom"
-      :max-zoom="maxZoom"
-      style="height: 700px; width: 95%"
-      @update:bounds="boundsUpdated"
-      @click="clearParkDetail"
-    >
-      <l-tile-layer
-        v-for="tileProvider in tileProviders"
-        :key="tileProvider.name"
-        :name="tileProvider.name"
-        :visible="tileProvider.visible"
-        :url="tileProvider.url"
-        :attribution="tileProvider.attribution"
-        :tms="tileProvider.tms"
-        :tile-size="tileProvider.tileSize"
-        layer-type="base"
-      />
-
-      <l-control position="topright">
-        <button
-          type="button"
-          class="a11y-toggle"
-          :class="{ 'a11y-toggle--active': colorblindMode }"
-          :aria-pressed="colorblindMode ? 'true' : 'false'"
-          title="Adapte les couleurs pour améliorer la lisibilité pour les personnes atteintes de daltonisme."
-          @click="toggleColorblindMode"
-        >
-          <span aria-hidden="true">◐</span>
-          Mode daltonien
-        </button>
-      </l-control>
-
-      <l-control v-if="ndviEnabled" position="topright">
-        <button
-          type="button"
-          class="ndvi-toggle"
-          :class="{ 'ndvi-toggle--active': ndviMode }"
-          :aria-pressed="ndviMode ? 'true' : 'false'"
-          title="Colorie les parcs selon leur végétation."
-          @click="toggleNdviMode"
-        >
-          <span aria-hidden="true">🌿</span>
-          Végétation
-        </button>
-      </l-control>
-
-      <l-control-layers position="topright" />
-      <l-control position="topleft">
-        <div class="leaflet-control leaflet-bar">
-          <a 
-            href="#" 
-            class="leaflet-control-fullscreen-button leaflet-bar-part" 
-            title="Afficher en plein écran"
-            aria-label="Afficher en plein écran"
-            @click.prevent="toggleFullscreen"
-            style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 20px;"
-          >
-            <span aria-hidden="true">🖥️</span>
-          </a>
-        </div>
-      </l-control>
-      <l-control position="bottomright">
-        <div id="dataDetail" class="dataDetail" role="status" aria-live="polite">
-          <p class="data-detail-title">&nbsp;Détail des données&nbsp;</p>
-          &nbsp;<br />&nbsp;
-        </div>
-      </l-control>
-      <l-control-scale
-        position="bottomleft"
-        :imperial="false"
-        :metric="true" />
-
-      <l-control position="bottomleft" >
-        <div id="customControl" class="dataDetail">
-          <p class="data-detail-title" @dblclick="copyShareableUrl" style="cursor: pointer;">&nbsp;m²/habitant de parcs&nbsp;</p>
-          <div id="legend" class="legend">            
-            <div id="legendContent" v-html="htmlLegend" />
-          </div>
-        </div>
-       </l-control>
-
-
-
-      <l-geo-json
-        v-model:visible="showParcs"
-        layer-type="overlay"
-        name="Parcs"
-        ref="parcsLayer"
-        :geojson="geojsonParcs"
-        :options="detailParcs"
-        :options-style="styleParcFunction"
-      />
-      <l-geo-json
-        v-model:visible="showIsochrones"
-        layer-type="overlay"
-        name="Isochrones"
-        :geojson="geojsonIsochrone"
-        :options="detailIsochrone"
-        :options-style="styleIsochroneFunction"
-      />
-      <l-geo-json
-        v-model:visible="showCarre"
-        layer-type="overlay"
-        name="Données carroyées"
-        ref="carreLayer"
-        :geojson="geojsonCarre"
-        :options="detailCarre"
-        :options-style="styleCarreFunction"
-      />
-      <l-geo-json
-        v-model:visible="showCadastre"
-        layer-type="overlay"
-        name="Cadastre"
-        :geojson="geojsonCadastre"
-        :options="detailCadastre"
-        :options-style="styleCadastreFunction"
-      />
-    </l-map>
-
-  </div>
-</template>
-
-<style>
-#rotate-text-d {
-  -webkit-transform: rotate(-90deg);
-  -moz-transform: rotate(-90deg);
-  -o-transform: rotate(-90deg);
-  -ms-transform: rotate(-90deg);
-  transform: rotate(-90deg);
-  position: relative;
-  top: 140px;
-  font-style: italic bold;
-  color: #000000;
-}
-#rotate-text-p {
-  -webkit-transform: rotate(-90deg);
-  -moz-transform: rotate(-90deg);
-  -o-transform: rotate(-90deg);
-  -ms-transform: rotate(-90deg);
-  transform: rotate(-90deg);
-  position: relative;
-  top: 78px;
-  font-style: italic bold;
-  color: #000000;
-}
-
-.leaflet-control-fullscreen-button {
-  background-color: white;
-  border: 2px solid #ccc;
-  color: #333;
-  font-weight: bold;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.leaflet-control-fullscreen-button:hover {
-  background-color: #f4f4f4;
-}
-
-.leaflet-control-fullscreen-button:active {
-  background-color: #e8e8e8;
-}
-
-/* Bouton accessibilité (mode daltonien) - haut droit de la carte */
-.a11y-toggle,
-.ndvi-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border: 2px solid #1f2937;
-  border-radius: 9999px;
-  background: #ffffff;
-  color: #111827;
-  font: 600 14px/1.2 Arial, Helvetica, sans-serif;
-  cursor: pointer;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-  transition: background-color 0.2s, color 0.2s;
-}
-
-.a11y-toggle:hover,
-.ndvi-toggle:hover {
-  background: #f3f4f6;
-}
-
-.a11y-toggle:focus-visible,
-.ndvi-toggle:focus-visible {
-  outline: 3px solid #1d4ed8;
-  outline-offset: 2px;
-}
-
-.a11y-toggle--active,
-.ndvi-toggle--active {
-  background: #1f2937;
-  color: #ffffff;
-}
-
-.a11y-toggle--active:hover,
-.ndvi-toggle--active:hover {
-  background: #374151;
-}
-
-/* Align layer names to the left inside the layer selector */
-.leaflet-control-layers,
-.leaflet-control-layers-list,
-.leaflet-control-layers label {
-  text-align: left;
-}
-</style>
 <script>
 import {
   LMap,
@@ -350,13 +93,13 @@ function densityParams(zoneDense) {
 // Fonction pour obtenir les couleurs selon le mode (normal ou daltonien)
 function getSquareColor(zoneDense, densite, colorblindMode = false) {
   // Gris neutre pour valeurs non calculées
-  let color = '#959595';
+  const color = '#959595';
 
   if (densite === null || densite === 'N/A' || densite === '') {
     return color;
   }
 
-  const value = Number.parseFloat(("" + densite).replace(",", "."));
+  const value = Number.parseFloat(String(densite).replace(",", "."));
   const { level1, level2, level3, level4, level5 } = selectSquarePalette(colorblindMode);
   const { densiteMin, densiteMax, p25, p50 } = densityParams(zoneDense);
 
@@ -386,12 +129,12 @@ function getColorLegend(legendeDense, colorblindMode = false) {
     let grades = [];
 
     if (legendeDense) {
-      labels.push(`&nbsp; accessibles à 300 m maxi`);
-      labels.push(`&nbsp;<b>Zone dense</b>`);
+      labels.push('&nbsp; accessibles à 300 m maxi');
+      labels.push('&nbsp;<b>Zone dense</b>');
       grades =  gradesDense;
     } else {
-      labels.push(`&nbsp; accessibles à 1200 m maxi`);
-      labels.push(`&nbsp;<b>Zone périurbaine</b>`);
+      labels.push('&nbsp; accessibles à 1200 m maxi');
+      labels.push('&nbsp;<b>Zone périurbaine</b>');
       grades = gradesSubur;
     }
     labels.push(`<i style="border:1px solid #4b5563;background:${hexToRgba(getSquareColor(true, null, colorblindMode), 0.4)}"></i> non calculé`);
@@ -402,8 +145,8 @@ function getColorLegend(legendeDense, colorblindMode = false) {
 			from = grades[i];
 			to = grades[i + 1];
 
-      let tSurface = `${from}${to ? `&ndash;${to}` : '+'}`;
-      let tColors = `<i style="border:1px solid #4b5563;background:${hexToRgba(getSquareColor(legendeDense, from, colorblindMode), 0.4)}"></i> `;
+      const tSurface = `${from}${to ? `&ndash;${to}` : '+'}`;
+      const tColors = `<i style="border:1px solid #4b5563;background:${hexToRgba(getSquareColor(legendeDense, from, colorblindMode), 0.4)}"></i> `;
 			
       labels.push(tColors+tSurface);
 
@@ -466,7 +209,7 @@ export default {
       showCarre: true,
       showParcs: false,
       showCadastre: false,
-      colorblindMode: colorblindMode,
+      colorblindMode,
       ndviMode: false,
       ndviEnabled: features.ndvi,
       refreshKey: 0,
@@ -699,7 +442,7 @@ export default {
       return {
         weight: 1,
         color: fillColor,
-        fillColor: fillColor,
+        fillColor,
         opacity: 0.6,
         fillOpacity: 0.5,
       };
@@ -840,7 +583,7 @@ export default {
                 this.htmlLegend = getColorLegend(this.legendeDense, this.colorblindMode);
             }
         } else {
-            
+            // volontairement vide : légende inchangée si la densité n'a pas bougé
         }
 
 
@@ -1144,7 +887,7 @@ export default {
           }
         }
         
-        let oms = feature.properties.oms;
+        const oms = feature.properties.oms;
         let valid = '';
         if (oms === false) {
           valid = "✖";
@@ -1263,7 +1006,7 @@ export default {
           weight: 2,
           color: "#305C30",
           opacity: 0.05,
-          fillColor: fillColor,
+          fillColor,
           fillOpacity: 0.01,
         };
       };
@@ -1318,7 +1061,7 @@ export default {
       const colorblindMode = this.colorblindMode; // Capture du mode pour utilisation dans la closure
       console.log('onDetailCarre computed - colorblindMode:', colorblindMode, 'refreshKey:', refresh);
       return (feature, layer) => {
-        layer.on("mouseover", function (e) {
+        layer.on("mouseover", (e) => {
           const feature = e.target.feature;
           const theComment =
             `<h4>Données carroyées</h4><div><b>id Inspire</b>:${escapeHtmlWithLineBreaks(feature.properties.idInspire)}</div><div><br/><b>${escapeHtml(feature.properties.commune)}</b></br><b>${feature.properties.people}</b> habitants</div>`;
@@ -1350,7 +1093,7 @@ export default {
             theComment + detailData;
         });
 
-        layer.on("mouseout", function (e) {
+        layer.on("mouseout", (e) => {
           if (e.target.setStyle && typeof e.target.setStyle === 'function') {
             e.target.setStyle({
               weight: 2,
@@ -1409,3 +1152,261 @@ export default {
     },
 };
 </script>
+
+<template>
+  <div>
+    <div role="group" aria-label="Calques et options de la carte">
+    <label for="annee">Année</label>
+    <select id="annee" @change="onAnnee" class="compact-select" v-model="annee">
+      <option value="2021" selected="selected">2021</option>
+      <option value="2019">2019</option>
+      <option value="2017">2017</option>
+      <option value="2015">2015</option>
+    </select>
+
+    <label
+      for="cbParcs"
+      title="Affiche les contours des parcs."
+    >
+      | Parcs
+    </label>
+    <input id="cbParcs" v-model="showParcs" type="checkbox" />
+
+    <label
+      for="cbIsochrones"
+      title="Affiche les isochrones pour visualiser les zones d'accessibilité aux parcs."
+    >
+      | Isochrones
+    </label>
+    <input id="cbIsochrones" v-model="showIsochrones" type="checkbox" />
+
+    <label
+      for="cbCarre"
+      title="Affiche les données carroyées (grille de 200 m) pour visualiser la surface de parcs accessible par habitant."
+    >
+      | Carreaux INSEE
+    </label>
+    <input id="cbCarre" v-model="showCarre" type="checkbox" />
+
+    <label for="cbCadastre"
+      title="Affiche les limites communales issues du cadastre."
+      > | Cadastre</label>
+    <input id="cbCadastre" v-model="showCadastre" type="checkbox" />
+
+    <br />
+    </div>
+
+    <l-map
+      ref="leafletMap"
+      :zoom="zoom"
+      :center="center"
+      :min-zoom="minZoom"
+      :max-zoom="maxZoom"
+      style="height: 700px; width: 95%"
+      @update:bounds="boundsUpdated"
+      @click="clearParkDetail"
+    >
+      <l-tile-layer
+        v-for="tileProvider in tileProviders"
+        :key="tileProvider.name"
+        :name="tileProvider.name"
+        :visible="tileProvider.visible"
+        :url="tileProvider.url"
+        :attribution="tileProvider.attribution"
+        :tms="tileProvider.tms"
+        :tile-size="tileProvider.tileSize"
+        layer-type="base"
+      />
+
+      <l-control position="topright">
+        <button
+          type="button"
+          class="a11y-toggle"
+          :class="{ 'a11y-toggle--active': colorblindMode }"
+          :aria-pressed="colorblindMode ? 'true' : 'false'"
+          title="Adapte les couleurs pour améliorer la lisibilité pour les personnes atteintes de daltonisme."
+          @click="toggleColorblindMode"
+        >
+          <span aria-hidden="true">◐</span>
+          Mode daltonien
+        </button>
+      </l-control>
+
+      <l-control v-if="ndviEnabled" position="topright">
+        <button
+          type="button"
+          class="ndvi-toggle"
+          :class="{ 'ndvi-toggle--active': ndviMode }"
+          :aria-pressed="ndviMode ? 'true' : 'false'"
+          title="Colorie les parcs selon leur végétation."
+          @click="toggleNdviMode"
+        >
+          <span aria-hidden="true">🌿</span>
+          Végétation
+        </button>
+      </l-control>
+
+      <l-control-layers position="topright" />
+      <l-control position="topleft">
+        <div class="leaflet-control leaflet-bar">
+          <a 
+            href="#" 
+            class="leaflet-control-fullscreen-button leaflet-bar-part" 
+            title="Afficher en plein écran"
+            aria-label="Afficher en plein écran"
+            @click.prevent="toggleFullscreen"
+            style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 20px;"
+          >
+            <span aria-hidden="true">🖥️</span>
+          </a>
+        </div>
+      </l-control>
+      <l-control position="bottomright">
+        <div id="dataDetail" class="dataDetail" role="status" aria-live="polite">
+          <p class="data-detail-title">&nbsp;Détail des données&nbsp;</p>
+          &nbsp;<br />&nbsp;
+        </div>
+      </l-control>
+      <l-control-scale
+        position="bottomleft"
+        :imperial="false"
+        :metric="true" />
+
+      <l-control position="bottomleft" >
+        <div id="customControl" class="dataDetail">
+          <p class="data-detail-title" @dblclick="copyShareableUrl" style="cursor: pointer;">&nbsp;m²/habitant de parcs&nbsp;</p>
+          <div id="legend" class="legend">            
+            <div id="legendContent" v-html="htmlLegend" />
+          </div>
+        </div>
+       </l-control>
+
+
+
+      <l-geo-json
+        v-model:visible="showParcs"
+        layer-type="overlay"
+        name="Parcs"
+        ref="parcsLayer"
+        :geojson="geojsonParcs"
+        :options="detailParcs"
+        :options-style="styleParcFunction"
+      />
+      <l-geo-json
+        v-model:visible="showIsochrones"
+        layer-type="overlay"
+        name="Isochrones"
+        :geojson="geojsonIsochrone"
+        :options="detailIsochrone"
+        :options-style="styleIsochroneFunction"
+      />
+      <l-geo-json
+        v-model:visible="showCarre"
+        layer-type="overlay"
+        name="Données carroyées"
+        ref="carreLayer"
+        :geojson="geojsonCarre"
+        :options="detailCarre"
+        :options-style="styleCarreFunction"
+      />
+      <l-geo-json
+        v-model:visible="showCadastre"
+        layer-type="overlay"
+        name="Cadastre"
+        :geojson="geojsonCadastre"
+        :options="detailCadastre"
+        :options-style="styleCadastreFunction"
+      />
+    </l-map>
+
+  </div>
+</template>
+
+<style>
+#rotate-text-d {
+  -webkit-transform: rotate(-90deg);
+  -moz-transform: rotate(-90deg);
+  -o-transform: rotate(-90deg);
+  -ms-transform: rotate(-90deg);
+  transform: rotate(-90deg);
+  position: relative;
+  top: 140px;
+  font-style: italic bold;
+  color: #000000;
+}
+#rotate-text-p {
+  -webkit-transform: rotate(-90deg);
+  -moz-transform: rotate(-90deg);
+  -o-transform: rotate(-90deg);
+  -ms-transform: rotate(-90deg);
+  transform: rotate(-90deg);
+  position: relative;
+  top: 78px;
+  font-style: italic bold;
+  color: #000000;
+}
+
+.leaflet-control-fullscreen-button {
+  background-color: white;
+  border: 2px solid #ccc;
+  color: #333;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.leaflet-control-fullscreen-button:hover {
+  background-color: #f4f4f4;
+}
+
+.leaflet-control-fullscreen-button:active {
+  background-color: #e8e8e8;
+}
+
+/* Bouton accessibilité (mode daltonien) - haut droit de la carte */
+.a11y-toggle,
+.ndvi-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 2px solid #1f2937;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #111827;
+  font: 600 14px/1.2 Arial, Helvetica, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.a11y-toggle:hover,
+.ndvi-toggle:hover {
+  background: #f3f4f6;
+}
+
+.a11y-toggle:focus-visible,
+.ndvi-toggle:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.a11y-toggle--active,
+.ndvi-toggle--active {
+  background: #1f2937;
+  color: #ffffff;
+}
+
+.a11y-toggle--active:hover,
+.ndvi-toggle--active:hover {
+  background: #374151;
+}
+
+/* Align layer names to the left inside the layer selector */
+.leaflet-control-layers,
+.leaflet-control-layers-list,
+.leaflet-control-layers label {
+  text-align: left;
+}
+</style>

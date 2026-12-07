@@ -5,7 +5,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.annotation.Configuration;
 
-import com.github.cunvoas.geoserviceisochrone.service.compute.BatchJobService;
 
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ShutDownHandler implements ApplicationContextAware {
 
-	private BatchJobService batchJobService;
 	/**
 	 * Méthode obligatoire pour ApplicationContextAware.
 	 * Permet de récupérer le contexte Spring.
@@ -55,16 +53,5 @@ public class ShutDownHandler implements ApplicationContextAware {
     	log.warn("SIGTERM ShutDownHandler.destroy() gracefull DONE");
     }
     
-    /**
-     * Met en pause l'exécution pendant un certain temps (ms).
-     * @param ms durée en millisecondes
-     */
-    private void sleep(long ms) {
-		try {
-			Thread.sleep(ms);
-		} catch (InterruptedException e) {
-			log.warn("sleep fails");
-		}
-    }
 
 }

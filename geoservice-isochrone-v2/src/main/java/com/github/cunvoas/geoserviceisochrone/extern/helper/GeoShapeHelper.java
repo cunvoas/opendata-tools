@@ -18,7 +18,6 @@ import org.locationtech.jts.geom.Point;
 import org.locationtech.jts.geom.Polygon;
 import org.locationtech.jts.geom.PrecisionModel;
 import org.locationtech.jts.operation.polygonize.Polygonizer;
-import org.locationtech.jts.util.GeometricShapeFactory;
 
 import com.github.cunvoas.geoserviceisochrone.exception.ExceptionGeo;
 import com.github.cunvoas.geoserviceisochrone.util.NumberHelper;
@@ -33,7 +32,6 @@ import lombok.extern.slf4j.Slf4j;
 public class GeoShapeHelper {
 
 	private static GeometryFactory factory = new GeometryFactory(new PrecisionModel(), 4326);
-	private static GeometricShapeFactory shapeFactory = new GeometricShapeFactory(factory);
 	
 	
 	/**

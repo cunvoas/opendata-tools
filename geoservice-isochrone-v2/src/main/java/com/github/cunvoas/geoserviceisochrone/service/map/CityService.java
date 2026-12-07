@@ -114,7 +114,7 @@ public class CityService {
 			if (cadastre.getGeoShape()==null) {
 				try {
 					byte[] gzb = this.getGzipCadastre(insee);
-					if (gzb!=null) {
+					if (gzb!=null && gzb.length>0) {
 						String geoJson = this.getGeoJsonCadastre(gzb);
 						Geometry geoShape = geoJson2GeometryHelper.parse(geoJson);
 						cadastre.setGeoShape(geoShape);
@@ -190,7 +190,7 @@ public class CityService {
 			return doHttpGet(gzUrl);
 		} catch (Exception e) {
 			e.printStackTrace();
-			return null;
+			return new byte[0];
 		}
 	}
 

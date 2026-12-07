@@ -45,6 +45,7 @@
 
 <script>
 export default {
+  name: 'Autocomplete',
   props: {
     modelValue: [String, Number],
     fetchItems: Function,

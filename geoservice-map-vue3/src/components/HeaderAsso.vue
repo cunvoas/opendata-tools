@@ -183,7 +183,6 @@ export default {
       const storedVersion = localStorage.getItem('app-version');
       if (storedVersion) {
         this.appVersion = storedVersion;
-        return;
       }
     },
     generateShareLink() {

@@ -202,8 +202,8 @@ const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true })
 // Apostrophes typographiques (claviers mobiles) ramenées à l'apostrophe droite des noms de parcs.
 function normalize(text) {
     return String(text ?? '')
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .replace(/[\u2018\u2019]/g, "'")
+        .normalize('NFD').replace(/[\u0300-\u036f]/gu, '')
+        .replace(/[\u2018\u2019]/gu, "'")
         .toLowerCase();
 }
 

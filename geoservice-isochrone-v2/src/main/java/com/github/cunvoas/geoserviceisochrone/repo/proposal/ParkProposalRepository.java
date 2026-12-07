@@ -17,11 +17,15 @@ import com.github.cunvoas.geoserviceisochrone.service.solver.helper.ProposalComp
 public interface ParkProposalRepository extends JpaRepository<ParkProposal, InseeCarre200mComputedId>{
 
 	/** 
-	 * findParkProposalInMapArea.
-	 * @return list of ParkArea
+	 * Liste les propositions de parcs pour un meta.
+	 * @param meta identifiant de la proposition
+	 * @return liste des propositions de parcs
 	 */
-	public List<ParkProposal> findParkProposalByIdMeta(Long meta);
-	
+	public List<ParkProposal> findParkProposalByIdMeta(Long meta);	
+	/**
+	 * Supprime les propositions de parcs associées à un meta.
+	 * @param meta identifiant de la proposition
+	 */
 	@Query("DELETE FROM park_proposal pp WHERE idMeta=?1")
 	public void deleteByIdMeta(Long meta);
 	

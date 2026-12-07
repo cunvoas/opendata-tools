@@ -88,7 +88,7 @@ describe('getNdviColor', () => {
 
   it('retourne la couleur neutre pour une valeur absente', () => {
     expect(getNdviColor(null)).toBe(NDVI_NEUTRAL_COLOR);
-    expect(getNdviColor(undefined)).toBe(NDVI_NEUTRAL_COLOR);
+    expect(getNdviColor()).toBe(NDVI_NEUTRAL_COLOR);
     expect(getNdviColor('N/A')).toBe(NDVI_NEUTRAL_COLOR);
   });
 });

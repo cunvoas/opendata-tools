@@ -1,16 +1,8 @@
 package com.github.cunvoas.geoserviceisochrone.extern.helper;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Base64;
 import java.util.concurrent.TimeUnit;
 
-import org.json.JSONException;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -95,57 +87,6 @@ public class MailjetSender {
         mailToContrib.setStatus(response.getMessages()[0].getStatus().name());
         
         return mailToContrib;
-	}
-	
-	/**
-	 * Prépare la structure JSON d'une pièce jointe à partir d'un fichier.
-	 * @param filePath chemin du fichier à attacher
-	 * @return structure JSON de la pièce jointe
-	 * @throws JSONException en cas d'erreur JSON
-	 * @throws IOException en cas d'erreur d'accès au fichier
-	 */
-	private static JSONObject getAttachement(String filePath) throws JSONException, IOException {
-		JSONObject attachement=null;
-		File file = new File(filePath);
-		if (file.exists()) {
-			attachement=new JSONObject();
-			attachement.put("ContentType", getContentType(file));
-			attachement.put("Filename", file.getName());
-			attachement.put("Base64Content", encoder(file));
-		}
-		return attachement;
-	}
-	
-	
-	/**
-	 * Get file content type.
-	 * @param file to analyse
-	 * @return content type
-	 * @throws IOException
-	 */
-	private static String getContentType(File file) throws IOException {		
-		Path path = file.toPath();
-		String contentType = Files.probeContentType(path);		
-		return contentType;
-	}
-	
-	/**
-	 * transform binary file to base64.
-	 * @param file to encode
-	 * @return base64 file content
-	 * @throws FileNotFoundException
-	 * @throws IOException
-	 */
-	private static String encoder(File file) throws FileNotFoundException, IOException  {
-		String base64File = "";
-        try (FileInputStream imageInFile = new FileInputStream(file)) {
-            // Reading a file from file system
-        	int len = (int)file.length();
-            byte fileData[] = new byte[len];
-            imageInFile.read(fileData);
-            base64File = Base64.getEncoder().encodeToString(fileData);
-        }
-        return base64File;
 	}
 	
 }
