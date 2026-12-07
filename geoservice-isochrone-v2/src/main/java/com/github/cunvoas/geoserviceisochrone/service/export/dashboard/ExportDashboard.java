@@ -30,6 +30,9 @@ public class ExportDashboard {
 	private List<String> blockers = new ArrayList<>();
 	private List<String> warnings = new ArrayList<>();
 
+	/**
+	 * État des exports d'un EPCI pour une année.
+	 */
 	@Data
 	public static class EpciState {
 		private Long id;
@@ -51,6 +54,9 @@ public class ExportDashboard {
 		private boolean ndvi;
 		private String status;
 
+		/**
+		 * Calcule le statut : OK si tout est présent, PARTIEL si une partie l'est, sinon ABSENT.
+		 */
 		public void computeStatus() {
 			boolean any = referential || territoires || statsUrbans || statsSuburbs || statsAll
 					|| parkOutline || isochrone || carres || iris || ndvi || citiesWithStats > 0;

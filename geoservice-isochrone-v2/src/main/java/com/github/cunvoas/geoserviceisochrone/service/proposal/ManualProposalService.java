@@ -200,7 +200,12 @@ public class ManualProposalService {
         return proposalRepository.findByIdMetaOrderByCreatedDateDesc(meta.getId());
     }
 
-    public ManualParkProposalMeta findMetaByInsee(String insee) {
+    /**
+	 * Recherche la méta-proposition manuelle de l'année courante pour une commune.
+	 * @param insee code INSEE de la commune
+	 * @return méta-proposition, ou null si absente
+	 */
+	public ManualParkProposalMeta findMetaByInsee(String insee) {
         Integer annee = java.time.Year.now().getValue();
         return metaRepository.findByAnneeAndInsee(annee, insee);
     }

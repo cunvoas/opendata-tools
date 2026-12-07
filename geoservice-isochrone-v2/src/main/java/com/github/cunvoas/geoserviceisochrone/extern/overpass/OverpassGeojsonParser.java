@@ -49,6 +49,12 @@ public class OverpassGeojsonParser extends AbstractOverpassParser {
     private final ParkOverpassRepository parkOverpassRepository;
     private final EntityManager entityManager;
 
+    /**
+     * Construit le parseur avec ses dépendances.
+     * @param objectMapper mapper JSON pour le streaming
+     * @param parkOverpassRepository repository des parcs Overpass
+     * @param entityManager gestionnaire d'entités pour flush et clear
+     */
     @Autowired
     public OverpassGeojsonParser(ObjectMapper objectMapper, ParkOverpassRepository parkOverpassRepository, EntityManager entityManager) {
         this.objectMapper = objectMapper;
@@ -112,6 +118,10 @@ public class OverpassGeojsonParser extends AbstractOverpassParser {
         }
     }
 
+    /**
+     * Persiste le lot, puis vide le contexte de persistance pour libérer la mémoire.
+     * @param batch lot d'entités à sauvegarder
+     */
     private void saveBatch(List<ParkOverpass> batch) {
         parkOverpassRepository.saveAll(batch);
         entityManager.flush();
@@ -119,6 +129,11 @@ public class OverpassGeojsonParser extends AbstractOverpassParser {
         batch.clear();
     }
     
+    /**
+     * Parse tous les fichiers .geojson (non récursif) d'un répertoire.
+     * @param path répertoire contenant les fichiers GeoJSON
+     * @throws IOException en cas d'erreur d'accès aux fichiers
+     */
     public void parseEntityFromDirectoryPath(Path path) throws IOException {
         // Recherche tous les fichiers .geojson du répertoire (non récursif) en amont
         try (var files = Files.list(path)) {
@@ -207,6 +222,11 @@ public class OverpassGeojsonParser extends AbstractOverpassParser {
         return total;
     }
 
+    /**
+     * Convertit un anneau GeoJSON (paires [lon, lat]) en liste de LatLon.
+     * @param ring anneau GeoJSON
+     * @return liste de coordonnées LatLon
+     */
     private List<LatLon> toLatLons(Object ring) {
         List<LatLon> latlons = new ArrayList<>();
         for (Object pt : (List<?>) ring) {
@@ -253,6 +273,11 @@ public class OverpassGeojsonParser extends AbstractOverpassParser {
         return GEOM_FACTORY.createPolygon(shell, holes.toArray(new LinearRing[0]));
     }
 
+    /**
+     * Convertit un anneau GeoJSON en LinearRing JTS.
+     * @param ring anneau GeoJSON (paires [lon, lat])
+     * @return anneau JTS
+     */
     private LinearRing toRing(Object ring) {
         List<Coordinate> coords = new ArrayList<>();
         for (Object pt : (List<?>) ring) {

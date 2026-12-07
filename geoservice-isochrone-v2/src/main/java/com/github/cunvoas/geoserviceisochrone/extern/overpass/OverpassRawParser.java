@@ -47,6 +47,11 @@ public class OverpassRawParser extends AbstractOverpassParser {
     private final ObjectMapper objectMapper;
     private final ParkOverpassRepository parkOverpassRepository;
 
+    /**
+     * Construit le parseur avec le mapper JSON et le repository des parcs Overpass.
+     * @param objectMapper mapper JSON pour le streaming
+     * @param parkOverpassRepository repository des parcs Overpass
+     */
     @Autowired
     public OverpassRawParser(ObjectMapper objectMapper, ParkOverpassRepository parkOverpassRepository) {
         this.objectMapper = objectMapper;

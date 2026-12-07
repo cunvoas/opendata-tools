@@ -15,6 +15,10 @@ import com.github.cunvoas.geoserviceisochrone.model.admin.ContributeurRole;
 @Service
 public class AccessScopeService {
 
+	/**
+	 * Contributeur connecté, null si l'utilisateur n'est pas authentifié.
+	 * @return contributeur courant ou null
+	 */
 	public Contributeur current() {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		if (authentication != null && authentication.getPrincipal() instanceof Contributeur contrib) {
@@ -23,10 +27,20 @@ public class AccessScopeService {
 		return null;
 	}
 
+	/**
+	 * Indique si le contributeur est administrateur.
+	 * @param contrib contributeur à tester
+	 * @return true si administrateur
+	 */
 	public boolean isAdmin(Contributeur contrib) {
 		return contrib != null && ContributeurRole.ADMINISTRATOR.equals(contrib.getRole());
 	}
 
+	/**
+	 * Indique si le contributeur est gestionnaire d'association.
+	 * @param contrib contributeur à tester
+	 * @return true si gestionnaire d'association
+	 */
 	public boolean isManager(Contributeur contrib) {
 		return contrib != null && ContributeurRole.ASSOCIATION_MANAGER.equals(contrib.getRole());
 	}
@@ -38,6 +52,12 @@ public class AccessScopeService {
 		return isAdmin(contrib) ? null : contrib == null ? null : contrib.getIdCommunauteCommune();
 	}
 
+	/**
+	 * Indique si le contributeur peut accéder à un EPCI.
+	 * @param contrib contributeur demandeur
+	 * @param epciId identifiant de l'EPCI visé
+	 * @return true si administrateur, ou gestionnaire de cet EPCI
+	 */
 	public boolean canAccessEpci(Contributeur contrib, Long epciId) {
 		if (isAdmin(contrib)) {
 			return true;

@@ -9,6 +9,11 @@ export const VEGETATION_INDICES = [
   { key: 'savi', label: 'SAVI', prefix: 'savi' }
 ];
 
+/**
+ * Convertit une valeur (nombre ou texte à virgule décimale) en nombre fini.
+ * @param {*} value - valeur brute de l'API.
+ * @returns {number|null} nombre, ou null si absent ou invalide.
+ */
 function toNumber(value) {
   if (value === null || value === undefined || value === '') return null;
   const numeric = Number.parseFloat(String(value).replace(',', '.'));

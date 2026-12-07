@@ -42,6 +42,14 @@ public class ParksPropositionController {
     private final ServicePropositionParc servicePropositionParc;
     private final ParkProposalMetaRepository parkProposalMetaRepository;
 
+    /**
+     * Constructeur d'injection du contrôleur des propositions de parcs.
+     * @param serviceReadReferences service des référentiels
+     * @param applicationBusinessProperties propriétés métier
+     * @param tokenManagement gestionnaire de jetons
+     * @param servicePropositionParc service de calcul des propositions
+     * @param parkProposalMetaRepository dépôt des méta-propositions
+     */
     @Autowired
     public ParksPropositionController(ServiceReadReferences serviceReadReferences,
                                       ApplicationBusinessProperties applicationBusinessProperties,

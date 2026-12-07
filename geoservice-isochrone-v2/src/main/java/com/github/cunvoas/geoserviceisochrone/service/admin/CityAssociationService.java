@@ -231,26 +231,50 @@ public class CityAssociationService {
 		private List<String> alreadyAssociatedList = new ArrayList<>();
 		private List<String> errorList = new ArrayList<>();
 		
+		/**
+		 * Ajoute une ville associée avec succès.
+		 * @param item code INSEE et nom de la ville
+		 */
 		public void addSuccess(String item) {
 			successList.add(item);
 		}
 		
+		/**
+		 * Ajoute un code INSEE absent de la base.
+		 * @param inseeCode code INSEE non trouvé
+		 */
 		public void addNotFound(String inseeCode) {
 			notFoundList.add(inseeCode);
 		}
 		
+		/**
+		 * Ajoute une ville déjà associée à la communauté.
+		 * @param item code INSEE et nom de la ville
+		 */
 		public void addAlreadyAssociated(String item) {
 			alreadyAssociatedList.add(item);
 		}
 		
+		/**
+		 * Ajoute un message d'erreur d'import.
+		 * @param error message d'erreur
+		 */
 		public void addError(String error) {
 			errorList.add(error);
 		}
 		
+		/**
+		 * Nombre total de lignes traitées, toutes issues confondues.
+		 * @return somme des succès, non trouvés, déjà associés et erreurs
+		 */
 		public int getTotalProcessed() {
 			return successList.size() + notFoundList.size() + alreadyAssociatedList.size() + errorList.size();
 		}
 		
+		/**
+		 * Indique si l'import contient au moins une erreur.
+		 * @return true si la liste d'erreurs n'est pas vide
+		 */
 		public boolean hasErrors() {
 			return !errorList.isEmpty();
 		}

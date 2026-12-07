@@ -20,6 +20,10 @@ public class GeoJsonForMvcController {
 
     private final GeoMapServiceV2 geoMapService;
 
+    /**
+     * Constructeur d'injection du contrôleur des couches GeoJSON MVC.
+     * @param geoMapService service de cartographie
+     */
     @Autowired
     public GeoJsonForMvcController(GeoMapServiceV2 geoMapService) {
     	this.geoMapService=geoMapService;
@@ -103,6 +107,14 @@ public class GeoJsonForMvcController {
         return geoMapService.findAllParkOutlineByArea(swLat, swLng, neLat, neLng);
     }
 	
+	/**
+	 * Récupère les parcs issus d'Overpass dans une zone géographique donnée.
+	 * @param swLat Latitude sud-ouest
+	 * @param swLng Longitude sud-ouest
+	 * @param neLat Latitude nord-est
+	 * @param neLng Longitude nord-est
+	 * @return Objet GeoJson des parcs Overpass
+	 */
 	@GetMapping("/parkOverpassByCorner")
 	public GeoJsonRoot getParkOverpassByArea(
 			@RequestParam("swLat") Double swLat,

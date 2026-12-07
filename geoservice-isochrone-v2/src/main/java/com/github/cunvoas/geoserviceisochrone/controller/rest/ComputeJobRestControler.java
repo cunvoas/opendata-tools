@@ -32,6 +32,9 @@ import com.github.cunvoas.geoserviceisochrone.service.compute.BatchJobService;
 import com.github.cunvoas.geoserviceisochrone.util.LogSanitizer;
 import com.github.cunvoas.geoserviceisochrone.util.NumberHelper;
 
+/**
+ * Contrôleur REST de lancement des calculs (parc, ville, EPCI) et des calculs NDVI.
+ */
 @RestController
 @RequestMapping("/mvc/ajax/jobs/api")
 public class ComputeJobRestControler {
@@ -56,6 +59,11 @@ public class ComputeJobRestControler {
 	@Autowired
 	private AccessScopeService accessScopeService;
 
+	/**
+	 * Lance le calcul d'un périmètre (parc, ville ou EPCI) en tâche de fond.
+	 * @param req demande avec jeton et un seul identifiant de périmètre
+	 * @return 202 si lancé, 400, 401, 403 ou 404 sinon
+	 */
 	@PostMapping("/request")
     @PreAuthorize("hasAnyAuthority('ADMINISTRATOR','ASSO_MANAGER')")
 	public ResponseEntity<ComputeJobResponse> request(@RequestBody ComputeJobRequest req) {		HttpStatus code = HttpStatus.OK;
@@ -149,6 +157,12 @@ public class ComputeJobRestControler {
 		return new ResponseEntity<ComputeJobResponse>(resp, code);
 	}
 
+	/**
+	 * Indique si le contributeur peut agir sur la ville, selon son EPCI.
+	 * @param contrib contributeur connecté
+	 * @param city ville ciblée
+	 * @return true si l'accès est autorisé
+	 */
 	private boolean canAccessCity(Contributeur contrib, City city) {
 		if (city == null || city.getCommunauteCommune() == null) {
 			return accessScopeService.isAdmin(contrib);
@@ -156,6 +170,12 @@ public class ComputeJobRestControler {
 		return accessScopeService.canAccessEpci(contrib, city.getCommunauteCommune().getId());
 	}
 
+	/**
+	 * Indique si le contributeur peut agir sur le parc, selon la commune du parc.
+	 * @param contrib contributeur connecté
+	 * @param park parc ciblé
+	 * @return true si l'accès est autorisé
+	 */
 	private boolean canAccessPark(Contributeur contrib, ParcEtJardin park) {
 		if (park == null || park.getCommune() == null) {
 			return accessScopeService.isAdmin(contrib);
@@ -163,6 +183,11 @@ public class ComputeJobRestControler {
 		return canAccessCity(contrib, park.getCommune());
 	}
 
+	/**
+	 * Vérifie que le millésime fait partie des années configurées.
+	 * @param year année demandée
+	 * @return true si l'année est configurée
+	 */
 	private boolean isYearAllowed(Integer year) {
 		Integer[] years = applicationBusinessProperties.getInseeAnnees();
 		return year != null && years != null && Arrays.stream(years).anyMatch(year::equals);

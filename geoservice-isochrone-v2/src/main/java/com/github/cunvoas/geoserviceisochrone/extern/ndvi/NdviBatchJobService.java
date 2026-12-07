@@ -67,6 +67,9 @@ public class NdviBatchJobService {
 
 	private final AtomicBoolean running = new AtomicBoolean(false);
 
+	/**
+	 * Construit le service avec ses repositories et le client Copernicus.
+	 */
 	public NdviBatchJobService(NdviJobRepository ndviJobRepository,
 			ParkAreaRepository parkAreaRepository,
 			ParkAreaComputedRepository parkAreaComputedRepository,
@@ -142,6 +145,12 @@ public class NdviBatchJobService {
 		return mapProgressStats(ndviJobRepository.getProgressStatsEpciLevel(idEpci, idRegion, type), false);
 	}
 
+	/**
+	 * Convertit les lignes brutes de statistiques d'avancement en objets métier.
+	 * @param rawStats lignes brutes de la requête
+	 * @param hasCityName vrai si la colonne ville est présente
+	 * @return statistiques d'avancement
+	 */
 	private List<ComputeJobProgressStat> mapProgressStats(List<Object[]> rawStats, boolean hasCityName) {
 		List<ComputeJobProgressStat> stats = new ArrayList<>();
 		for (Object[] row : rawStats) {
@@ -210,6 +219,11 @@ public class NdviBatchJobService {
 		return requestForcedAll(parkIds);
 	}
 
+	/**
+	 * Relance de force chaque parc de la liste.
+	 * @param parkIds identifiants des parcs
+	 * @return nombre de parcs relancés
+	 */
 	private int requestForcedAll(List<Long> parkIds) {
 		for (Long parkId : parkIds) {
 			requestForced(parkId);
@@ -243,6 +257,11 @@ public class NdviBatchJobService {
 		return cityRepository.findById(cityId).map(city -> requestIris(List.of(city))).orElse(0);
 	}
 
+	/**
+	 * Dépose les demandes NDVI de tous les IRIS des villes données.
+	 * @param cities villes concernées
+	 * @return nombre d'IRIS mis en file
+	 */
 	private int requestIris(List<City> cities) {
 		int count = 0;
 		for (City city : cities) {
@@ -258,6 +277,11 @@ public class NdviBatchJobService {
 		return count;
 	}
 
+	/**
+	 * Dépose ou redépose une demande NDVI forcée pour un IRIS.
+	 * @param irisCode code IRIS
+	 * @return vrai si la demande est déposée, faux si un traitement est en cours
+	 */
 	private boolean requestIris(String irisCode) {
 		Optional<NdviJob> existing = ndviJobRepository.findByIdAndIdInspireAndObjectType(
 				NdviJob.NO_ID, irisCode, NdviResultObjectType.IRIS);
@@ -282,6 +306,11 @@ public class NdviBatchJobService {
 		return true;
 	}
 
+	/**
+	 * Dépose une demande NDVI pour un parc, idempotente sur la clé parc.
+	 * @param parkId identifiant de la zone de parc
+	 * @param force vrai pour ignorer le NDVI existant
+	 */
 	private void request(Long parkId, boolean force) {
 		// Une seule demande par parc : ligne PARK_AREA_COMPUTED, id_inspire = sentinelle.
 		Optional<NdviJob> existing = ndviJobRepository
@@ -497,6 +526,11 @@ public class NdviBatchJobService {
 		return result;
 	}
 
+	/**
+	 * Recopie les indices NDVI, NDRE, GNDVI et SAVI de la réponse dans le résultat.
+	 * @param result mesure à compléter
+	 * @param stats statistiques Copernicus
+	 */
 	private void applyStats(NdviResult result, NdviStatistics stats) {
 		result.setPeriodStart(stats.periodStart());
 		result.setPeriodEnd(stats.acquisitionDate());
@@ -527,6 +561,11 @@ public class NdviBatchJobService {
 		}
 	}
 
+	/**
+	 * Code INSEE de la commune du parc.
+	 * @param park zone de parc
+	 * @return code INSEE, ou null si le parc n'est pas rattaché
+	 */
 	private String cadastreId(ParkArea park) {
 		if (park.getIdParcEtJardin() == null) {
 			return null;
@@ -571,6 +610,12 @@ public class NdviBatchJobService {
 		}
 	}
 
+	/**
+	 * Date située à la durée donnée avant maintenant.
+	 * @param hours nombre d'heures à retrancher
+	 * @param minutes nombre de minutes à retrancher
+	 * @return date calculée
+	 */
 	private static Date hoursAgo(int hours, int minutes) {
 		Calendar cal = Calendar.getInstance();
 		cal.add(Calendar.HOUR, -hours);

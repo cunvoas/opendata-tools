@@ -17,6 +17,12 @@ public class CarreRechercheStrategyFactory {
 	private GeometryReducerIsochroneCarreRechercheStrategy geometryReducerIsochroneCarreRechercheStrategy;
     
 	
+	/**
+	 * Stratégie de recherche des carrés correspondant au mode demandé.
+	 * @param mode mode de recherche
+	 * @return stratégie de recherche
+	 * @throws IllegalArgumentException si le mode est inconnu
+	 */
 	public CarreRechercheStrategy getStrategy(ModeRechercheCarre mode) {
         switch (mode) {
             case NEIGHBORS:

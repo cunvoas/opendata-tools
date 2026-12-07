@@ -42,6 +42,11 @@ public class ParkListControler {
 	private final ServiceReadReferences serviceReadReferences;
 	private final ParkTypeService parkTypeService;
 
+	/**
+	 * Constructeur d'injection du contrôleur de liste des parcs.
+	 * @param serviceReadReferences service des référentiels
+	 * @param parkTypeService service des types de parc
+	 */
 	@Autowired
 	public ParkListControler(ServiceReadReferences serviceReadReferences, ParkTypeService parkTypeService) {
 		this.serviceReadReferences = serviceReadReferences;
@@ -196,11 +201,11 @@ public class ParkListControler {
 		
 	/**
 	 * populate the list dtos.
-	 * @param idCity
-	 * @param parkCase
-	 * @param type
-	 * @param page
-	 * @return
+	 * @param idCity identifiant de la ville
+	 * @param parkCase cas de parc à filtrer
+	 * @param type type de parc à filtrer
+	 * @param page pagination
+	 * @return page des parcs au format liste
 	 */
 	private Page<FormParkListItem> populateTableList(Long idCity, String parkCase, String type, Pageable page) {
 		City city = null;

@@ -19,6 +19,9 @@ import tools.jackson.databind.ser.std.StdSerializer;
  */
 public class JtsGeometrySerializer extends StdSerializer<Geometry> {
 
+    /**
+     * Crée le serializer pour la classe {@link Geometry}.
+     */
     public JtsGeometrySerializer() {
         super(Geometry.class);
     }
@@ -39,6 +42,12 @@ public class JtsGeometrySerializer extends StdSerializer<Geometry> {
         }
     }
 
+    /**
+     * Écrit une géométrie au format GeoJSON (type et coordonnées, ou géométries imbriquées).
+     * @param geometry géométrie à écrire
+     * @param gen générateur JSON cible
+     * @throws Exception en cas d'erreur d'écriture
+     */
     private void writeGeometry(Geometry geometry, JsonGenerator gen) throws Exception {
         gen.writeStartObject();
         gen.writeStringProperty("type", geometry.getGeometryType());
@@ -93,6 +102,13 @@ public class JtsGeometrySerializer extends StdSerializer<Geometry> {
         gen.writeEndObject();
     }
 
+    /**
+     * Écrit une coordonnée GeoJSON au format [x, y].
+     * @param x abscisse
+     * @param y ordonnée
+     * @param gen générateur JSON cible
+     * @throws Exception en cas d'erreur d'écriture
+     */
     private void writeCoordinate(double x, double y, JsonGenerator gen) throws Exception {
         gen.writeStartArray();
         gen.writeNumber(x);
@@ -100,6 +116,12 @@ public class JtsGeometrySerializer extends StdSerializer<Geometry> {
         gen.writeEndArray();
     }
 
+    /**
+     * Écrit les anneaux d'un polygone GeoJSON : anneau extérieur puis trous.
+     * @param polygon polygone à écrire
+     * @param gen générateur JSON cible
+     * @throws Exception en cas d'erreur d'écriture
+     */
     private void writePolygonCoordinates(Polygon polygon, JsonGenerator gen) throws Exception {
         gen.writeStartArray();
         // Exterior ring

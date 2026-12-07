@@ -17,6 +17,11 @@ import com.github.cunvoas.geoserviceisochrone.model.opendata.ParkOverpass;
 @Repository
 public interface ParkOverpassRepository extends JpaRepository<ParkOverpass, Long> {
 	
+	/**
+	 * Parcs dont le code INSEE de commune est égal au code donné.
+	 * @param inseeCode code INSEE de la commune
+	 * @return list of ParkOverpass
+	 */
 	List<ParkOverpass> findByInsee(String inseeCode);
 
 	/**
@@ -33,6 +38,11 @@ public interface ParkOverpassRepository extends JpaRepository<ParkOverpass, Long
 			)
 	List<ParkOverpass> findByInseeContains(@Param("inseeCode")String inseeCode);
 
+	/**
+	 * Parcs dont la forme intersecte la zone de carte.
+	 * @param sPolygon zone de carte au format géométrique
+	 * @return list of ParkOverpass
+	 */
 	@Query(nativeQuery = true, 
 			value="SELECT po.* FROM public.park_overpass po "
 					+ " WHERE ST_Intersects(po.shape, :mapArea)" 

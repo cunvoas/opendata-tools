@@ -246,6 +246,14 @@ public class ClientCopernicusNdvi {
         return stats;
     }
 
+    /**
+     * Appelle l'API Statistical sur une fenêtre MM-dd donnée.
+     * @param parkId identifiant du parc (logs)
+     * @param parkGeometry géométrie WGS84 du parc
+     * @param from premier jour de la fenêtre (MM-dd)
+     * @param to dernier jour de la fenêtre (MM-dd)
+     * @return statistiques, ou vide si aucune donnée
+     */
     private Optional<NdviStatistics> fetchWindow(Long parkId, Geometry parkGeometry, String from, String to) {
         JsonNode response = restClient.post()
                 .uri(statisticsUrl)
@@ -263,6 +271,13 @@ public class ClientCopernicusNdvi {
         return stats;
     }
 
+    /**
+     * Construit le corps de la requête Statistical pour une fenêtre donnée.
+     * @param parkGeometry géométrie WGS84 du parc
+     * @param from premier jour de la fenêtre (MM-dd)
+     * @param to dernier jour de la fenêtre (MM-dd)
+     * @return corps de requête prêt à être sérialisé
+     */
     private Map<String, Object> buildRequest(Geometry parkGeometry, String from, String to) {
         JsonNode geometry = OBJECT_MAPPER.readTree(new GeoJsonWriter().write(parkGeometry));
 
@@ -315,6 +330,11 @@ public class ClientCopernicusNdvi {
         };
     }
 
+    /**
+     * Extrait la dernière mesure exploitable de la réponse Statistical API.
+     * @param response réponse JSON de l'API
+     * @return statistiques NDVI, ou vide si aucune donnée
+     */
     static Optional<NdviStatistics> parseResponse(JsonNode response) {
         JsonNode data = response == null ? null : response.path("data");
         if (data == null || !data.isArray()) {
@@ -346,6 +366,12 @@ public class ClientCopernicusNdvi {
         return Optional.empty();
     }
 
+    /**
+     * Nombre de pixels valides du premier indice qui en fournit un.
+     * @param item élément de réponse CDSE
+     * @param indices indices à tester dans l'ordre
+     * @return nombre de pixels, 0 si aucun
+     */
     private static int sampleCount(JsonNode item, String... indices) {
         for (String index : indices) {
             JsonNode value = item.path("outputs").path(index).path("bands").path("B0").path("stats")
@@ -357,6 +383,12 @@ public class ClientCopernicusNdvi {
         return 0;
     }
 
+    /**
+     * Lit les statistiques d'un indice (moyenne, min, max, écart-type).
+     * @param item élément de réponse CDSE
+     * @param index nom de l'indice (ndvi, ndre, gndvi, savi)
+     * @return statistiques, ou null si la moyenne est absente
+     */
     private static NdviStatistics.IndexStatistics toIndexStatistics(JsonNode item, String index) {
         JsonNode stats = item.path("outputs").path(index).path("bands").path("B0").path("stats");
         if (!stats.path("mean").isNumber()) {
@@ -369,11 +401,22 @@ public class ClientCopernicusNdvi {
                 toDecimal(stats, "stDev"));
     }
 
+    /**
+     * Lit un champ numérique en BigDecimal.
+     * @param stats nœud des statistiques
+     * @param field nom du champ
+     * @return valeur décimale, ou null si absente
+     */
     private static BigDecimal toDecimal(JsonNode stats, String field) {
         JsonNode value = stats.path(field);
         return value.isNumber() ? BigDecimal.valueOf(value.asDouble()) : null;
     }
 
+    /**
+     * Convertit un instant ISO-8601 en Date.
+     * @param isoInstant instant au format ISO-8601
+     * @return date, ou null si vide ou invalide
+     */
     private static Date toDate(String isoInstant) {
         if (!StringUtils.hasText(isoInstant)) {
             return null;

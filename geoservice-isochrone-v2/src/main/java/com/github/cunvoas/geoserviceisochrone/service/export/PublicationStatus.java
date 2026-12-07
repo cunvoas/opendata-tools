@@ -16,6 +16,9 @@ import lombok.Data;
 @Data
 public class PublicationStatus {
 
+	/**
+	 * Phase d'une publication, de la production jusqu'au push Git.
+	 */
 	public enum Phase {
 		/** Production des fichiers en cours. */
 		PRODUCING,
@@ -33,10 +36,16 @@ public class PublicationStatus {
 		PUSH_NOT_CONFIGURED
 	}
 
+	/**
+	 * État d'une étape de production.
+	 */
 	public enum StepState {
 		PENDING, RUNNING, DONE, FAILED
 	}
 
+	/**
+	 * Étape de production et son état.
+	 */
 	@Data
 	public static class StepStatus {
 		private String code;
@@ -47,15 +56,28 @@ public class PublicationStatus {
 		private LocalDateTime startedAt;
 		private LocalDateTime endedAt;
 
+		/**
+		 * Constructeur vide.
+		 */
 		public StepStatus() {
 		}
 
+		/**
+		 * Constructeur avec identifiant, libellé et poids.
+		 * @param code identifiant de l'étape
+		 * @param label libellé affiché
+		 * @param weight poids relatif de l'étape dans l'ETA
+		 */
 		public StepStatus(String code, String label, int weight) {
 			this.code = code;
 			this.label = label;
 			this.weight = weight;
 		}
 
+		/**
+		 * Copie indépendante de l'étape.
+		 * @return copie de l'étape
+		 */
 		public StepStatus copy() {
 			StepStatus copy = new StepStatus(code, label, weight);
 			copy.setState(state);
@@ -65,6 +87,9 @@ public class PublicationStatus {
 		}
 	}
 
+	/**
+	 * Fichier produit ou attendu par une publication.
+	 */
 	@Data
 	public static class FileStatus {
 		private String type;
@@ -74,6 +99,10 @@ public class PublicationStatus {
 		private LocalDateTime date;
 		private String message;
 
+		/**
+		 * Copie indépendante du fichier.
+		 * @return copie du fichier
+		 */
 		public FileStatus copy() {
 			FileStatus copy = new FileStatus();
 			copy.setType(type);
@@ -108,6 +137,10 @@ public class PublicationStatus {
 	private LocalDateTime startedAt;
 	private LocalDateTime updatedAt;
 
+	/**
+	 * Marque une étape comme en cours.
+	 * @param code code de l'étape
+	 */
 	public synchronized void startStep(String code) {
 		for (StepStatus step : steps) {
 			if (step.getCode().equals(code)) {
@@ -126,6 +159,10 @@ public class PublicationStatus {
 		touch();
 	}
 
+	/**
+	 * Marque une étape comme terminée.
+	 * @param code code de l'étape
+	 */
 	public synchronized void endStep(String code) {
 		for (StepStatus step : steps) {
 			if (step.getCode().equals(code)) {
@@ -140,6 +177,10 @@ public class PublicationStatus {
 		touch();
 	}
 
+	/**
+	 * Marque une étape en échec.
+	 * @param code code de l'étape
+	 */
 	public synchronized void failStep(String code) {
 		for (StepStatus step : steps) {
 			if (step.getCode().equals(code)) {
@@ -150,6 +191,13 @@ public class PublicationStatus {
 		touch();
 	}
 
+	/**
+	 * Met à jour la ville en cours de traitement.
+	 * @param index rang de la ville traitée
+	 * @param total nombre de villes à traiter
+	 * @param insee code INSEE de la ville
+	 * @param name nom de la ville
+	 */
 	public synchronized void city(int index, int total, String insee, String name) {
 		cityIndex = index;
 		cityTotal = total;
@@ -158,11 +206,25 @@ public class PublicationStatus {
 		touch();
 	}
 
+	/**
+	 * Cumule le nombre d'objets produits pour un type.
+	 * @param type type d'objet
+	 * @param count nombre d'objets à ajouter
+	 */
 	public synchronized void objects(String type, long count) {
 		objects.merge(type, count, Long::sum);
 		touch();
 	}
 
+	/**
+	 * Ajoute un fichier attendu et met à jour le compteur de fichiers produits.
+	 * @param type type de fichier
+	 * @param path chemin du fichier
+	 * @param produced true si le fichier existe
+	 * @param size taille en octets
+	 * @param date date de dernière modification
+	 * @param message message d'erreur éventuel
+	 */
 	public synchronized void addFile(String type, String path, boolean produced, long size, LocalDateTime date, String message) {
 		FileStatus fs = new FileStatus();
 		fs.setType(type);
@@ -179,6 +241,9 @@ public class PublicationStatus {
 		touch();
 	}
 
+	/**
+	 * Met à jour la date de modification et recalcule l'ETA.
+	 */
 	public synchronized void touch() {
 		updatedAt = LocalDateTime.now();
 		refreshEta();
@@ -216,6 +281,10 @@ public class PublicationStatus {
 		etaSeconds = Math.max(0, Math.round(elapsed * (1.0 - progress) / progress));
 	}
 
+	/**
+	 * Indique si la production a échoué.
+	 * @return true si une étape est en échec ou si un fichier manque
+	 */
 	public boolean hasProductionError() {
 		boolean stepFailed = steps.stream().anyMatch(step -> step.getState() == StepState.FAILED);
 		boolean fileMissing = files.stream().anyMatch(file -> !file.isProduced());

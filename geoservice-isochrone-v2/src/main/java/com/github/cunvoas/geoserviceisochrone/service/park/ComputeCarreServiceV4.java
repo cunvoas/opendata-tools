@@ -94,6 +94,21 @@ public class ComputeCarreServiceV4 implements IComputeCarreService {
     private final ParkTypeService parkTypeService;
     private final ParkService parkService;
 
+    /**
+     * Injecte les dépendances du calcul carré 200m en version V4.
+     * @param properties propriétés métier de l'application
+     * @param parkAreaRepository accès aux zones de parc
+     * @param parkAreaComputedRepository accès aux calculs par zone de parc
+     * @param inseeCarre200mComputedV2Repository accès aux calculs par carré
+     * @param cityRepository accès aux communes
+     * @param cadastreRepository accès aux cadastres
+     * @param filosofil200mRepository accès à la population par carré
+     * @param inseeCarre200mOnlyShapeRepository accès aux géométries des carrés
+     * @param parkJardinRepository accès aux parcs et jardins
+     * @param serviceOpenData service de densité des communes
+     * @param parkTypeService service des types de parc
+     * @param parkService service des parcs
+     */
     public ComputeCarreServiceV4(
         ApplicationBusinessProperties properties,
         ParkAreaRepository parkAreaRepository,
@@ -734,6 +749,13 @@ public class ComputeCarreServiceV4 implements IComputeCarreService {
      */
     static class SurfaceCache {
         private final Map<String, Long> cache = new HashMap<>();
+        /**
+     * Calcule la surface cumulée d'une géométrie, avec mise en cache de la paire testée.
+     * @param a première géométrie
+     * @param b seconde géométrie
+     * @param surfaceFunction fonction de calcul de surface
+     * @return surface de l'intersection
+     */
         public Long getOrCompute(Geometry a, Geometry b,
                 java.util.function.Function<Geometry, Long> surfaceFunction) {
             String key = a.hashCode() + "#" + b.hashCode();

@@ -29,6 +29,11 @@ public class MapperIsoChrone {
 
 	private static DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
 	
+	/**
+	 * Convertit une isochrone IGN en polygone JTS.
+	 * @param dto réponse isochrone IGN
+	 * @return polygone de l'isochrone
+	 */
 	public Polygon map(DtoIsoChrone dto)  {
 		Polygon geom=null;
 				
@@ -38,6 +43,12 @@ public class MapperIsoChrone {
 		return geom;
 	}
 	
+	/**
+	 * Renseigne une entrée de parc à partir de la réponse isochrone IGN.
+	 * @param model entrée existante, créée si nulle
+	 * @param dto réponse isochrone IGN
+	 * @return entrée renseignée, model inchangé si dto est nul
+	 */
 	public ParkEntrance map(ParkEntrance model, DtoIsoChrone dto)  {
 		if (dto!=null) {
 			if (model==null) {
@@ -70,6 +81,11 @@ public class MapperIsoChrone {
 		return model;
 	}
 	
+	/**
+	 * Convertit une liste de coordonnées DTO en coordonnées JTS.
+	 * @param coordinate coordonnées DTO
+	 * @return coordonnées JTS dans le même ordre
+	 */
 	private List<Coordinate> map(List<DtoCoordinate> coordinate ) {
 		List<Coordinate> shape = new ArrayList<>();
 		

@@ -1,5 +1,8 @@
 package com.github.cunvoas.geoserviceisochrone.service.solver.helper;
 
+/**
+ * Types d'algorithmes de calcul des propositions de parc.
+ */
 public enum ProposalComputationTypeAlgo {
     ITERATIVE_1("Itératif par déficit v1"),
     ITERATIVE_2("Itératif par déficit v2"),
@@ -14,6 +17,10 @@ public enum ProposalComputationTypeAlgo {
 
     private String displayName;
 
+    /**
+     * Type d'algorithme avec son libellé d'affichage.
+     * @param displayName libellé affiché à l'utilisateur
+     */
     ProposalComputationTypeAlgo(String displayName) {
         this.displayName = displayName;
     }

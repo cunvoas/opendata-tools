@@ -1,3 +1,8 @@
+/**
+ * Décode une suite de points de code Unicode, pour masquer l'adresse aux robots.
+ * @param {number[]} codes - points de code à convertir.
+ * @returns {string} texte décodé.
+ */
 const enTexte = (codes) => codes.map((code) => String.fromCodePoint(code)).join('');
 
 export const DEMANDE_CONTRIBUTION = {

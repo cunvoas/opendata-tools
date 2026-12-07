@@ -3,6 +3,9 @@ package com.github.cunvoas.dbf2cvs;
 import java.io.*;
 import com.linuxense.javadbf.*;
 
+/**
+ * Convertit la grille 200m INSEE (DBF) en fichier CSV, avec un fichier méta listant les champs.
+ */
 public class ParseDbf {
     static String dbf="/work/PERSO/ASSO/data/grille200m_metropole.dbf";
     static String csv="/work/PERSO/ASSO/data/grille200m_metropole.csv";

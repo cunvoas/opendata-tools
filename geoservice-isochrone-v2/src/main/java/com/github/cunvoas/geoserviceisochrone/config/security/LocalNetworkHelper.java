@@ -53,6 +53,11 @@ public class LocalNetworkHelper {
 		}
 	}
 
+	/**
+	 * Indique si un sous-réseau figure dans la liste blanche ou dans une plage privée.
+	 * @param sub sous-réseau au format x.y.z
+	 * @return vrai si le sous-réseau est autorisé
+	 */
 	static boolean matches(String sub) {
 		if (whitelist.contains(sub)) {
 			return true;
@@ -69,6 +74,11 @@ public class LocalNetworkHelper {
 		return false;
 	}
 
+	/**
+	 * Convertit une adresse pointée en tableau d'octets.
+	 * @param dotted adresse au format x.y.z[.w]
+	 * @return les octets, ou null si le format est invalide
+	 */
 	private static int[] toOctets(String dotted) {
 		try {
 			return Arrays.stream(dotted.split("\\.")).mapToInt(Integer::parseInt).toArray();

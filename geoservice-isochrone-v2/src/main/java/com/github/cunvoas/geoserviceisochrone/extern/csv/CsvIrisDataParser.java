@@ -110,6 +110,10 @@ public class CsvIrisDataParser {
 		
 		private String column;
 
+		/**
+		 * Associe l'entête à son nom de colonne CSV.
+		 * @param column nom de la colonne CSV
+		 */
 		IrisDataCsvHeaders(String column) {
 			this.column = column;
 		}

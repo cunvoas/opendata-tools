@@ -115,6 +115,12 @@ public class EmailSender {
 		}
 	}
 	
+	/**
+	 * Envoie un mot de passe à un contributeur, sans identifiant.
+	 * @param email adresse du destinataire
+	 * @param prenomNom nom complet du destinataire
+	 * @param password mot de passe à transmettre
+	 */
 	public void sendPassword(String email, String prenomNom, String password) {
 		if (!toogleFeatureEmail) {
 			log.warn("skip email sendPassword");
@@ -150,6 +156,12 @@ public class EmailSender {
 		}
 	}
 	
+	/**
+	 * Envoie le message de bienvenue à un nouveau contributeur.
+	 * @param email adresse du destinataire
+	 * @param prenomNom nom complet du destinataire
+	 * @param login identifiant de connexion
+	 */
 	public void sendWelcome(String email, String prenomNom, String login) {
 		if (!toogleFeatureEmail) {
 			log.warn("skip email sendWelcome");
@@ -185,6 +197,11 @@ public class EmailSender {
 	}
 	
 	
+	/**
+	 * Lit un modèle de message depuis le classpath ou le système de fichiers.
+	 * @param tpl nom du modèle (dossier mailjet)
+	 * @return contenu du modèle en UTF-8
+	 */
 	private String readTemplate(String tpl) {
 		log.info("mailjet/"+tpl);
 		try {

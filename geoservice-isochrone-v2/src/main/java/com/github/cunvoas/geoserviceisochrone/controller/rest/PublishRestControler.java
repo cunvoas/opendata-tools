@@ -247,8 +247,8 @@ public class PublishRestControler {
 	
 	/**
 	 * Vérification que tout est complet (aucun en cours, aucun en erreur, aucun à traiter)
-	 * @param stat
-	 * @return
+	 * @param stat progression du job de calcul
+	 * @return true si la publication est possible
 	 */
 	protected Boolean canPublish(ComputeJobProgressStat stat) {
 		boolean canPublish = stat.getToProcess() == 0 && stat.getInProcess() == 0 && stat.getInError() == 0 && stat.getProcessed() > 0;
@@ -256,6 +256,11 @@ public class PublishRestControler {
 		
 	}
 
+	/**
+	 * Vérifie que le millésime fait partie des années configurées.
+	 * @param year année demandée
+	 * @return true si l'année est configurée
+	 */
 	private boolean isYearAllowed(Integer year) {
 		Integer[] years = applicationBusinessProperties.getInseeAnnees();
 		return year != null && years != null && Arrays.stream(years).anyMatch(year::equals);

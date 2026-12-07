@@ -69,18 +69,30 @@ public class ServicePropositionParc {
 	private ParkProposalMetaRepository parkProposalMetaRepository;
 	
 	
+	/**
+	 * Enregistre les propositions de parc par carré.
+	 * @param proposals propositions indexées par identifiant de carré
+	 */
 	public void saveProposals(Map<String, ParkProposalWork> proposals) {
 		if (proposals!=null && !proposals.isEmpty()) {
 			List<ParkProposalWork> list = new ArrayList<>(proposals.values());
 			parkProposalWorkRepository.saveAll(list);
 		}
 	}
+	/**
+	 * Enregistre une liste de propositions de parc.
+	 * @param proposals propositions à enregistrer
+	 */
 	public void saveProposals(List<ParkProposal> proposals) {
 		if (proposals!=null && !proposals.isEmpty()) {
 			parkProposalRepository.saveAll(proposals);
 		}
 	}
 	
+	/**
+	 * Supprime une méta-proposition avec ses propositions et ses carrés de calcul.
+	 * @param metaId identifiant de la méta-proposition
+	 */
 	public void deleteParkProposal(Long metaId) {
 		
 		Optional<ParkProposalMeta> oMeta = parkProposalMetaRepository.findById(metaId);
@@ -224,10 +236,19 @@ public class ServicePropositionParc {
 		return squaresOnTerritoryMap;
 	}
 	
+	/**
+	 * Liste des algorithmes de calcul disponibles.
+	 * @return types d'algorithmes disponibles
+	 */
 	public List<ProposalComputationTypeAlgo> getAvailableAlgorithms() {
 		return ProposalComputationStrategyFactory.getAvailableTypes();
 	}
 	
+	/**
+	 * Copie un BigDecimal en conservant sa valeur et son échelle.
+	 * @param toClone valeur à copier, peut être null
+	 * @return copie, ou null si la valeur est nulle
+	 */
 	private BigDecimal cloneBigDecimal(BigDecimal toClone) {
 	    if (toClone == null) {
 	        return null;
