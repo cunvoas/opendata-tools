@@ -76,7 +76,7 @@ export default {
     },
     activeDescId() {
       if (this.activeIndex < 0 || this.activeIndex >= this.filteredItems.length) return undefined;
-      return 'addr-option-' + this.activeIndex;
+      return `addr-option-${this.activeIndex}`;
     }
   },
   watch: {

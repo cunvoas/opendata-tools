@@ -127,7 +127,7 @@ public class PublishRestControler {
 				Boolean canPublish = this.canPublish(stat);
 				resp.setCanPublish(canPublish);
 				
-				if (canPublish) {
+				if (Boolean.TRUE.equals(canPublish)) {
 					if (publishService.isRunning(c2cId, requestedYear)) {
 						resp.setCanPublish(false);
 						resp.setMessage("Publication déjà en cours pour cet EPCI et cette année.");

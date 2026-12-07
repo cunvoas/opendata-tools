@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-public class TestComputeCarreServiceV4 {
+class TestComputeCarreServiceV4 {
 
     @Mock private ApplicationBusinessProperties properties;
     @Mock private ParkAreaRepository parkAreaRepository;
@@ -65,7 +65,7 @@ public class TestComputeCarreServiceV4 {
     private ComputeCarreServiceV4 service;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         service = new ComputeCarreServiceV4(
             properties,
@@ -86,31 +86,31 @@ public class TestComputeCarreServiceV4 {
     // --- Existing tests (updated) ---
 
     @Test
-    public void testGetSurface() {
+    void testGetSurface() {
         assertDoesNotThrow(() -> service.getSurface(mockGeometry));
     }
 
     @Test
-    public void testComputeParkAreaReturnsNullIfNoPolygon() {
+    void testComputeParkAreaReturnsNullIfNoPolygon() {
         when(mockParkArea.getPolygon()).thenReturn(null);
         assertNull(service.computeParkArea(mockParkArea));
     }
 
     @Test
-    public void testRefreshParkEntrancesString() {
+    void testRefreshParkEntrancesString() {
         when(cadastreRepository.findById("12345")).thenReturn(Optional.empty());
         assertDoesNotThrow(() -> service.refreshParkEntrances("12345"));
     }
 
     @Test
-    public void testRefreshParkEntrancesCadastre() {
+    void testRefreshParkEntrancesCadastre() {
         when(mockCadastre.getIdInsee()).thenReturn(null);
         when(cityRepository.findByInseeCode(null)).thenReturn(null);
         assertDoesNotThrow(() -> service.refreshParkEntrances(mockCadastre));
     }
 
     @Test
-    public void testComputeCarreByComputeJobReturnsFalseIfNotFound() {
+    void testComputeCarreByComputeJobReturnsFalseIfNotFound() {
         when(mockJob.getIdInspire()).thenReturn("notfound");
         when(inseeCarre200mOnlyShapeRepository.findById("notfound")).thenReturn(Optional.empty());
         assertFalse(service.computeCarreByComputeJob(mockJob));
@@ -119,7 +119,7 @@ public class TestComputeCarreServiceV4 {
     // --- Batch Filosofil ---
 
     @Test
-    public void testLoadFilosofilBatch_returnsMapByIdInspire() {
+    void testLoadFilosofilBatch_returnsMapByIdInspire() {
         Filosofil200m f1 = new Filosofil200m();
         f1.setIdInspire("id1");
         f1.setNbIndividus(BigDecimal.valueOf(100));
@@ -140,7 +140,7 @@ public class TestComputeCarreServiceV4 {
     // --- SurfaceCache tested through computePopAndDensityMutualised ---
 
     @Test
-    public void testSurfaceCache_sameGeomPair_cachesSecondCall() {
+    void testSurfaceCache_sameGeomPair_cachesSecondCall() {
         InseeCarre200mOnlyShape carreShape = new InseeCarre200mOnlyShape();
         carreShape.setIdInspire("test");
         carreShape.setGeoShape(mockPolygon);
@@ -183,7 +183,7 @@ public class TestComputeCarreServiceV4 {
     // --- computePopAndDensityMutualised ---
 
     @Test
-    public void testMutualisation_notAllOms_computesSeparately() {
+    void testMutualisation_notAllOms_computesSeparately() {
         ComputeDto dto = new ComputeDto();
         dto.result = new ComputeResultDto();
         dto.resultOms = new ComputeResultDto();
@@ -209,7 +209,7 @@ public class TestComputeCarreServiceV4 {
     // --- computeMissingSurface ---
 
     @Test
-    public void testComputeMissingSurface_urban() {
+    void testComputeMissingSurface_urban() {
         ComputeDto dto = new ComputeDto();
         dto.isDense = true;
         dto.resultOms = new ComputeResultDto();
@@ -221,7 +221,7 @@ public class TestComputeCarreServiceV4 {
     }
 
     @Test
-    public void testComputeMissingSurface_suburban_sufficient() {
+    void testComputeMissingSurface_suburban_sufficient() {
         ComputeDto dto = new ComputeDto();
         dto.isDense = false;
         dto.resultOms = new ComputeResultDto();
@@ -235,7 +235,7 @@ public class TestComputeCarreServiceV4 {
     // --- computeParkArea multiple years ---
 
     @Test
-    public void testComputeParkArea_loopsAllYears() {
+    void testComputeParkArea_loopsAllYears() {
         when(mockParkArea.getPolygon()).thenReturn(mockPolygon);
         when(properties.getInseeAnnees()).thenReturn(new Integer[]{2019, 2020});
         when(mockParkArea.getId()).thenReturn(1L);
@@ -277,7 +277,7 @@ public class TestComputeCarreServiceV4 {
     // --- computeCarreByComputeJob full flow ---
 
     @Test
-    public void testComputeCarreByComputeJob_returnsTrueOnSuccess() {
+    void testComputeCarreByComputeJob_returnsTrueOnSuccess() {
         InseeCarre200mOnlyShape carre = new InseeCarre200mOnlyShape();
         carre.setIdInspire("carre1");
         carre.setCodeInsee("59350");
@@ -298,7 +298,7 @@ public class TestComputeCarreServiceV4 {
     }
 
     @Test
-    public void testComputeCarreByComputeJob_handlesException() {
+    void testComputeCarreByComputeJob_handlesException() {
         when(mockJob.getIdInspire()).thenReturn("carre1");
         when(mockJob.getAnnee()).thenReturn(2020);
         when(inseeCarre200mOnlyShapeRepository.findById("carre1"))
@@ -310,7 +310,7 @@ public class TestComputeCarreServiceV4 {
     // --- isActive ---
 
     @Test
-    public void testIsActive_withinYearRange_returnsTrue() {
+    void testIsActive_withinYearRange_returnsTrue() {
         ParkArea pa = new ParkArea();
         pa.setIdParcEtJardin(1L);
         ParcEtJardin pj = new ParcEtJardin();
@@ -326,7 +326,7 @@ public class TestComputeCarreServiceV4 {
     }
 
     @Test
-    public void testIsActive_outsideYearRange_returnsFalse() {
+    void testIsActive_outsideYearRange_returnsFalse() {
         ParkArea pa = new ParkArea();
         pa.setIdParcEtJardin(1L);
         ParcEtJardin pj = new ParcEtJardin();
@@ -369,7 +369,7 @@ public class TestComputeCarreServiceV4 {
     }
 
     @Test
-    public void testCompute_persistsPopulationWithSustainablePark() {
+    void testCompute_persistsPopulationWithSustainablePark() {
         InseeCarre200mComputedV2 saved = computeAndCaptureSaved(true);
 
         assertTrue(saved.getIsSustainablePark());
@@ -378,7 +378,7 @@ public class TestComputeCarreServiceV4 {
     }
 
     @Test
-    public void testCompute_noSustainablePark_persistsZero() {
+    void testCompute_noSustainablePark_persistsZero() {
         InseeCarre200mComputedV2 saved = computeAndCaptureSaved(false);
 
         assertFalse(saved.getIsSustainablePark());
@@ -413,7 +413,7 @@ public class TestComputeCarreServiceV4 {
     }
 
     @Test
-    public void testRefreshParkState_reclassifiedPark_updatesOmsAndSurface() {
+    void testRefreshParkState_reclassifiedPark_updatesOmsAndSurface() {
         parcSurface(6000d);
         ParkAreaComputed old = computedWith(true, 5000);
 
@@ -425,7 +425,7 @@ public class TestComputeCarreServiceV4 {
     }
 
     @Test
-    public void testRefreshParkState_unchanged_doesNotSave() {
+    void testRefreshParkState_unchanged_doesNotSave() {
         parcSurface(5000d);
 
         ParkAreaComputed result = service.refreshParkState(parkOfType(true, true, null), computedWith(true, 5000));
@@ -435,7 +435,7 @@ public class TestComputeCarreServiceV4 {
     }
 
     @Test
-    public void testRefreshParkState_customOmsOverridesNonStrictType() {
+    void testRefreshParkState_customOmsOverridesNonStrictType() {
         parcSurface(5000d);
 
         ParkAreaComputed result = service.refreshParkState(parkOfType(false, false, true), computedWith(false, 5000));

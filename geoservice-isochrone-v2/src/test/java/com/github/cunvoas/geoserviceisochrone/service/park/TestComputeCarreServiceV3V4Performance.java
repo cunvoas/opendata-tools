@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-public class TestComputeCarreServiceV3V4Performance extends TestBaseUnit {
+class TestComputeCarreServiceV3V4Performance extends TestBaseUnit {
 
     private static final GeometryFactory GF = new GeometryFactory(new PrecisionModel(), 4326);
     private static final int WARMUP_ITERS = 3;

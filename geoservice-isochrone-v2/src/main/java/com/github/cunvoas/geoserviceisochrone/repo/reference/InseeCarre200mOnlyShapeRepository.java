@@ -27,7 +27,7 @@ public interface InseeCarre200mOnlyShapeRepository extends JpaRepository<InseeCa
 	
 	/**
 	 * findCarreInMapArea.
-	 * @param codeInsee
+	 * @param codeInsee code INSEE de la commune
 	 * @return list InseeCarre200mOnlyShape
 	 */
 	List<InseeCarre200mOnlyShape> findByCodeInsee(String codeInsee);
@@ -69,8 +69,8 @@ public interface InseeCarre200mOnlyShapeRepository extends JpaRepository<InseeCa
 
 	/**
 	 * Compte le nombre de carré d'une commune.
-	 * @param codeInsee
-	 * @return
+	 * @param codeInsee code INSEE de la commune
+	 * @return nombre de carreaux de la commune
 	 */
 	@Query(nativeQuery = true, value =  "SELECT count(*) FROM carre200onlyshape WHERE code_insee like ?1")
 	Integer count(String codeInsee);

@@ -394,7 +394,7 @@ public class ComputeServiceV2 implements IComputeCarreService {
 		ComputeResultDto rDto = this.computePopAndDensityDetail(dto, dto.result, carreShape, geometryToAnalyse, shapeParkOnSquare);
 		dto.result = rDto;
 		
-		if (dto.allAreOms) {
+		if (Boolean.TRUE.equals(dto.allAreOms)) {
 			dto.resultOms = rDto;
 		} else {
 			geometryToAnalyse =dto.polygonParkAreasOms;

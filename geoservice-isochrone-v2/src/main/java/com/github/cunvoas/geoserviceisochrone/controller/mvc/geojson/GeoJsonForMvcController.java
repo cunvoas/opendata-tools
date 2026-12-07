@@ -145,7 +145,7 @@ public class GeoJsonForMvcController {
 	
 	/**
 	 * récupère les données d'un projet de simulation par son identifiant.
-	 * @param idProject
+	 * @param idProject identifiant du projet de simulation
 	 * @return Objet GeoJson du projet de simulation
 	 */
 	@GetMapping("/projectWorkById")

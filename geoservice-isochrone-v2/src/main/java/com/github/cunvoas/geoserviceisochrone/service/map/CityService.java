@@ -2,9 +2,10 @@ package com.github.cunvoas.geoserviceisochrone.service.map;
 
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -217,20 +218,7 @@ public class CityService {
 
 		String geoJson = null;
 
-		OutputStream out = new OutputStream() {
-			private StringBuilder sb = new StringBuilder();
-
-			@Override
-			public void write(int b) throws IOException {
-				this.sb.append((char) b);
-			}
-
-			// overrides this toString()
-			@Override
-			public String toString() {
-				return this.sb.toString();
-			}
-		};
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
 
 		try {
 			InputStream fin = new ByteArrayInputStream(gzipFile);
@@ -243,7 +231,7 @@ public class CityService {
 			}
 			out.close();
 			gzIn.close();
-			geoJson = out.toString();
+			geoJson = out.toString(StandardCharsets.UTF_8);
 		} catch (IOException e) {
 			throw new ExceptionExtract("GZip");
 		}

@@ -142,8 +142,8 @@ public class CsvIrisDataParser {
 
 	/**
 	 * Parse CSV.
-	 * @param csvFile
-	 * @return
+	 * @param csvFile fichier CSV des donnees IRIS a lire
+	 * @return liste des donnees IRIS lues du fichier
 	 * @throws IOException
 	 */
 	public List<IrisData> parseIrisData(Integer annee, File csvFile) throws IOException {

@@ -429,7 +429,7 @@ public class ComputeCarreServiceV3 implements IComputeCarreService {
 		ComputeResultDto rDto = this.computePopAndDensityDetail(dto, dto.result, carreShape, geometryToAnalyse, shapeParkOnSquare);
 		dto.result = rDto;
 		
-		if (dto.allAreOms) {
+		if (Boolean.TRUE.equals(dto.allAreOms)) {
 			dto.resultOms = rDto;
 		} else {
 			geometryToAnalyse =dto.polygonParkAreasOms;
@@ -599,7 +599,7 @@ public class ComputeCarreServiceV3 implements IComputeCarreService {
 	
 	/**
 	 * Compute ParkEntrance from ParkArea and List<ParkEntrance>.
-	 * @param park
+	 * @param park parc à calculer, avec son polygone et ses entrées
 	 * @return ParkAreaComputed
 	 * @TODO to be reviewed
 	 */
@@ -713,7 +713,7 @@ public class ComputeCarreServiceV3 implements IComputeCarreService {
 			Double urbStandard, Double subUrbStandard) {
 		
 		// Select standard based on density
-		Double standard = dto.isDense ? urbStandard : subUrbStandard;
+		Double standard = Boolean.TRUE.equals(dto.isDense) ? urbStandard : subUrbStandard;
 		
 		// Calculate required surface: standard * population
 		BigDecimal requiredSurface = BigDecimal.valueOf(standard * dto.resultOms.populationInIsochrone.doubleValue());
