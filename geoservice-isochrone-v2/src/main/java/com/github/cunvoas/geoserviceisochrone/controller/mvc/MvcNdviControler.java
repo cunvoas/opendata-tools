@@ -40,6 +40,14 @@ public class MvcNdviControler {
 	private final ApplicationBusinessProperties applicationBusinessProperties;
 	private final ServiceReadReferences serviceReadReferences;
 
+	/**
+	 * Constructeur d'injection du contrôleur de restitution NDVI par territoire.
+	 * @param parkAreaComputedRepository dépôt des zones de parc calculées
+	 * @param communauteCommuneRepository dépôt des EPCI
+	 * @param ndviController contrôleur REST des mesures NDVI
+	 * @param applicationBusinessProperties propriétés métier (année de référence)
+	 * @param serviceReadReferences service des référentiels
+	 */
 	public MvcNdviControler(ParkAreaComputedRepository parkAreaComputedRepository,
 			CommunauteCommuneRepository communauteCommuneRepository,
 			NdviController ndviController,
@@ -125,6 +133,13 @@ public class MvcNdviControler {
 		return "listNdviZones";
 	}
 
+	/**
+	 * Liste les zones NDVI des EPCI ayant des parcs calculés, filtrées par région.
+	 * @param idRegion région filtrante, null pour toutes
+	 * @param annee année de référence
+	 * @param publicBase adresse du site public, sans slash final
+	 * @return zones triées par région puis par nom
+	 */
 	private List<NdviZone> zonesOfRegion(Long idRegion, Integer annee, String publicBase) {
 		List<Long> ids = parkAreaComputedRepository.findCom2coIdsWithComputedParks();
 		return communauteCommuneRepository.findAllById(ids).stream()
@@ -137,6 +152,13 @@ public class MvcNdviControler {
 				.toList();
 	}
 
+	/**
+	 * Construit la zone NDVI d'un EPCI avec son lien vers la page publique.
+	 * @param com2co communauté de communes
+	 * @param annee année de référence
+	 * @param publicBase adresse du site public, sans slash final
+	 * @return zone NDVI de l'EPCI
+	 */
 	private NdviZone toZone(CommunauteCommune com2co, Integer annee, String publicBase) {
 		NdviSummaries summaries = ndviController.summaries(annee, com2co.getId());
 		Region region = com2co.getRegion();
@@ -148,6 +170,13 @@ public class MvcNdviControler {
 				summaries.total(), summaries.withNdvi(), summaries.latestAcquisitionDate(), publicUrl, false);
 	}
 
+	/**
+	 * Construit la zone NDVI d'une commune avec son lien vers la page publique.
+	 * @param city commune
+	 * @param annee année de référence
+	 * @param publicBase adresse du site public, sans slash final
+	 * @return zone NDVI de la commune
+	 */
 	private NdviZone toCityZone(City city, Integer annee, String publicBase) {
 		NdviSummaries summaries = ndviController.summaries(annee, null, city.getInseeCode());
 		CommunauteCommune com2co = city.getCommunauteCommune();
@@ -165,6 +194,10 @@ public class MvcNdviControler {
 				summaries.latestAcquisitionDate(), url.toString(), true);
 	}
 
+	/**
+	 * Adresse du site public, sans slash final.
+	 * @return adresse du site public, chaîne vide si non configurée
+	 */
 	private String publicBase() {
 		String base = applicationBusinessProperties.getSitePublique();
 		if (base == null) {

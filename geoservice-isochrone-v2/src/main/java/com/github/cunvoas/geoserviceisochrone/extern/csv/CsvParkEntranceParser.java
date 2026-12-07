@@ -37,10 +37,18 @@ public class CsvParkEntranceParser {
 		
 		private String column;
 
+		/**
+		 * Associe l'entête à son nom de colonne CSV.
+		 * @param column nom de la colonne CSV
+		 */
 		ParkEntranceCsvHeaders(String column) {
 			this.column = column;
 		}
 
+		/**
+		 * Nom de la colonne CSV correspondant à l'entête.
+		 * @return nom de la colonne CSV
+		 */
 		public String geColumn() {
 			return column;
 		}

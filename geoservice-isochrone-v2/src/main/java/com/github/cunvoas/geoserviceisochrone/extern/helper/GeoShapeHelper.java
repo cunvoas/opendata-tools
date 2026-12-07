@@ -227,6 +227,12 @@ public class GeoShapeHelper {
 		}
 	}
 	
+	/**
+	 * Fusionne deux polygones et retire leurs trous. Un argument nul renvoie l'autre.
+	 * @param poly1 premier polygone
+	 * @param poly2 second polygone
+	 * @return polygone fusionné sans trou, ou null si les deux sont nuls
+	 */
 	public static Polygon mergePolygonsWithoutHoles(Polygon poly1, Polygon poly2) {
 
 		if (poly1==null && poly2!=null) {

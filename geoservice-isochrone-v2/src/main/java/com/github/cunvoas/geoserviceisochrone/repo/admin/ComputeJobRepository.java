@@ -55,14 +55,27 @@ public interface ComputeJobRepository extends JpaRepository<ComputeJob, InseeCar
     		value="select * from public.compute_job where status=3 and processed <= :processed")
     List<ComputeJob> findOnErrorAndProcessed(@Param("processed")  Date processed);
     
+    /**
+     * Statistiques globales des jobs par statut.
+     * @return lignes [nombre, statut]
+     */
     @Query(nativeQuery=true, 
     		value="SELECT count(id_inspire), status FROM public.compute_job group by status order by  status" )
     List<Object[]> getGlobalStats();
     
+    /**
+     * Statistiques des jobs par statut pour une commune.
+     * @param codeInsee code INSEE de la commune
+     * @return lignes [nombre, statut, insee]
+     */
     @Query(nativeQuery=true, 
     		value="SELECT count(id_inspire), status, insee FROM public.compute_job WHERE insee=:codeInsee group by status, insee order by status" )
     List<Object[]> getStatsByCodeInsee(@Param("codeInsee") String codeInsee);
     
+    /**
+     * Statistiques d'avancement agrégées par EPCI et commune, toutes années confondues.
+     * @return lignes [epci, commune, année, à traiter, en cours, traitées, en erreur]
+     */
     @Query(nativeQuery=true,
             value = "SELECT " +
                     "  epci.name as epciName, " +

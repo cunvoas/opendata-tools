@@ -39,6 +39,14 @@ public class ExportDashboardControler {
 	private final CommunauteCommuneRepository communauteCommuneRepository;
 	private final ApplicationBusinessProperties applicationBusinessProperties;
 
+	/**
+	 * Export du tableau de bord des exports : constructeur d'injection.
+	 * @param dashboardService service de scan des exports
+	 * @param tokenManagement gestionnaire de jetons
+	 * @param accessScopeService périmètre d'accès du contributeur
+	 * @param communauteCommuneRepository dépôt des EPCI
+	 * @param applicationBusinessProperties propriétés métier (millésimes)
+	 */
 	public ExportDashboardControler(ExportDashboardService dashboardService, TokenManagement tokenManagement,
 			AccessScopeService accessScopeService, CommunauteCommuneRepository communauteCommuneRepository,
 			ApplicationBusinessProperties applicationBusinessProperties) {
@@ -49,6 +57,15 @@ public class ExportDashboardControler {
 		this.applicationBusinessProperties = applicationBusinessProperties;
 	}
 
+	/**
+	 * Affiche le tableau de bord des exports, filtré par périmètre et millésime.
+	 * @param page numéro de page, 0 par défaut
+	 * @param size taille de page (10, 50 ou 100)
+	 * @param epciId EPCI demandé, ignoré hors périmètre du gestionnaire
+	 * @param year millésime demandé, doit être configuré
+	 * @param model modèle de la vue
+	 * @return nom de la vue du tableau de bord
+	 */
 	@GetMapping
 	@PreAuthorize("hasAnyAuthority('ADMINISTRATOR','ASSO_MANAGER')")
 	public String dashboard(@RequestParam(defaultValue = "0") int page,

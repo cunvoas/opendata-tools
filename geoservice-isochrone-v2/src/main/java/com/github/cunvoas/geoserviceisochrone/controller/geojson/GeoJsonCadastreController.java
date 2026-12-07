@@ -24,6 +24,10 @@ public class GeoJsonCadastreController {
 	
     private final GeoMapServiceV2 geoMapService;
 
+    /**
+     * Constructeur d'injection du contrôleur du cadastre.
+     * @param geoMapService service de cartographie
+     */
     @Autowired
     public GeoJsonCadastreController(GeoMapServiceV2 geoMapService) {
         this.geoMapService = geoMapService;

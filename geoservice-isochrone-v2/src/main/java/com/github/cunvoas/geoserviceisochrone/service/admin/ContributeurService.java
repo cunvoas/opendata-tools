@@ -108,6 +108,10 @@ public class ContributeurService {
 		contributeurRepository.deleteById(id);
 	}
 
+	/**
+	 * Met à jour la date de dernière connexion du contributeur.
+	 * @param contributeur contributeur connecté
+	 */
 	public void updateLoginDate(Contributeur contributeur) {
 		contributeur.setLastLoginDate(new Date());
 		contributeurRepository.save(contributeur);

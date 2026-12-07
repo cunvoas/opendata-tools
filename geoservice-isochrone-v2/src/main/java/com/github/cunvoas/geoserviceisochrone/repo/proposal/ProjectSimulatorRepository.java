@@ -14,6 +14,11 @@ import com.github.cunvoas.geoserviceisochrone.model.proposal.ProjectSimulator;
  */
 public interface ProjectSimulatorRepository extends JpaRepository<ProjectSimulator, Long> {
 
+	/**
+	 * Simulations d'une commune, triées par nom.
+	 * @param idCommune identifiant de la commune
+	 * @return liste des simulations
+	 */
 	@Query("SELECT p FROM project_simul p WHERE p.idCommune = :idCommune ORDER BY p.name ASC")
 	List<ProjectSimulator> findByIdCommune(@Param("idCommune") Long idCommune);
 

@@ -24,6 +24,9 @@ public class Relation extends Element {
     public List<Member> members;
     public Map<String, String> tags;
 
+    /**
+     * Membre d'une relation : type, référence, rôle (outer/inner) et géométrie.
+     */
     public static class Member {
         public String type;
         public Long ref;

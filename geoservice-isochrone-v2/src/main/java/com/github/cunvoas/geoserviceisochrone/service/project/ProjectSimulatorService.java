@@ -257,6 +257,14 @@ public class ProjectSimulatorService {
 		return populate(projectSimulator, urbanDistance, recoSquareMeterPerCapita, ModeRechercheCarre.GEOMETRY_REDUCER_ISOCHRONE);
 	}
 
+	/**
+	 * Prépare les carrés de simulation d'un projet selon le mode de recherche choisi.
+	 * @param projectSimulator projet avec année, commune et densité
+	 * @param urbanDistance distance OMS en mètres
+	 * @param recoSquareMeterPerCapita surface recommandée par habitant (m²/hab)
+	 * @param mode stratégie de recherche des carrés
+	 * @return carrés avec leurs données de proposition, indexés par identifiant
+	 */
 	public Map<String, ProjectSimulatorWork> populate(ProjectSimulator projectSimulator, Integer urbanDistance, Double recoSquareMeterPerCapita, ModeRechercheCarre mode) {
 		Integer annee=projectSimulator.getAnnee();
 		String insee=projectSimulator.getInsee();

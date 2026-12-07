@@ -8,6 +8,7 @@ export const SITE_URL = 'https://parcs-et-jardins.autmel.ovh';
  * @param {{path: string, meta?: {title?: string, description?: string, robots?: string}}} route - route résolue.
  */
 export function applyRouteMeta(doc, route) {
+  /** Met à jour l'attribut content de la balise trouvée par selector, si elle existe. */
   const set = (selector, value) => doc.querySelector(selector)?.setAttribute('content', value);
   const { title, description } = route.meta ?? {};
   if (title) {

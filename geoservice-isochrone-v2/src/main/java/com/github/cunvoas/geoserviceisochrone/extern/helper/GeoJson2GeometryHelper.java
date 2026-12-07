@@ -42,6 +42,10 @@ public class GeoJson2GeometryHelper {
 	// plus de ObjectMapper dédié aux geojson JTS
 	private final ObjectMapper mapper;
 	
+	/**
+	 * Construit le helper avec le ObjectMapper Spring partagé.
+	 * @param objectMapper mapper JSON à utiliser
+	 */
 	@Autowired
 	public GeoJson2GeometryHelper(ObjectMapper objectMapper) {
 		super();
@@ -172,6 +176,11 @@ public class GeoJson2GeometryHelper {
 		return ret;
 	}
 	
+	/**
+	 * Parse un GeoJSON IRIS et retourne les attributs et la géométrie de l'IRIS.
+	 * @param geoJson chaîne GeoJSON à parser
+	 * @return objet GeoJsonIris correspondant
+	 */
 	@SuppressWarnings("deprecation")
 	public GeoJsonIris parseIris(String geoJson)  {
 		//JSonNode of root
@@ -224,6 +233,11 @@ public class GeoJson2GeometryHelper {
 
 	private static final DateTimeFormatter DF = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+	/**
+	 * Convertit la valeur texte d'un nœud en Date (format yyyy-MM-dd HH:mm:ss).
+	 * @param node nœud JSON contenant la date
+	 * @return date convertie, ou null si le format est invalide
+	 */
 	private static Date parseDate(JsonNode node) {
 		try {
 			return Date.from(LocalDateTime.parse(node.asText(), DF).atZone(ZoneId.systemDefault()).toInstant());
@@ -232,6 +246,11 @@ public class GeoJson2GeometryHelper {
 		}
 	}
 
+	/**
+	 * Parse une ligne GeoJSON IGN-TOPO et retourne l'entité de végétation correspondante.
+	 * @param geoJsonLine ligne GeoJSON à parser
+	 * @return entité IgnTopoVegetal renseignée
+	 */
 	@SuppressWarnings("deprecation")
 	public IgnTopoVegetal parseIgnTopo(String geoJsonLine)  {
 		//JSonNode of root
@@ -292,6 +311,9 @@ public class GeoJson2GeometryHelper {
 		return ret;
 	}
 	
+	/**
+	 * Résultat du parsing d'un GeoJSON INSPIRE : identifiant INSPIRE, carreau 1 km et géométrie.
+	 */
 	public static class GeoJsonInspire {
 		public String idInspire;
 		public String id1km;

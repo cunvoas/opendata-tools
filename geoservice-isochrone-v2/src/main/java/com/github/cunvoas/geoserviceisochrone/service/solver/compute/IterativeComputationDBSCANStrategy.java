@@ -45,6 +45,10 @@ public class IterativeComputationDBSCANStrategy extends AbstractComputationtrate
     private final double minParkSurface;
     private static final int DBSCAN_MIN_PTS = 3;
 
+    /**
+     * Stratégie itérative DBSCAN, avec le facteur minimal de surface de parc.
+     * @param minParkSurface surface minimale d'un parc (m²)
+     */
     public IterativeComputationDBSCANStrategy(double minParkSurface) {
         this.minParkSurface = minParkSurface;
     }

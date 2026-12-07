@@ -31,6 +31,11 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class IrisGeoJsonIntegratorParser {
 
+    /**
+     * Construit l'intégrateur avec le helper GeoJSON et le repository IRIS.
+     * @param geoParser helper de conversion GeoJSON
+     * @param irisShapeRepository repository des contours IRIS
+     */
     @Autowired
     public IrisGeoJsonIntegratorParser(GeoJson2GeometryHelper geoParser, IrisShapeRepository irisShapeRepository) {
         this.geoParser = geoParser;

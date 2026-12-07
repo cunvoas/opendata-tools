@@ -43,6 +43,15 @@ public class ParkJardinService {
 
 	private final InseeCarre200mOnlyShapeRepository surfaceRepo;
 
+	/**
+	 * Constructeur injectant les dépôts et services de gestion des parcs.
+	 * @param parkJardinRepository accès aux parcs et jardins
+	 * @param parkAreaRepository accès aux zones de parc
+	 * @param parkTypeService service des types de parc
+	 * @param cadastreRepository accès aux cadastres
+	 * @param cityRepository accès aux communes
+	 * @param surfaceRepo accès aux surfaces des carrés
+	 */
 	@Autowired
 	public ParkJardinService(
 	    ParkJardinRepository parkJardinRepository,

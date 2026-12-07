@@ -42,6 +42,13 @@ public class ComputeJobControler {
 	private final ServiceReadReferences serviceReadReferences;
 	private final ApplicationBusinessProperties applicationBusinessProperties;
 
+	/**
+	 * Constructeur d'injection du contrôleur de gestion des calculs.
+	 * @param batchJobService service des calculs de parcs
+	 * @param ndviBatchJobService service des calculs NDVI
+	 * @param serviceReadReferences service des référentiels
+	 * @param applicationBusinessProperties propriétés métier (millésimes)
+	 */
 	@Autowired
 	public ComputeJobControler(BatchJobService batchJobService,
 	                           NdviBatchJobService ndviBatchJobService,
@@ -166,6 +173,10 @@ public class ComputeJobControler {
 		form.setStats(stats);
 	}
 
+	/**
+	 * Renseigne les listes territoriales et les années disponibles du formulaire.
+	 * @param form formulaire à compléter
+	 */
 	private void populateLists(FormComputeProgress form) {
 		// Auto-preset par contexte utilisateur si aucune région n'est encore sélectionnée
 		if (form.getIdRegion() == null) {

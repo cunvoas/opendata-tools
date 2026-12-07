@@ -20,6 +20,10 @@ public class GeoJsonIrisController {
 
     private final GeoMapServiceV2 geomapService;
 
+    /**
+     * Constructeur d'injection du contrôleur des IRIS.
+     * @param geomapService service de cartographie
+     */
     @Autowired
     public GeoJsonIrisController(GeoMapServiceV2 geomapService) {
         this.geomapService = geomapService;

@@ -39,6 +39,12 @@ public class MvcDashBoardControler {
 	private final ActivityTrackerService activityTrackerService;
 	private final ContributeurService contributeurService;
 
+	/**
+	 * Constructeur d'injection du tableau de bord principal.
+	 * @param dashboadService service du tableau de bord
+	 * @param activityTrackerService service de suivi d'activité
+	 * @param contributeurService service des contributeurs
+	 */
 	public MvcDashBoardControler(DashboadService dashboadService, ActivityTrackerService activityTrackerService, ContributeurService contributeurService) {
 		this.dashboadService = dashboadService;
 		this.activityTrackerService = activityTrackerService;
@@ -140,6 +146,10 @@ public class MvcDashBoardControler {
 
         return "dashboard";
 	}
+	/**
+	 * Redirige la racine MVC vers le tableau de bord.
+	 * @return redirection vers le tableau de bord
+	 */
 	@GetMapping("/")
 	public String mvc() {
 		return "redirect:/mvc/dashboard";

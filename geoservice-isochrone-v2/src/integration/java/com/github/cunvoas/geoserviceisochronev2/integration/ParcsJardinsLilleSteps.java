@@ -21,6 +21,9 @@ import java.io.InputStream;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+/**
+ * Étapes Cucumber des tests d'intégration des parcs et jardins de Lille.
+ */
 @SpringBootTest
 @Testcontainers
 @ActiveProfiles("integration-tests")
@@ -34,6 +37,11 @@ public class ParcsJardinsLilleSteps {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    /**
+     * Télécharge le fichier opendata des parcs et jardins de Lille avant l'exécution des scénarios.
+     *
+     * @throws Exception si le téléchargement ou l'écriture du fichier échoue
+     */
     @BeforeAll
     public static void beforeAll() throws Exception {
         // Téléchargement du fichier
@@ -49,16 +57,31 @@ public class ParcsJardinsLilleSteps {
         // TODO: Créer la table et importer le CSV dans PostGIS
     }
 
+    /**
+     * Étape Given : le fichier des parcs de Lille est supposé téléchargé et importé.
+     *
+     * @throws Exception en cas d'erreur d'import
+     */
     @Given("le fichier opendata des parcs et jardins de Lille est téléchargé et importé")
     public void fichier_telecharge_et_importe() throws Exception {
         // TODO: Créer la table et importer le CSV dans PostGIS
     }
 
+    /**
+     * Étape When : recherche un parc par son nom.
+     *
+     * @param nom nom du parc recherché
+     */
     @When("je recherche un parc nommé {string}")
     public void recherche_parc_nom(String nom) {
         // TODO: Stocker le nom pour la vérification
     }
 
+    /**
+     * Étape Then : vérifie la présence du parc recherché dans la base.
+     *
+     * @throws SQLException en cas d'erreur de lecture en base
+     */
     @Then("je trouve un parc avec ce nom dans la base")
     public void trouve_parc() throws SQLException {
         // TODO: Vérifier la présence du parc dans la base

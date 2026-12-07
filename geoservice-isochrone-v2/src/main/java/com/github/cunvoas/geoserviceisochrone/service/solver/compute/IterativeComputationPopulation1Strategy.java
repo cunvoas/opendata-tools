@@ -22,7 +22,11 @@ public class IterativeComputationPopulation1Strategy extends AbstractComputation
 
     private final double minParkSurface;
 
-    public IterativeComputationPopulation1Strategy(double minParkSurface) {
+    /**
+	 * Stratégie itérative par population, avec le facteur minimal de surface de parc.
+	 * @param minParkSurface surface minimale d'un parc (m²)
+	 */
+	public IterativeComputationPopulation1Strategy(double minParkSurface) {
         this.minParkSurface = minParkSurface;
     }
 

@@ -102,6 +102,14 @@ public class FormParkNew extends AbstractFormLocate{
 		this.mapper(pj);
 	}
 	
+	/**
+	 * Copie les données d'un parc du modèle dans ce formulaire.
+	 * @param pj parc source
+	 */
+	/**
+	 * Recopie les données du parc source dans le formulaire.
+	 * @param pj parc source
+	 */
 	private void mapper(ParcEtJardin pj) {
 		this.idPark = pj.getId();
 		this.commune = pj.getCommune();

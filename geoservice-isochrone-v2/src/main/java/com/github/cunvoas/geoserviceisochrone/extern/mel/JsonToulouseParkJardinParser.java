@@ -39,6 +39,10 @@ public class JsonToulouseParkJardinParser {
 
 	private ObjectMapper objectMapper;
 
+	/**
+	 * Construit le parseur avec le mapper JSON Spring.
+	 * @param objectMapper mapper JSON à utiliser
+	 */
 	public JsonToulouseParkJardinParser(ObjectMapper objectMapper) {
 		super();
 		this.objectMapper=objectMapper;

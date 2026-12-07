@@ -42,6 +42,13 @@ public class ParkEditControler {
 	private final ParkTypeService parkTypeService;
 	private final TokenManagement tokenManagement;
 
+	/**
+	 * Constructeur d'injection du contrôleur d'édition de parc (déprécié).
+	 * @param serviceReadReferences service des référentiels
+	 * @param serviceParcPrefecture service des parcs de préfecture
+	 * @param parkTypeService service des types de parc
+	 * @param tokenManagement gestionnaire de jetons
+	 */
 	@Autowired
 	public ParkEditControler(ServiceReadReferences serviceReadReferences, ServiceParcPrefecture serviceParcPrefecture, ParkTypeService parkTypeService, TokenManagement tokenManagement) {
 		this.serviceReadReferences = serviceReadReferences;

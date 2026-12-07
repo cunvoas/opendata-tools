@@ -26,6 +26,11 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class LimitedUserDetailsService  implements UserDetailsService {
 
+    /**
+     * Injecte les dépendances de chargement des utilisateurs.
+     * @param contributeurRepository accès aux contributeurs
+     * @param loginAttemptService suivi des tentatives de connexion
+     */
     @Autowired
     public LimitedUserDetailsService(ContributeurRepository contributeurRepository, LoginAttemptService loginAttemptService) {
         this.contributeurRepository = contributeurRepository;

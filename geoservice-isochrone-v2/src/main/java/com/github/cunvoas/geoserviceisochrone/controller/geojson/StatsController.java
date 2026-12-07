@@ -30,6 +30,12 @@ public class StatsController {
 	private final CityRepository cityRepository;
 	private final ApplicationBusinessProperties applicationBusinessProperties;
 
+	/**
+	 * Constructeur d'injection du contrôleur des statistiques.
+	 * @param statsSurfaceService service des statistiques de surface
+	 * @param cityRepository dépôt des communes
+	 * @param applicationBusinessProperties propriétés métier (année de référence)
+	 */
 	@Autowired
 	public StatsController(StatsSurfaceService statsSurfaceService, CityRepository cityRepository,
 			ApplicationBusinessProperties applicationBusinessProperties) {
@@ -88,6 +94,11 @@ public class StatsController {
 		return ResponseEntity.notFound().build();
 	}
 
+	/**
+	 * Retourne l'année demandée, ou la dernière année de référence à défaut.
+	 * @param annee année demandée, facultative
+	 * @return année à utiliser
+	 */
 	private Integer anneeOuDerniere(Integer annee) {
 		return annee != null ? annee : applicationBusinessProperties.getDerniereAnnee();
 	}

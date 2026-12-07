@@ -22,27 +22,49 @@ public interface NdviResultRepository extends JpaRepository<NdviResult, Long> {
 	 * Projection des mesures NDVI d'un parc pour une année de calcul.
 	 */
 	interface NdviSummaryProjection {
+		/** @return identifiant du parc */
 		Long getParkId();
+		/** @return nom du parc */
 		String getName();
+		/** @return surface du parc */
 		BigDecimal getSurface();
+		/** @return moyenne du NDVI */
 		BigDecimal getNdviMean();
+		/** @return minimum du NDVI */
 		BigDecimal getNdviMin();
+		/** @return maximum du NDVI */
 		BigDecimal getNdviMax();
+		/** @return écart-type du NDVI */
 		BigDecimal getNdviStddev();
+		/** @return moyenne du NDRE */
 		BigDecimal getNdreMean();
+		/** @return minimum du NDRE */
 		BigDecimal getNdreMin();
+		/** @return maximum du NDRE */
 		BigDecimal getNdreMax();
+		/** @return écart-type du NDRE */
 		BigDecimal getNdreStddev();
+		/** @return moyenne du GNDVI */
 		BigDecimal getGndviMean();
+		/** @return minimum du GNDVI */
 		BigDecimal getGndviMin();
+		/** @return maximum du GNDVI */
 		BigDecimal getGndviMax();
+		/** @return écart-type du GNDVI */
 		BigDecimal getGndviStddev();
+		/** @return moyenne du SAVI */
 		BigDecimal getSaviMean();
+		/** @return minimum du SAVI */
 		BigDecimal getSaviMin();
+		/** @return maximum du SAVI */
 		BigDecimal getSaviMax();
+		/** @return écart-type du SAVI */
 		BigDecimal getSaviStddev();
+		/** @return nombre de pixels échantillonnés */
 		Integer getSampleCount();
+		/** @return date d'acquisition de la mesure */
 		Date getAcquisitionDate();
+		/** @return année de calcul */
 		Integer getAnnee();
 	}
 

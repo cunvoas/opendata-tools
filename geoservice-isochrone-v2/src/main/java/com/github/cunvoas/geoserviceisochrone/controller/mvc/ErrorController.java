@@ -36,10 +36,20 @@ public class ErrorController  extends ResponseEntityExceptionHandler{
 
     private final MessageSource messageSource;
 
+    /**
+     * Constructeur d'injection du gestionnaire d'erreurs.
+     * @param messageSource source des libellés de statut HTTP
+     */
     public ErrorController(MessageSource messageSource) {
         this.messageSource = messageSource;
     }
 
+	/**
+	 * Affiche la page d'erreur 403 pour un accès refusé.
+	 * @param throwable exception levée
+	 * @param model modèle de la vue
+	 * @return nom de la vue d'erreur
+	 */
 	@ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
 	@ResponseStatus(HttpStatus.FORBIDDEN)
 	public String accessDenied(final Throwable throwable, final Model model) {

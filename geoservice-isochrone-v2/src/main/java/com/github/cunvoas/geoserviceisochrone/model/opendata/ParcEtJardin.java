@@ -102,18 +102,30 @@ public class ParcEtJardin {
 	@Column(name = "oms_custom")
 	private Boolean omsCustom;
 	
+	/**
+	 * Latitude du parc.
+	 * @return latitude, ou chaîne vide sans coordonnée
+	 */
 	public String getLat() {
 		if (coordonnee!=null) {
 			return  String.valueOf(coordonnee.getCoordinate().y);
 		}
 		return "";
 	}
+	/**
+	 * Longitude du parc.
+	 * @return longitude, ou chaîne vide sans coordonnée
+	 */
 	public String getLng() {
 		if (coordonnee!=null) {
 			return  String.valueOf(coordonnee.getCoordinate().x);
 		}
 		return "";
 	}
+	/**
+	 * Coordonnées du parc au format "latitude,longitude".
+	 * @return coordonnées séparées par une virgule, ou chaîne vide sans coordonnée
+	 */
 	public String getLatLng() {
 		if (coordonnee!=null) {
 			return  String.valueOf(coordonnee.getCoordinate().y)+","+String.valueOf(coordonnee.getCoordinate().x);

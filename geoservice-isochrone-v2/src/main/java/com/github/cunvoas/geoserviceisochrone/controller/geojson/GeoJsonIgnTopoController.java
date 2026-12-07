@@ -30,6 +30,11 @@ public class GeoJsonIgnTopoController {
     private final IgnTopoService ignTopoService;
     private final GeometryQueryHelper geometryQueryHelper;
 
+    /**
+     * Constructeur d'injection du contrôleur de végétation IGN.
+     * @param ignTopoService service de la végétation IGN
+     * @param geometryQueryHelper utilitaire de requêtes géométriques
+     */
     @Autowired
     public GeoJsonIgnTopoController(IgnTopoService ignTopoService, GeometryQueryHelper geometryQueryHelper) {
         this.ignTopoService = ignTopoService;
@@ -119,12 +124,22 @@ public class GeoJsonIgnTopoController {
     	return root;
     }
 
+    /**
+     * Convertit la végétation IGN en GeoJSON, en déléguant à {@link #map(List)}.
+     * @param veges végétation IGN à convertir
+     * @return collection GeoJSON des features
+     */
     protected GeoJsonRoot convertToGeoJson(List<IgnTopoVegetal> veges) {
 		log.warn("convertToGeoJsonList<IgnTopoVegetal> veges)");
 		GeoJsonRoot root = map(veges);
     	return root;
 	}
 
+	/**
+	 * Convertit chaque végétation IGN en feature GeoJSON (géométrie, identifiant, nature, surface).
+	 * @param veges végétation IGN à convertir, peut être null
+	 * @return collection GeoJSON, vide si aucune végétation
+	 */
 	protected GeoJsonRoot map(List<IgnTopoVegetal> veges) {
 		GeoJsonRoot root = new GeoJsonRoot();
 		

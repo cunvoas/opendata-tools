@@ -660,6 +660,11 @@ public class GeoMapServiceV2 {
 		return root;
 	}
 	
+	/**
+	 * Indique si un parc est actif à la date du jour, selon ses dates de début et de fin.
+	 * @param park parc et jardin à tester
+	 * @return true si le parc est actif
+	 */
 	public boolean getActif(ParcEtJardin park) {
 		boolean ret = true;
 		Date now = new Date();
@@ -860,6 +865,12 @@ public class GeoMapServiceV2 {
 		return root;
 	}
 
+	/**
+	 * Construit un polygone circulaire, approximé par 64 sommets, de surface donnée autour d'un centre.
+	 * @param centre point central
+	 * @param surface surface du cercle en m²
+	 * @return polygone du cercle
+	 */
 	private Polygon buildCirclePolygon(Point centre, double surface) {
 		double radius = Math.sqrt(surface / Math.PI);
 		double latRad = Math.toRadians(centre.getY());
@@ -1195,6 +1206,11 @@ public class GeoMapServiceV2 {
 		pv.setVegetationAnomalie(evaluation.anomalieLocaleDetectee());
 	}
 
+	/**
+	 * Dernière mesure NDVI persistée pour une zone de parc.
+	 * @param parkAreaId identifiant de la zone de parc
+	 * @return dernière mesure, null si aucune
+	 */
 	private NdviResult latestNdvi(Long parkAreaId) {
 		if (parkAreaId == null) {
 			return null;
@@ -1205,6 +1221,11 @@ public class GeoMapServiceV2 {
 		return results == null || results.isEmpty() ? null : results.get(results.size() - 1);
 	}
 
+	/**
+	 * Convertit une mesure NDVI persistée en statistiques des quatre indices.
+	 * @param result mesure NDVI persistée
+	 * @return statistiques des indices et de la période
+	 */
 	private static NdviStatistics statistics(NdviResult result) {
 		return new NdviStatistics(
 				index(result.getNdviMean(), result.getNdviMin(), result.getNdviMax(), result.getNdviStddev()),
@@ -1216,6 +1237,14 @@ public class GeoMapServiceV2 {
 				result.getSampleCount());
 	}
 
+	/**
+	 * Statistiques d'un indice, null si toutes les valeurs sont absentes.
+	 * @param mean moyenne
+	 * @param min minimum
+	 * @param max maximum
+	 * @param stdDev écart-type
+	 * @return statistiques de l'indice, ou null
+	 */
 	private static NdviStatistics.IndexStatistics index(BigDecimal mean, BigDecimal min, BigDecimal max, BigDecimal stdDev) {
 		if (mean == null && min == null && max == null && stdDev == null) {
 			return null;

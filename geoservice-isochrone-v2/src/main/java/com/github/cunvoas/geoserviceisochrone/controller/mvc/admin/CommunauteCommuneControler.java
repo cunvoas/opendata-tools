@@ -44,6 +44,14 @@ public class CommunauteCommuneControler {
 	private final ApplicationBusinessProperties applicationBusinessProperties;
 	private final BatchJobService batchJobService;
 
+	/**
+	 * Constructeur d'injection du contrôleur des communautés de communes.
+	 * @param communauteCommuneService service des communautés de communes
+	 * @param serviceReadReferences service des référentiels
+	 * @param tokenManagement gestionnaire de jetons
+	 * @param applicationBusinessProperties propriétés métier (millésimes)
+	 * @param batchJobService service des calculs, pour l'état de publication
+	 */
 	@Autowired
 	public CommunauteCommuneControler(CommunauteCommuneService communauteCommuneService, 
 			ServiceReadReferences serviceReadReferences, 

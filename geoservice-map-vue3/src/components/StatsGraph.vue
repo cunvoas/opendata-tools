@@ -50,6 +50,7 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tool
 // Couleurs d'affichage côté front (les données n'en portent plus).
 const PALETTE_5 = ['#0000e8', '#6060e8', '#b0b0e8', '#578817', '#57ee17'];
 const PALETTE_3 = ['#b0b0e8', '#578817', '#57ee17'];
+/** Couleurs d'affichage pour un nombre de tranches donné. */
 const palette = (nombre) => (nombre <= 3 ? PALETTE_3 : PALETTE_5).slice(0, nombre);
 
 /** Libellé d'une tranche v2 (bornes ou niveau OMS), sinon du seuil de secours. */

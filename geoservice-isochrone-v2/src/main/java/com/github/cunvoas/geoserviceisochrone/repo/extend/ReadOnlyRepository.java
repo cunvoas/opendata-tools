@@ -20,10 +20,25 @@ import org.springframework.data.repository.query.QueryByExampleExecutor;
 @NoRepositoryBean
 public interface ReadOnlyRepository<T, ID> extends Repository<T, ID>, ListPagingAndSortingRepository<T, ID>, QueryByExampleExecutor<T> {
 
+    /**
+     * Recherche une entité par son identifiant.
+     * @param id identifiant de l'entité
+     * @return l'entité trouvée, ou vide
+     */
     Optional<T> findById(ID id);
     
+    /**
+     * Retourne une référence à l'entité sans la charger.
+     * @param id identifiant de l'entité
+     * @return référence à l'entité
+     */
     T getReferenceById(ID id);
     
+    /**
+     * Indique si une entité existe pour cet identifiant.
+     * @param id identifiant de l'entité
+     * @return vrai si l'entité existe
+     */
     boolean existsById(ID id);
     
 	/**

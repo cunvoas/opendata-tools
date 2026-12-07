@@ -63,10 +63,19 @@ public interface ComputeJobIrisRepository extends JpaRepository<ComputeIrisJob, 
     		value="select * from public.compute_iris_job where status=3 and processed <= :processed")
     List<ComputeIrisJob> findOnErrorAndProcessed(@Param("processed")  Date processed);
     
+    /**
+     * Statistiques globales des jobs IRIS par statut.
+     * @return lignes [nombre, statut]
+     */
     @Query(nativeQuery=true, 
     		value="SELECT count(iris), status FROM public.compute_iris_job group by status order by  status" )
     List<Object[]> getGlobalStats();
     
+    /**
+     * Statistiques des jobs IRIS par statut pour une commune.
+     * @param codeInsee code INSEE de la commune
+     * @return lignes [nombre, statut, insee]
+     */
     @Query(nativeQuery=true, 
     		value="SELECT count(iris), status, insee FROM public.compute_iris_job WHERE insee=:codeInsee group by status, insee order by status" )
     List<Object[]> getStatsByCodeInsee(@Param("codeInsee") String codeInsee);

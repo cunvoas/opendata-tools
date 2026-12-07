@@ -22,6 +22,9 @@ public enum ParcStatusPrefEnum {
 	
 	private String status;
 
+	/**
+	 * @param status libellé technique du statut
+	 */
 	ParcStatusPrefEnum(String status) {
 		this.status = status;
 	}

@@ -24,6 +24,11 @@ public class ManualProposalGeoJsonController {
     private final GeoMapServiceV2 geoMapService;
     private final ManualProposalEvaluationService evaluationService;
 
+    /**
+     * Constructeur d'injection du contrôleur GeoJSON des propositions manuelles.
+     * @param geoMapService service de cartographie
+     * @param evaluationService service d'évaluation des propositions
+     */
     @Autowired
     public ManualProposalGeoJsonController(GeoMapServiceV2 geoMapService,
                                            ManualProposalEvaluationService evaluationService) {

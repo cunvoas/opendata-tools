@@ -162,6 +162,7 @@ import { VEGETATION_INDICES } from '../utils/vegetation.js';
 import { hexToRgba } from '../utils/color.js';
 import { DATA_MODE, STATIC_ON_GIT, DYNAMIC_ON_LOCAL } from '../utils/config.js';
 
+/** Dernier emplacement sélectionné, lu dans localStorage ({} si absent ou invalide). */
 function savedLocation() {
     try {
         return JSON.parse(localStorage.getItem('location-selected') || '{}');
@@ -170,12 +171,14 @@ function savedLocation() {
     }
 }
 
+/** Identifiant de l'EPCI courant (URL, puis emplacement mémorisé, sinon '1'). */
 function currentEpciId() {
     const params = new URLSearchParams(window.location.search);
     const saved = savedLocation();
     return String(params.get('com2co') || params.get('c2c') || saved.com2coId || '1');
 }
 
+/** Code INSEE de la commune passé dans l'URL (`?city=`), ou null. */
 function currentCityInsee() {
     return new URLSearchParams(window.location.search).get('city');
 }

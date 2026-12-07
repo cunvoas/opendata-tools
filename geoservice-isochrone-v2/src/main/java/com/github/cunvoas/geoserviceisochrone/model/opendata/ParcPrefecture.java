@@ -92,6 +92,10 @@ public class ParcPrefecture {
 	private ParcStatusPrefEnum status = ParcStatusPrefEnum.TO_QUALIFY;
 	
 
+	/**
+	 * Coordonnées du point au format "latitude,longitude".
+	 * @return coordonnées séparées par une virgule, ou chaîne vide sans point
+	 */
 	public String getLatLng() {
 		if (point!=null) {
 			return  String.valueOf(point.getCoordinate().y)+","+String.valueOf(point.getCoordinate().x);

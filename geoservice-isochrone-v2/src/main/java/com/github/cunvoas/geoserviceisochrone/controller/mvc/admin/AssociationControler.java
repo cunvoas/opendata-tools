@@ -38,6 +38,10 @@ public class AssociationControler {
 	private String listName = "listAssociation";
 	// Service métier pour la gestion des associations
 	private final AssociationService associationService;
+   /**
+   * Constructeur d'injection du contrôleur des associations.
+   * @param associationService service des associations
+   */
    @Autowired
    public AssociationControler(AssociationService associationService) {
 	   this.associationService = associationService;

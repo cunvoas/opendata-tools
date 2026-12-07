@@ -15,10 +15,17 @@ import com.github.cunvoas.geoserviceisochrone.service.solver.compute.Solver3Comp
  */
 public final class ProposalComputationStrategyFactory {
 
-    private ProposalComputationStrategyFactory() {}
+    /**
+	 * Interdit l'instanciation de la fabrique.
+	 */
+	private ProposalComputationStrategyFactory() {}
 
     
-    public static List<ProposalComputationTypeAlgo> getAvailableTypes() {
+    /**
+	 * Types d'algorithmes proposés à l'utilisateur.
+	 * @return liste des types disponibles
+	 */
+	public static List<ProposalComputationTypeAlgo> getAvailableTypes() {
         return List.of(
             ProposalComputationTypeAlgo.ITERATIVE_2,
             ProposalComputationTypeAlgo.ITERATIVE_3,
@@ -29,7 +36,14 @@ public final class ProposalComputationStrategyFactory {
         );
     }
     
-    public static ProposalComputationStrategy create(ProposalComputationTypeAlgo type, double minParkSurface) {
+    /**
+	 * Crée la stratégie de calcul correspondant au type demandé.
+	 * @param type type d'algorithme
+	 * @param minParkSurface surface minimale d'un parc (m²)
+	 * @return stratégie de calcul
+	 * @throws IllegalArgumentException si le type est inconnu
+	 */
+	public static ProposalComputationStrategy create(ProposalComputationTypeAlgo type, double minParkSurface) {
         switch (type) {
             case ITERATIVE_2:
                 return new IterativeComputationDeficit2Strategy(minParkSurface);

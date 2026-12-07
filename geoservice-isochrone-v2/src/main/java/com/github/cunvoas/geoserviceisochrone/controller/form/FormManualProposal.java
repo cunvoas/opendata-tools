@@ -5,6 +5,9 @@ import com.github.cunvoas.geoserviceisochrone.service.solver.helper.ProposalComp
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+/**
+ * Formulaire de saisie d'une proposition de parc manuelle.
+ */
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class FormManualProposal extends AbstractFormLocate {

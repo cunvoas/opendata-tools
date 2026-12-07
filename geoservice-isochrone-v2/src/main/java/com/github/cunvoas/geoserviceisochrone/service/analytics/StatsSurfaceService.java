@@ -40,18 +40,28 @@ import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 
+/**
+ * Calcul et écriture des statistiques de surface par habitant pour les communes et les EPCI.
+ */
 @Service
 @Slf4j
 public class StatsSurfaceService {
 
 	private final ObjectMapper objectMapper;
 
+	/**
+	 * Constructeur : configure le mapper JSON utilisé pour les stats.
+	 * @param objectMapper mapper JSON partagé
+	 */
 	@Autowired
 	public StatsSurfaceService(ObjectMapper objectMapper) {
 		this.objectMapper = objectMapper;
 		configureObjectMapper();
 	}
 
+	/**
+	 * Configure la désérialisation tolérante : une valeur seule est acceptée comme tableau.
+	 */
 	private void configureObjectMapper() {
 		// Configuration personnalisée si nécessaire
 		objectMapper.rebuild()
@@ -93,13 +103,32 @@ public class StatsSurfaceService {
 	/** Callback de progression pour la boucle des villes. */
 	@FunctionalInterface
 	public interface CityProgress {
+		/**
+		 * Notifie la progression du traitement d'une ville.
+		 * @param index rang de la ville traitée
+		 * @param total nombre total de villes
+		 * @param city ville en cours
+		 */
 		void onCity(int index, int total, City city);
 	}
 
+	/**
+	 * Écrit les statistiques de chaque commune d'un EPCI pour une année.
+	 * @param com2coId identifiant de l'EPCI
+	 * @param annee année de référence
+	 * @throws IOException en cas d'erreur d'écriture
+	 */
 	public void writeStatsSurfaceByCom2CoIdAndAnnee(Long com2coId, Integer annee) throws IOException {
 		writeStatsSurfaceByCom2CoIdAndAnnee(com2coId, annee, null);
 	}
 
+	/**
+	 * Écrit les statistiques de chaque commune d'un EPCI pour une année, avec suivi de progression.
+	 * @param com2coId identifiant de l'EPCI
+	 * @param annee année de référence
+	 * @param progress callback de progression, peut être null
+	 * @throws IOException en cas d'erreur d'écriture
+	 */
 	public void writeStatsSurfaceByCom2CoIdAndAnnee(Long com2coId, Integer annee, CityProgress progress) throws IOException {
 		CommunauteCommune com2co = communauteCommuneRepository.getReferenceById(com2coId);
 		if (com2co!=null) {
@@ -133,6 +162,15 @@ public class StatsSurfaceService {
 		}
 	}
 	
+	/**
+	 * Calcule et écrit les statistiques urbaines d'un EPCI.
+	 * @param annee année de référence
+	 * @param com2CoId identifiant de l'EPCI
+	 * @return statistiques écrites, null si l'EPCI est inconnu
+	 * @throws StreamWriteException en cas d'erreur d'écriture du flux
+	 * @throws DatabindException en cas d'erreur de mapping JSON
+	 * @throws IOException en cas d'erreur d'entrée/sortie
+	 */
 	public StatsSurfaceJson getStatsSurfaceByCom2CoAndAnneeAllDense(Integer annee, Long com2CoId) throws StreamWriteException, DatabindException, IOException {
 		StatsSurfaceJson ret = computeStatsSurfaceByCom2CoAndAnneeAllDense(annee, com2CoId);
 		if (ret != null) {
@@ -175,6 +213,15 @@ public class StatsSurfaceService {
 		return ret;
 	}
 
+	/**
+	 * Calcule et écrit les statistiques périurbaines d'un EPCI.
+	 * @param annee année de référence
+	 * @param com2CoId identifiant de l'EPCI
+	 * @return statistiques écrites, null si l'EPCI est inconnu
+	 * @throws StreamWriteException en cas d'erreur d'écriture du flux
+	 * @throws DatabindException en cas d'erreur de mapping JSON
+	 * @throws IOException en cas d'erreur d'entrée/sortie
+	 */
 	public StatsSurfaceJson getStatsSurfaceByCom2CoAndAnneeAllSuburbs(Integer annee, Long com2CoId) throws StreamWriteException, DatabindException, IOException {
 		StatsSurfaceJson ret = computeStatsSurfaceByCom2CoAndAnneeAllSuburbs(annee, com2CoId);
 		if (ret != null) {
@@ -216,6 +263,10 @@ public class StatsSurfaceService {
 		return ret;
 	}
 
+	/**
+	 * Prépare les trois tranches OMS à zéro habitant, pour la fusion dense et périurbain.
+	 * @return liste des tranches OMS
+	 */
 	static List<StatsSurface> setupSurfaceAll() {
 		List<StatsSurface> stats=new ArrayList<>();
 
@@ -240,6 +291,15 @@ public class StatsSurfaceService {
 		return stats;
 	}
 	
+	/**
+	 * Calcule et écrit les statistiques urbaines et périurbaines d'un EPCI.
+	 * @param annee année de référence
+	 * @param com2CoId identifiant de l'EPCI
+	 * @return statistiques écrites, null si l'EPCI est inconnu
+	 * @throws StreamWriteException en cas d'erreur d'écriture du flux
+	 * @throws DatabindException en cas d'erreur de mapping JSON
+	 * @throws IOException en cas d'erreur d'entrée/sortie
+	 */
 	public StatsSurfaceJson getStatsSurfaceByCom2CoAndAnneeAllV2(Integer annee, Long com2CoId) throws StreamWriteException, DatabindException, IOException {
 		StatsSurfaceJson ret = computeStatsSurfaceByCom2CoAndAnneeAllV2(annee, com2CoId);
 		if (ret != null) {
@@ -302,6 +362,12 @@ public class StatsSurfaceService {
 		return ret;
 	}
 
+	/**
+	 * Calcule les statistiques d'une commune pour une année, selon sa densité.
+	 * @param insee code INSEE de la commune
+	 * @param annee année de référence
+	 * @return statistiques de la commune
+	 */
 	public StatsSurfaceJson getStatsSurfaceByInseeAndAnnee(String insee, Integer annee) {
 		StatsSurfaceJson ret = new StatsSurfaceJson();
 		ret.setAnnee(String.valueOf(annee));
@@ -331,10 +397,10 @@ public class StatsSurfaceService {
 	}
 	
 	/**
-	 * @param json
-	 * @param stats
-	 * @param seuils
-	 * @Deprecated
+	 * @param json json de sortie
+	 * @param stats statistiques source
+	 * @param seuils seuils de surface
+	 * @deprecated
 	 */
 	void populateAll(StatsSurfaceJson json, List<StatsSurface> stats, String[] seuils) {
 		int populationTotalExclue = 0;
@@ -478,12 +544,23 @@ public class StatsSurfaceService {
 				.writeValue(new File(folder, baseName + ".v2.json"), v2);
 	}
 
+	/**
+	 * Somme des habitants de toutes les tranches.
+	 * @param json statistiques source
+	 * @return nombre d'habitants
+	 */
 	private static int population(StatsSurfaceJson json) {
 		return json.getStats().stream()
 				.mapToInt(stat -> stat.getHabitants() == null ? 0 : stat.getHabitants())
 				.sum();
 	}
 
+	/**
+	 * Convertit les statistiques en tranches du contrat JSON v2.
+	 * @param stats statistiques par tranche
+	 * @param seuils seuils associés à chaque tranche
+	 * @return tranches au format v2
+	 */
 	private static List<Map<String, Object>> tranchesV2(List<Stat> stats, List<Seuil> seuils) {
 		List<Map<String, Object>> tranches = new ArrayList<>();
 		for (int i = 0; i < stats.size(); i++) {
@@ -497,6 +574,11 @@ public class StatsSurfaceService {
 		return tranches;
 	}
 
+	/**
+	 * Convertit les seuils en tranches du contrat JSON v2, avec le pourcentage d'habitants.
+	 * @param seuils seuils à convertir
+	 * @return tranches au format v2
+	 */
 	private static List<Map<String, Object>> seuilsV2(List<Seuil> seuils) {
 		int total = seuils.stream().mapToInt(seuil -> seuil.getHabitants() == null ? 0 : seuil.getHabitants()).sum();
 		List<Map<String, Object>> tranches = new ArrayList<>();
@@ -511,6 +593,11 @@ public class StatsSurfaceService {
 		return tranches;
 	}
 
+	/**
+	 * Ajoute à la tranche les bornes, l'unité et le niveau OMS déduits du libellé du seuil.
+	 * @param cible tranche JSON à compléter
+	 * @param seuil seuil source, peut être null
+	 */
 	private static void ajouterIdentiteTranche(Map<String, Object> cible, Seuil seuil) {
 		if (seuil == null) {
 			return;
@@ -557,6 +644,11 @@ public class StatsSurfaceService {
 		return new Integer[] { nombres.get(0).intValue(), null };
 	}
 
+	/**
+	 * Déduit le niveau OMS d'un libellé de tranche.
+	 * @param surface libellé de la tranche
+	 * @return code du niveau OMS, null si non reconnu
+	 */
 	private static String niveauOms(String surface) {
 		if (surface == null) {
 			return null;
@@ -603,6 +695,11 @@ public class StatsSurfaceService {
 		return descripteur;
 	}
 
+	/**
+	 * Convertit une valeur numérique de requête en BigDecimal.
+	 * @param valeur valeur brute issue de la requête
+	 * @return valeur décimale, zéro si la valeur n'est pas numérique
+	 */
 	private static BigDecimal enDecimal(Object valeur) {
 		if (valeur instanceof BigDecimal decimal) {
 			return decimal;
@@ -620,6 +717,12 @@ public class StatsSurfaceService {
 		return total == 0 ? "0.0" : String.format(Locale.ROOT, "%.1f", 100.0 * habitants / total);
 	}
 
+	/**
+	 * Statistiques d'une commune sérialisées en JSON.
+	 * @param insee code INSEE de la commune
+	 * @param annee année de référence
+	 * @return JSON des statistiques
+	 */
 	public String getStringStatsSurfaceByInseeAndAnnee(String insee, Integer annee) {
 		StatsSurfaceJson obj = this.getStatsSurfaceByInseeAndAnnee(insee, annee);
 		return objectMapper.writeValueAsString(obj);

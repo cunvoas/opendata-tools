@@ -45,6 +45,11 @@ import lombok.extern.slf4j.Slf4j;
 		havingValue="v3")
 public class ComputeIrisServiceIris extends AbstractComputeService implements IComputeIrisService {
 	
+	/**
+	 * Constructeur injectant les dépôts géographiques du calcul IRIS.
+	 * @param parkJardinRepository accès aux parcs et jardins
+	 * @param inseeCarre200mOnlyShapeRepository accès aux géométries des carrés
+	 */
 	@Autowired
 	public ComputeIrisServiceIris(
 			ParkJardinRepository parkJardinRepository,

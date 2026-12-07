@@ -36,6 +36,10 @@ public class CsvParkUpdateParser {
         
         private String column;
 
+        /**
+         * Associe l'entête à son nom de colonne CSV.
+         * @param column nom de la colonne CSV
+         */
         ParkUpdateCsvHeaders(String column) {
             this.column = column;
         }

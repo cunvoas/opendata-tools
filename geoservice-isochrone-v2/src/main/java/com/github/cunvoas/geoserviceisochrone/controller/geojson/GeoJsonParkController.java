@@ -26,6 +26,11 @@ public class GeoJsonParkController {
     private final GeoMapServiceV2 geoMapService;
     private final ApplicationBusinessProperties applicationBusinessProperties;
 
+    /**
+     * Constructeur d'injection du contrôleur GeoJSON des parcs.
+     * @param geoMapService service de cartographie
+     * @param applicationBusinessProperties propriétés métier (année de référence)
+     */
     @Autowired
     public GeoJsonParkController(GeoMapServiceV2 geoMapService, ApplicationBusinessProperties applicationBusinessProperties) {
         this.geoMapService = geoMapService;

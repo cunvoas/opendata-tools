@@ -41,6 +41,12 @@ public class EntranceControler {
 	private final ServiceOpenData serviceOpenData;
 	private final ParkService parkService;
 
+	/**
+	 * Constructeur d'injection du contrôleur de saisie des entrées de parc.
+	 * @param serviceReadReferences service des référentiels
+	 * @param serviceOpenData service des données ouvertes
+	 * @param parkService service des parcs
+	 */
 	@Autowired
 	public EntranceControler(ServiceReadReferences serviceReadReferences, ServiceOpenData serviceOpenData, ParkService parkService) {
 		this.serviceReadReferences = serviceReadReferences;

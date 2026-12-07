@@ -22,6 +22,10 @@ public class CityController {
 
     private final CityService cityService;
 
+    /**
+     * Constructeur d'injection du contrôleur des communes.
+     * @param cityService service des communes
+     */
     @Autowired
     public CityController (CityService cityService) {
     	this.cityService=cityService;

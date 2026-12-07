@@ -40,6 +40,9 @@ public class ManualProposalController {
     private final ManualProposalService manualProposalService;
     private final ApplicationBusinessProperties applicationBusinessProperties;
 
+    /**
+     * Constructeur d'injection du contrôleur des propositions manuelles.
+     */
     @Autowired
     public ManualProposalController(ServiceReadReferences serviceReadReferences,
                                     TokenManagement tokenManagement,
@@ -62,6 +65,12 @@ public class ManualProposalController {
         return VIEW;
     }
 
+    /**
+     * Change la région : réinitialise EPCI, commune et code INSEE.
+     * @param form formulaire saisi
+     * @param model modèle de la vue
+     * @return nom de la vue
+     */
     @PostMapping("/region")
     public String changeRegion(@ModelAttribute FormManualProposal form, Model model) {
         form.setIdCommunauteDeCommunes(null);
@@ -70,6 +79,12 @@ public class ManualProposalController {
         return show(form, model);
     }
 
+    /**
+     * Change l'EPCI : réinitialise la commune et le code INSEE.
+     * @param form formulaire saisi
+     * @param model modèle de la vue
+     * @return nom de la vue
+     */
     @PostMapping("/commDeCo")
     public String changeEpci(@ModelAttribute FormManualProposal form, Model model) {
         form.setIdCommune(null);
@@ -77,6 +92,12 @@ public class ManualProposalController {
         return show(form, model);
     }
 
+    /**
+     * Change la commune : recentre la carte et renseigne le code INSEE et le nom.
+     * @param form formulaire saisi
+     * @param model modèle de la vue
+     * @return nom de la vue
+     */
     @PostMapping("/city")
     public String changeCity(@ModelAttribute FormManualProposal form, Model model) {
         if (form.getIdCommune() != null) {
@@ -160,6 +181,11 @@ public class ManualProposalController {
         return show(form, model);
     }
 
+    /**
+     * Renseigne le formulaire (jeton, localisation, listes territoriales, année) pour l'affichage.
+     * @param form formulaire à compléter
+     * @param model modèle de la vue
+     */
     private void populate(FormManualProposal form, Model model) {
         if (form == null) return;
 
@@ -198,6 +224,10 @@ public class ManualProposalController {
         model.addAttribute("communes", form.getCommunes());
     }
 
+    /**
+     * Centre la carte sur la commune sélectionnée.
+     * @param form formulaire à compléter
+     */
     private void setMapCoordinates(FormManualProposal form) {
         Coordinate location = serviceReadReferences.getCoordinate(form.getIdCommune());
         if (location != null) {
@@ -206,6 +236,10 @@ public class ManualProposalController {
         }
     }
 
+    /**
+     * Renseigne le code INSEE et le nom de la commune s'ils sont absents.
+     * @param form formulaire à compléter
+     */
     private void setInseeCode(FormManualProposal form) {
         if (form.getCodeInsee() == null || form.getCodeInsee().isEmpty()) {
             City city = serviceReadReferences.getCityById(form.getIdCommune());
@@ -216,6 +250,10 @@ public class ManualProposalController {
         }
     }
 
+    /**
+     * Charge les EPCI et les communes de la région, en présélectionnant l'EPCI s'il est unique.
+     * @param form formulaire à compléter
+     */
     private void loadRegionData(FormManualProposal form) {
         form.setCommunautesDeCommunes(serviceReadReferences.getCommunauteByRegionId(form.getIdRegion()));
 
@@ -231,6 +269,10 @@ public class ManualProposalController {
         }
     }
 
+    /**
+     * Renseigne les noms de la commune et de l'EPCI sélectionnés.
+     * @param form formulaire à compléter
+     */
     private void setCityAndEpciNames(FormManualProposal form) {
         if (form.getIdCommune() != null) {
             City city = serviceReadReferences.getCityById(form.getIdCommune());
@@ -243,6 +285,11 @@ public class ManualProposalController {
         }
     }
 
+    /**
+     * Charge les propositions manuelles de la commune pour l'année demandée.
+     * @param form formulaire contenant le code INSEE et l'année
+     * @param model modèle de la vue
+     */
     private void loadProposals(FormManualProposal form, Model model) {
         if (form.getCodeInsee() != null && !form.getCodeInsee().isEmpty()) {
             List<ManualParkProposal> proposals = manualProposalService.findByInsee(form.getCodeInsee(), form.getAnnee());

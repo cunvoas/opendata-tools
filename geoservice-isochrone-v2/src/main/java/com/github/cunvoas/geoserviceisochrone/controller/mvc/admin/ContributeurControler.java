@@ -49,6 +49,15 @@ public class ContributeurControler {
 	private final CityRepository cityRepository;
 	private final AssociationService associationService;
 
+	/**
+	 * Constructeur d'injection du contrôleur des contributeurs.
+	 * @param messageSource source des messages d'erreur
+	 * @param contributeurService service des contributeurs
+	 * @param regionRepository dépôt des régions
+	 * @param communauteCommuneRepository dépôt des EPCI
+	 * @param cityRepository dépôt des communes
+	 * @param associationService service des associations
+	 */
 	@Autowired
 	public ContributeurControler(MessageSource messageSource,
 	                            ContributeurService contributeurService,

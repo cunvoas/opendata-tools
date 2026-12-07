@@ -32,6 +32,11 @@ public class AdresseClientServiceGouvImpl implements AdresseClientService {
 	private final RestClient restClient;
 	private static final String URL = "https://api-adresse.data.gouv.fr/";
 
+	/**
+	 * Construit le client avec le parseur d'adresses et le RestClient.
+	 * @param adressGeoJsonParser parseur des réponses GeoJSON
+	 * @param restClient client HTTP Spring
+	 */
 	@Autowired
 	public AdresseClientServiceGouvImpl(AdressGeoJsonParser adressGeoJsonParser, RestClient restClient) {
 		this.adressGeoJsonParser = adressGeoJsonParser;
@@ -65,6 +70,12 @@ public class AdresseClientServiceGouvImpl implements AdresseClientService {
 		}
 	}
 	
+	/**
+	 * Construit l'URL de recherche d'adresse dans une commune et exécute la requête.
+	 * @param insee code INSEE de la commune
+	 * @param requete texte de l'adresse
+	 * @return réponse JSON brute, ou chaîne vide en cas d'erreur
+	 */
 	protected String search(String insee, String requete) {
 		StringBuilder sb = new StringBuilder(URL);
 		sb.append("search/?citycode=").append(insee);
@@ -79,6 +90,12 @@ public class AdresseClientServiceGouvImpl implements AdresseClientService {
 		return this.request(sb.toString(), headers);
 	}
 	
+	/**
+	 * Recherche inverse : adresse la plus proche d'un point.
+	 * @param lon longitude
+	 * @param lat latitude
+	 * @return réponse JSON brute, ou chaîne vide en cas d'erreur
+	 */
 	protected String reverse(String lon, String lat) {
 		StringBuilder sb = new StringBuilder(URL);
 		sb.append("reverse/?lon=").append(lon);
@@ -94,6 +111,12 @@ public class AdresseClientServiceGouvImpl implements AdresseClientService {
 	}
 	
 	
+	/**
+	 * Exécute une requête GET et retourne le corps en texte.
+	 * @param url URL complète
+	 * @param headers en-têtes HTTP à envoyer
+	 * @return corps de la réponse, ou chaîne vide en cas d'erreur
+	 */
 	private String request(String url, HttpHeaders headers) {
 		try {
 			return restClient.get()
@@ -107,6 +130,11 @@ public class AdresseClientServiceGouvImpl implements AdresseClientService {
 		}
 	}
 	
+	/**
+	 * Encode une valeur pour l'inclure dans une URL (UTF-8).
+	 * @param value valeur à encoder
+	 * @return valeur encodée
+	 */
 	private String encodeValue(String value) {
 	    try {
 			return URLEncoder.encode(value, StandardCharsets.UTF_8.toString());

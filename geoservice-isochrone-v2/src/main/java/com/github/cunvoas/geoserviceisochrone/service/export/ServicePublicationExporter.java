@@ -110,6 +110,11 @@ public class ServicePublicationExporter {
 		}
 	}
 	
+	/**
+	 * Écrit les IRIS d'un EPCI pour une année, si des contours existent.
+	 * @param com2co communauté de communes
+	 * @param annee année de référence
+	 */
 	public void writeGeoJsonIris(CommunauteCommune com2co, Integer annee) throws StreamWriteException, DatabindException, IOException {
 		
 		String path = applicationBusinessProperties.getJsonFileFolder()+"/geojson/iris/"+String.valueOf(com2co.getId());
@@ -298,6 +303,14 @@ public class ServicePublicationExporter {
     	return geometry instanceof Polygonal && !geometry.isEmpty();
     }
 
+    /**
+     * Écrit les contours de parcs d'un EPCI pour une année, en ne gardant que les géométries surfaciques.
+     * @param com2co communauté de communes
+     * @param annee année de référence
+     * @throws StreamWriteException ex
+     * @throws DatabindException ex
+     * @throws IOException ex
+     */
     public void writeGeoJsonParkOutline(CommunauteCommune com2co, Integer annee) throws StreamWriteException, DatabindException, IOException {
     	String path = applicationBusinessProperties.getJsonFileFolder()+"/geojson/parkOutline/"+String.valueOf(com2co.getId());
 		File file = new File(path);
@@ -336,6 +349,14 @@ public class ServicePublicationExporter {
     	}
     }
     
+    /**
+     * Écrit les isochrones d'un EPCI pour une année.
+     * @param com2co communauté de communes
+     * @param annee année de référence
+     * @throws StreamWriteException ex
+     * @throws DatabindException ex
+     * @throws IOException ex
+     */
     public void writeGeoJsonIsochrone(CommunauteCommune com2co, Integer annee) throws StreamWriteException, DatabindException, IOException {
 		String path = applicationBusinessProperties.getJsonFileFolder()+"/geojson/isochrones/"+String.valueOf(com2co.getId());
 		File file = new File(path);
@@ -489,6 +510,10 @@ public class ServicePublicationExporter {
 		return file;
 	}
 
+	/**
+	 * Dernier millésime INSEE configuré.
+	 * @return année du dernier millésime
+	 */
 	private int dernierMillesime() {
 		Integer[] annees = applicationBusinessProperties.getInseeAnnees();
 		if (annees == null || annees.length == 0) {
@@ -497,12 +522,26 @@ public class ServicePublicationExporter {
 		return annees[annees.length - 1];
 	}
 
+	/**
+	 * Chemin du fichier de stats d'une commune pour une année.
+	 * @param folder dossier de publication
+	 * @param city commune
+	 * @param annee année de référence
+	 * @return fichier de stats de la commune
+	 */
 	private File statsFileCommune(String folder, City city, int annee) {
 		String insee = city.getInseeCode();
 		return new File(folder + "/data/stats/" + insee.substring(0, 2) + "/" + insee
 				+ "/stats_" + insee + "_" + annee + ".json");
 	}
 
+	/**
+	 * Chemin du fichier de stats « all » d'un EPCI pour une année.
+	 * @param folder dossier de publication
+	 * @param com2co communauté de communes
+	 * @param annee année de référence
+	 * @return fichier de stats de l'EPCI
+	 */
 	private File statsFileEpci(String folder, CommunauteCommune com2co, int annee) {
 		return new File(folder + "/data/stats/com2co/" + com2co.getId()
 				+ "/stats_c2c_" + com2co.getId() + "_all_" + annee + ".json");

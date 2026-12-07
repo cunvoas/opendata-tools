@@ -45,6 +45,9 @@ public final class VegetationEvaluator {
 	/** Poids de la pénalité d'écart-type dans le score. */
 	private static final double PENALITE_STD = 20.0;
 
+	/**
+	 * Classe utilitaire, non instanciable.
+	 */
 	private VegetationEvaluator() {
 	}
 
@@ -190,19 +193,40 @@ public final class VegetationEvaluator {
 		return new VegetationEvaluation(recouvrement, arrondir(score), confiance, diagnostic, homogeneite, anomalie);
 	}
 
+	/**
+	 * Vrai si le nombre de pixels permet de mesurer une dispersion (sampleCount inconnu accepté).
+	 * @param stats statistiques Copernicus
+	 * @return vrai si l'écart-type est exploitable
+	 */
 	private static boolean dispersionMesurable(NdviStatistics stats) {
 		// sampleCount inconnu : on ne bloque pas l'analyse
 		return stats == null || stats.sampleCount() == null || stats.sampleCount() >= 2;
 	}
 
+	/**
+	 * Vrai si l'indice est fourni avec une moyenne.
+	 * @param index statistiques de l'indice
+	 * @return vrai si la moyenne est présente
+	 */
 	private static boolean hasMean(NdviStatistics.IndexStatistics index) {
 		return index != null && index.mean() != null;
 	}
 
+	/**
+	 * Moyenne de l'indice, à appeler uniquement si hasMean est vrai.
+	 * @param index statistiques de l'indice
+	 * @return moyenne de l'indice
+	 */
 	private static double mean(NdviStatistics.IndexStatistics index) {
 		return index.mean().doubleValue();
 	}
 
+	/**
+	 * Premier écart-type disponible, SAVI prioritaire puis NDVI.
+	 * @param savi statistiques SAVI
+	 * @param ndvi statistiques NDVI
+	 * @return écart-type, ou null si indisponible
+	 */
 	private static Double firstStd(NdviStatistics.IndexStatistics savi, NdviStatistics.IndexStatistics ndvi) {
 		if (savi != null && savi.stdDev() != null) {
 			return savi.stdDev().doubleValue();
@@ -213,6 +237,12 @@ public final class VegetationEvaluator {
 		return null;
 	}
 
+	/**
+	 * Amplitude locale (max - min) du NDVI, à défaut du SAVI.
+	 * @param savi statistiques SAVI
+	 * @param ndvi statistiques NDVI
+	 * @return vrai si l'amplitude dépasse le seuil, null si indisponible
+	 */
 	private static Boolean amplitude(NdviStatistics.IndexStatistics savi, NdviStatistics.IndexStatistics ndvi) {
 		if (completeRange(ndvi)) {
 			return ndvi.max().subtract(ndvi.min()).doubleValue() > AMPLITUDE_ALERTE;
@@ -223,14 +253,31 @@ public final class VegetationEvaluator {
 		return null;
 	}
 
+	/**
+	 * Vrai si min et max sont fournis pour l'indice.
+	 * @param index statistiques de l'indice
+	 * @return vrai si min et max sont présents
+	 */
 	private static boolean completeRange(NdviStatistics.IndexStatistics index) {
 		return index != null && index.min() != null && index.max() != null;
 	}
 
+	/**
+	 * Borne une valeur dans l'intervalle [min, max].
+	 * @param value valeur à borner
+	 * @param min borne inférieure
+	 * @param max borne supérieure
+	 * @return valeur bornée
+	 */
 	private static double clamp(double value, double min, double max) {
 		return Math.max(min, Math.min(max, value));
 	}
 
+	/**
+	 * Arrondit au dixième.
+	 * @param value valeur à arrondir
+	 * @return valeur arrondie au dixième
+	 */
 	private static double arrondir(double value) {
 		return Math.round(value * 10.0) / 10.0;
 	}

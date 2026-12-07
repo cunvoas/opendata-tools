@@ -90,8 +90,11 @@ export async function chargerStats(urls, fetchFn = fetch) {
   return null;
 }
 
+/** Total des habitants de toutes les tranches. */
 const somme = (stats) => stats.reduce((total, tranche) => total + (tranche.habitants || 0), 0);
+/** Valeur si c'est un nombre fini, sinon null. */
 const nombreOuNull = (valeur) => (typeof valeur === 'number' && Number.isFinite(valeur) ? valeur : null);
+/** Pourcentage arrondi à une décimale. */
 const pourcent = (part, total) => Math.round((1000 * part) / total) / 10;
 
 /**
@@ -112,6 +115,7 @@ export function resumeStats(json) {
 
   const parCommune = stats.length >= 5;
   const sousMinimum = parCommune ? somme(stats.slice(0, 3)) : stats[0].habitants;
+  /** Bornes d'une tranche, { min: null, max: null } si elles sont inconnues. */
   const bornes = (tranche) => bornesTranche(tranche) ?? { min: null, max: null };
   const seuilMinimum = bornes(json.seuils?.[3] ?? json.stats?.[3]);
   const premiereTranche = bornes(json.seuils?.[0] ?? json.stats?.[0]);

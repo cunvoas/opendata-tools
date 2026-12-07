@@ -177,6 +177,10 @@ public class Contributeur implements UserDetails {
 		return password!=null && password.length()>12;
 	}
 	
+	/**
+	 * Nom complet du contributeur, au format "prénom nom".
+	 * @return prénom et nom séparés par un espace
+	 */
 	public String getFullName() {
 		return prenom+" "+nom;
 	}

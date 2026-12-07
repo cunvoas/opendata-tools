@@ -75,6 +75,12 @@ public class NdviController {
 	private final NdviResultRepository ndviResultRepository;
 	private final ApplicationBusinessProperties applicationBusinessProperties;
 
+	/**
+	 * Constructeur d'injection du contrôleur NDVI.
+	 * @param parkAreaComputedRepository dépôt des zones de parc calculées
+	 * @param ndviResultRepository dépôt des résultats NDVI
+	 * @param applicationBusinessProperties propriétés métier (année de référence)
+	 */
 	@Autowired
 	public NdviController(ParkAreaComputedRepository parkAreaComputedRepository,
 			NdviResultRepository ndviResultRepository,
@@ -140,6 +146,11 @@ public class NdviController {
 		return new NdviSummaries(target, total, parks.size(), latest, parks);
 	}
 
+	/**
+	 * Construit la synthèse d'une ligne NDVI à partir de la projection de la base.
+	 * @param projection résultat agrégé du parc
+	 * @return synthèse NDVI avec son évaluation de végétation
+	 */
 	static NdviSummary toSummary(NdviSummaryProjection projection) {
 		return new NdviSummary(
 				String.valueOf(projection.getParkId()),
@@ -166,6 +177,11 @@ public class NdviController {
 				projection.getAnnee());
 	}
 
+	/**
+	 * Convertit la projection en statistiques NDVI, NDRE, GNDVI et SAVI.
+	 * @param projection résultat agrégé du parc
+	 * @return statistiques pour l'évaluation de végétation
+	 */
 	private static NdviStatistics toStatistics(NdviSummaryProjection projection) {
 		return new NdviStatistics(
 				index(projection.getNdviMean(), projection.getNdviMin(), projection.getNdviMax(), projection.getNdviStddev()),
@@ -177,6 +193,14 @@ public class NdviController {
 				projection.getSampleCount());
 	}
 
+	/**
+	 * Construit un indice statistique, ou null si toutes les valeurs sont absentes.
+	 * @param mean moyenne
+	 * @param min minimum
+	 * @param max maximum
+	 * @param stdDev écart-type
+	 * @return indice statistique, null si aucune valeur
+	 */
 	private static NdviStatistics.IndexStatistics index(BigDecimal mean, BigDecimal min, BigDecimal max, BigDecimal stdDev) {
 		if (mean == null && min == null && max == null && stdDev == null) {
 			return null;
@@ -184,6 +208,11 @@ public class NdviController {
 		return new NdviStatistics.IndexStatistics(mean, min, max, stdDev);
 	}
 
+	/**
+	 * Formate une date d'acquisition au format ISO (yyyy-MM-dd).
+	 * @param date date à formater, peut être null
+	 * @return date au format ISO, null si absente
+	 */
 	private static String formatDate(Date date) {
 		if (date == null) {
 			return null;

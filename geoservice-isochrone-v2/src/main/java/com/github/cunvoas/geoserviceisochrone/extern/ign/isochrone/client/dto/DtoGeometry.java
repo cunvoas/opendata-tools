@@ -3,6 +3,9 @@ package com.github.cunvoas.geoserviceisochrone.extern.ign.isochrone.client.dto;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Géométrie d'une isochrone IGN : type et liste de coordonnées.
+ */
 public class DtoGeometry {
 	private String type;
 	private List<DtoCoordinate> coordinates = new ArrayList<>();

@@ -43,6 +43,13 @@ public class ProjectSimulatorController {
     private final GeoJson2GeometryHelper geoJson2GeometryHelper;
     private final TokenManagement tokenManagement;
 
+    /**
+     * Constructeur d'injection du contrôleur du simulateur de projet.
+     * @param projectSimulatorService service des projets simulés
+     * @param serviceReadReferences service des référentiels
+     * @param geoJson2GeometryHelper convertisseur de géométries Geoman
+     * @param tokenManagement gestionnaire de jetons anti double-soumission
+     */
     @Autowired
     public ProjectSimulatorController(ProjectSimulatorService projectSimulatorService,
                                       ServiceReadReferences serviceReadReferences,
@@ -269,6 +276,12 @@ public class ProjectSimulatorController {
     }
     
     
+    /**
+     * Construit le projet à partir du formulaire et de la géométrie saisie.
+     * @param form formulaire saisi
+     * @param geometry géométrie du tracé, null si supprimée
+     * @return projet prêt pour la simulation
+     */
     private ProjectSimulator mapToBo(FormProjectSimulator form, Geometry geometry ) {
     	ProjectSimulator bo =null;
     	if (form.getId()!=null) {

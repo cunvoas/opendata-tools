@@ -61,6 +61,16 @@ public class GeoPolygonRenderer {
         return image;
     }
 
+    /**
+     * Dessine récursivement une géométrie JTS sur le Graphics2D.
+     * @param g2 contexte graphique cible
+     * @param geometry géométrie à dessiner
+     * @param width largeur de l'image
+     * @param height hauteur de l'image
+     * @param minX abscisse minimale de l'enveloppe
+     * @param minY ordonnée minimale de l'enveloppe
+     * @param scale facteur d'échelle appliqué aux coordonnées
+     */
     private static void drawGeometry(Graphics2D g2, Geometry geometry, int width, int height, double minX, double minY, double scale) {
         if (geometry instanceof Polygon) {
             drawPolygon(g2, (Polygon) geometry, width, height, minX, minY, scale);
@@ -91,6 +101,16 @@ public class GeoPolygonRenderer {
         }
     }
 
+    /**
+     * Dessine un polygone (anneau extérieur) puis le remplit en bleu clair semi-transparent.
+     * @param g2 contexte graphique cible
+     * @param polygon polygone à dessiner
+     * @param width largeur de l'image
+     * @param height hauteur de l'image
+     * @param minX abscisse minimale de l'enveloppe
+     * @param minY ordonnée minimale de l'enveloppe
+     * @param scale facteur d'échelle appliqué aux coordonnées
+     */
     private static void drawPolygon(Graphics2D g2, Polygon polygon, int width, int height, double minX, double minY, double scale) {
         Coordinate[] coords = polygon.getExteriorRing().getCoordinates();
         int[] xPoints = new int[coords.length];
@@ -107,6 +127,16 @@ public class GeoPolygonRenderer {
         g2.setColor(old);
     }
 
+    /**
+     * Dessine une ligne brisée entre les coordonnées successives.
+     * @param g2 contexte graphique cible
+     * @param line ligne à dessiner
+     * @param width largeur de l'image
+     * @param height hauteur de l'image
+     * @param minX abscisse minimale de l'enveloppe
+     * @param minY ordonnée minimale de l'enveloppe
+     * @param scale facteur d'échelle appliqué aux coordonnées
+     */
     private static void drawLineString(Graphics2D g2, LineString line, int width, int height, double minX, double minY, double scale) {
         Coordinate[] coords = line.getCoordinates();
         for (int i = 1; i < coords.length; i++) {
@@ -118,6 +148,16 @@ public class GeoPolygonRenderer {
         }
     }
 
+    /**
+     * Dessine un point sous forme de disque de 8 pixels de diamètre.
+     * @param g2 contexte graphique cible
+     * @param point point à dessiner
+     * @param width largeur de l'image
+     * @param height hauteur de l'image
+     * @param minX abscisse minimale de l'enveloppe
+     * @param minY ordonnée minimale de l'enveloppe
+     * @param scale facteur d'échelle appliqué aux coordonnées
+     */
     private static void drawPoint(Graphics2D g2, Point point, int width, int height, double minX, double minY, double scale) {
         int x = (int) ((point.getX() - minX) * scale) + 10;
         int y = height - ((int) ((point.getY() - minY) * scale) + 10);
@@ -185,6 +225,19 @@ public class GeoPolygonRenderer {
 		}
 	}
 
+	/**
+	 * Ajoute au SVG un polygone (anneau extérieur) avec couleurs de contour et de remplissage.
+	 * @param sb builder du SVG en cours
+	 * @param polygon polygone à ajouter
+	 * @param width largeur du SVG
+	 * @param height hauteur du SVG
+	 * @param minX abscisse minimale de l'enveloppe
+	 * @param minY ordonnée minimale de l'enveloppe
+	 * @param scale facteur d'échelle appliqué aux coordonnées
+	 * @param strokeColor couleur du contour
+	 * @param fillColor couleur de remplissage
+	 * @param fillOpacity opacité du remplissage
+	 */
 	private static void appendPolygonSVG(StringBuilder sb, Polygon polygon, int width, int height, double minX, double minY, double scale, String strokeColor, String fillColor, double fillOpacity) {
 		sb.append("  <polygon points=\"");
 		Coordinate[] coords = polygon.getExteriorRing().getCoordinates();
@@ -196,6 +249,17 @@ public class GeoPolygonRenderer {
 		sb.append("\" style=\"fill:").append(fillColor).append(";stroke:").append(strokeColor).append(";stroke-width:2;fill-opacity:").append(fillOpacity).append("\"/>");
 	}
 
+	/**
+	 * Ajoute au SVG une ligne brisée (polyline).
+	 * @param sb builder du SVG en cours
+	 * @param line ligne à ajouter
+	 * @param width largeur du SVG
+	 * @param height hauteur du SVG
+	 * @param minX abscisse minimale de l'enveloppe
+	 * @param minY ordonnée minimale de l'enveloppe
+	 * @param scale facteur d'échelle appliqué aux coordonnées
+	 * @param strokeColor couleur du trait
+	 */
 	private static void appendLineStringSVG(StringBuilder sb, LineString line, int width, int height, double minX, double minY, double scale, String strokeColor) {
 		sb.append("  <polyline points=\"");
 		Coordinate[] coords = line.getCoordinates();
@@ -207,6 +271,17 @@ public class GeoPolygonRenderer {
 		sb.append("\" style=\"fill:none;stroke:").append(strokeColor).append(";stroke-width:2\"/>");
 	}
 
+	/**
+	 * Ajoute au SVG un point sous forme de cercle de rayon 5.
+	 * @param sb builder du SVG en cours
+	 * @param point point à ajouter
+	 * @param width largeur du SVG
+	 * @param height hauteur du SVG
+	 * @param minX abscisse minimale de l'enveloppe
+	 * @param minY ordonnée minimale de l'enveloppe
+	 * @param scale facteur d'échelle appliqué aux coordonnées
+	 * @param color couleur du cercle
+	 */
 	private static void appendPointSVG(StringBuilder sb, Point point, int width, int height, double minX, double minY, double scale, String color) {
 		int x = (int) ((point.getX() - minX) * scale) + 10;
 		int y = height - ((int) ((point.getY() - minY) * scale) + 10);

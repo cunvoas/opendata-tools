@@ -70,10 +70,11 @@ public class ComputeParkAreaV2 {
 	
 
 	/**
-	 * 
-	 * @param parcCpu
-	 * @param park
-	 * @param annee
+	 * Calcul générique d'en-tête : OMS, surface et densité.
+	 * @param parcCpu résultat de calcul à compléter
+	 * @param park parc source
+	 * @param annee année de calcul
+	 * @return true si le parc est déjà à jour
 	 */
 	protected Boolean computeGenericHead(ParkAreaComputed parcCpu, ParkArea park, Integer annee) {
 		
@@ -119,9 +120,9 @@ public class ComputeParkAreaV2 {
 	
 	/**
 	 * compute data from carres.
-	 * @param parcCpu
-	 * @param park
-	 * @param annee
+	 * @param parcCpu résultat de calcul à compléter
+	 * @param park parc source
+	 * @param annee année de calcul
 	 */
 	protected void  computeGenericCarre(ParkAreaComputed parcCpu, ParkArea park, Integer annee) {
 
@@ -150,9 +151,9 @@ public class ComputeParkAreaV2 {
 	
 	/**
 	 * compute data from iris.
-	 * @param parcCpu
-	 * @param park
-	 * @param annee
+	 * @param parcCpu résultat de calcul à compléter
+	 * @param park parc source
+	 * @param annee année de calcul
 	 */
 	protected void  computeGenericIris(ParkAreaComputed parcCpu, ParkArea park, Integer annee) {
 		
@@ -197,6 +198,12 @@ public class ComputeParkAreaV2 {
 		return this.computeGenericParkAreaV2(park, null);
 	}
 
+	/**
+	 * Calcule la ligne OMS d'un parc pour une année donnée.
+	 * @param park zone de parc
+	 * @param wAnnee année de calcul, null pour l'ensemble des années
+	 * @return la ligne calculée, ou null
+	 */
 	public ParkAreaComputed computeGenericParkAreaV2(ParkArea park, Integer wAnnee) {
 		Calendar c1 = Calendar.getInstance();
 		c1.set(1970, Calendar.JANUARY, 1, 0, 0, 0);

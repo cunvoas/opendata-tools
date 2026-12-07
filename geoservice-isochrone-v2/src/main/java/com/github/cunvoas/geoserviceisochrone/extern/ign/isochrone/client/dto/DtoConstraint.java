@@ -1,5 +1,8 @@
 package com.github.cunvoas.geoserviceisochrone.extern.ign.isochrone.client.dto;
 
+/**
+ * Contrainte d'une requête isochrone IGN : type, clé, opérateur et valeur.
+ */
 public class DtoConstraint {
 	private String type;
 	private String key;

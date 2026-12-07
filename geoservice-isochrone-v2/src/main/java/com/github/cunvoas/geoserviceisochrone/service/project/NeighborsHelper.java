@@ -11,6 +11,9 @@ import com.github.cunvoas.geoserviceisochrone.model.opendata.InseeCarre200mOnlyS
 
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * Recherche des carrés voisins pour les calculs de proposition de parc.
+ */
 @Slf4j
 public class NeighborsHelper {
 

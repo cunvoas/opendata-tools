@@ -23,6 +23,11 @@ public abstract class AbstractComputeService {
 	
 	private ParkJardinRepository parkJardinRepository;
 	
+	/**
+	 * Constructeur des services de calcul des parcs.
+	 * @param parkJardinRepository accès aux parcs et jardins
+	 * @param inseeCarre200mOnlyShapeRepository accès aux géométries des carrés
+	 */
 	public AbstractComputeService(
 				ParkJardinRepository parkJardinRepository,
 				InseeCarre200mOnlyShapeRepository inseeCarre200mOnlyShapeRepository

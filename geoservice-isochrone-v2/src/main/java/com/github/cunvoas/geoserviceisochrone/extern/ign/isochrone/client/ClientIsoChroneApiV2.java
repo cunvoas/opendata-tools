@@ -69,6 +69,10 @@ public class ClientIsoChroneApiV2 implements IsoChroneClientService {
 
 	private final RestClient restClient;
 
+	/**
+	 * Construit le client avec le RestClient Spring.
+	 * @param restClient client HTTP Spring
+	 */
 	@Autowired
 	public ClientIsoChroneApiV2(RestClient restClient) {
 		this.restClient = restClient;
