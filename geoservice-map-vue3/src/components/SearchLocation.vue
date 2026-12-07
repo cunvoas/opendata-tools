@@ -290,7 +290,7 @@ export default {
             if (!this.selectedCity && !this.selectedCityInseeCode) return [];
             
             try {
-                const response = await axios.get(`https://api-adresse.data.gouv.fr/search/?citycode=${this.selectedCityInseeCode}&q=` + encodeURIComponent(query), { timeout: 5000 });
+                const response = await axios.get(`https://api-adresse.data.gouv.fr/search/?citycode=${this.selectedCityInseeCode}&q=${encodeURIComponent(query)}`, { timeout: 5000 });
                 const geojson = response.data;
                 this.addresses = geojson.features.map(feature => ({
                     id: feature.geometry.coordinates.join(', '),

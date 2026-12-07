@@ -40,9 +40,9 @@ public class GeoJsonParkController {
 
     /**
      * get isochrone by polygon.
-     * @param polygon
-     * @param annee
-     * @return
+     * @param polygon polygone de la zone de recherche
+     * @param annee année de référence, dernière année si absente
+     * @return objet GeoJson des parcs de la zone
      */
     @CrossOrigin(origins = "${web.cors.allowed-origins}")
     @GetMapping("/parkByPolygon")

@@ -34,8 +34,8 @@ public class MassUpdatePreProcess {
 	;;;;e2;50.64710,2.97995
 	;;;;e3;50.64698,2.97916
 
-	 * @param lines
-	 * @return
+	 * @param lines lignes CSV de mise à jour, groupées par parc
+	 * @return pivots de mise à jour, un par parc
 	 */
 	public List<CsvMassUpdatePivot> preProcess(List<CsvParkUpdate> lines) {
 		List<CsvMassUpdatePivot> preprocessed = new ArrayList<>();

@@ -88,7 +88,7 @@ public class ParkExportLine implements Comparable<ParkExportLine> {
 		rec.add(nbParkEntrance!=null?String.valueOf(nbParkEntrance):"0");
 		rec.add(parkAreaComputedDate!=null?DF.format(parkAreaComputedDate):"");
 		
-		return rec.toArray(new String[14]); 
+		return rec.toArray(new String[0]); 
 	}
 
 }

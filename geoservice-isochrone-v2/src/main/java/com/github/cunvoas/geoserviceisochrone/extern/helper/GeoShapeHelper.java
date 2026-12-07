@@ -122,8 +122,8 @@ public class GeoShapeHelper {
 	
 	/**
 	 *                     , "type": "Polygon"}"
-	 * @param geoPolygon
-	 * @return
+	 * @param geoPolygon polygone au format GeoJSON
+	 * @return polygone JTS correspondant
 	 */
 	public static Polygon parsePolygon(String geoPolygon) {
 		Polygon polygon= null;
@@ -270,8 +270,8 @@ public class GeoShapeHelper {
 	
 	/**
 	 * Merge polygons and remove holes inside.
-	 * @param poly1
-	 * @param poly2
+	 * @param poly1 premier polygone
+	 * @param poly2 second polygone
 	 * @return Polygon without hole.
 	 */
 	protected static Polygon mergePolygonsWithoutHolesConvex(Polygon poly1, Polygon poly2) {
@@ -326,7 +326,7 @@ public class GeoShapeHelper {
 	 * Get / create a valid version of the geometry given. If the geometry is a polygon or multi polygon, self intersections /
 	 * inconsistencies are fixed. Otherwise the geometry is returned.
 	 * 
-	 * @param geom
+	 * @param geom géométrie à valider
 	 * @return a geometry 
 	 */
 	@SuppressWarnings("unchecked")
@@ -425,8 +425,8 @@ public class GeoShapeHelper {
 	 *  converti le geoshape en YX en XY.
 	 *  X=longitude
 	 *  Y=latitude
-	 *  @param in
-	 * @return
+	 * @param in geoshape au format WKT (POLYGON ou MULTIPOLYGON)
+	 * @return geoshape converti au format SRID=4326 (XY)
 	 */
 	public static String geoShape2SRID(String in) {
 		if (in.contains("MULTIPOLYGON")) {
@@ -440,8 +440,8 @@ public class GeoShapeHelper {
 	
 	/**
 	 * converti le geoshape en YX en XY.
-	 * @param geoshape
-	 * @return
+	 * @param geoshape geoshape MULTIPOLYGON à convertir
+	 * @return geoshape converti au format SRID=4326 (XY)
 	 */
 	private static String doMULTIPOLYGON(String geoshape) {
 		StringBuilder ret=new StringBuilder();
@@ -471,8 +471,8 @@ public class GeoShapeHelper {
 
 	/**
 	 *  converti le geoshape en YX en XY.
-	 *  @param geoshape
-	 * @return
+	 * @param geoshape geoshape POLYGON à convertir
+	 * @return geoshape converti au format SRID=4326 (XY)
 	 */
 	private static String doPOLYGON(String geoshape) {
 		StringBuilder ret=new StringBuilder();

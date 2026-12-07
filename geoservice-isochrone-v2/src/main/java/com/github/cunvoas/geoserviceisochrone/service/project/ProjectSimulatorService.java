@@ -175,11 +175,11 @@ public class ProjectSimulatorService {
 		Boolean dense = serviceReadReferences.isCityDense(projectSimulator.getIdCommune());
 		//		Boolean dense = serviceOpenData.isDistanceDense(insee);
 		// Distance OMS selon densité
-		Integer urbanDistance = NumberHelper.parseIntOrThrow(dense ? 
+		Integer urbanDistance = NumberHelper.parseIntOrThrow(Boolean.TRUE.equals(dense) ? 
 				applicationBusinessProperties.getOmsUrbanDistance() :
 					applicationBusinessProperties.getOmsSubUrbanDistance());
 		// Surface recommandée par habitant
-		Double recoSquareMeterPerCapita = dense ?
+		Double recoSquareMeterPerCapita = Boolean.TRUE.equals(dense) ?
 				applicationBusinessProperties.getRecoUrbSquareMeterPerCapita() :
 					applicationBusinessProperties.getRecoSubUrbSquareMeterPerCapita();
 

@@ -18,13 +18,13 @@ import tools.jackson.databind.SerializationContext;
  * Tests d'intégration légers pour vérifier la sérialisation GeoJSON des géométries JTS
  * via le module configuré dans {@link JacksonConfig}.
  */
-public class TestJtsGeometrySerializer {
+class TestJtsGeometrySerializer {
 
     private JsonFactory jsonFactory;
     private GeometryFactory gf;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         // We'll exercise the serializer directly using a JsonFactory to avoid
         // depending on ObjectMapper wiring in unit tests.
         jsonFactory = new JsonFactory();
@@ -33,7 +33,7 @@ public class TestJtsGeometrySerializer {
     }
 
     @Test
-    public void serializePoint_shouldContainTypeAndCoordinates() throws Exception {
+    void serializePoint_shouldContainTypeAndCoordinates() throws Exception {
         Point p = gf.createPoint(new Coordinate(1.5, 2.5));
         String json = serializeWithSerializer(p);
         assertTrue(json.contains("\"type\":\"Point\""), "should contain type Point");
@@ -42,7 +42,7 @@ public class TestJtsGeometrySerializer {
     }
 
     @Test
-    public void serializePolygon_shouldContainTypeAndCoordinates() throws Exception {
+    void serializePolygon_shouldContainTypeAndCoordinates() throws Exception {
         Coordinate[] coords = new Coordinate[] { new Coordinate(0,0), new Coordinate(1,0), new Coordinate(1,1), new Coordinate(0,0) };
         Polygon poly = gf.createPolygon(gf.createLinearRing(coords), null);
         String json = serializeWithSerializer(poly);

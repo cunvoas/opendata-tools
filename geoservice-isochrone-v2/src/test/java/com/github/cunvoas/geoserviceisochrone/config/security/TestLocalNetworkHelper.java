@@ -5,10 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-public class TestLocalNetworkHelper {
+class TestLocalNetworkHelper {
 
     @Test
-    public void matches_shouldAcceptWhitelistAndPrivateRangesOnly() {
+    void matches_shouldAcceptWhitelistAndPrivateRangesOnly() {
         assertTrue(LocalNetworkHelper.matches("192.168.1"));
         assertTrue(LocalNetworkHelper.matches("10.42.7"));
         assertTrue(LocalNetworkHelper.matches("172.20.3"));

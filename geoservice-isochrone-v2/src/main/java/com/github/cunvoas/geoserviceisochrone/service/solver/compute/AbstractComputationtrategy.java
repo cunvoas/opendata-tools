@@ -27,8 +27,8 @@ public abstract class AbstractComputationtrategy implements ProposalComputationS
 
 	/**
 	 * Trie les propositions par déficit décroissant
-	 * @param squaresOnTerritoryMap
-	 * @return
+	 * @param squaresOnTerritoryMap carreaux du territoire indexés par identifiant
+	 * @return propositions triées par déficit décroissant
 	 * test: 268566.01
 	 */
 	public List<ParkProposalWork> sortProposalsByDeficit(Map<String, ParkProposalWork> squaresOnTerritoryMap) {
@@ -39,8 +39,8 @@ public abstract class AbstractComputationtrategy implements ProposalComputationS
 	
 	/**
 	 * Trie les propositions par déficit décroissant
-	 * @param squaresOnTerritoryMap
-	 * @return
+	 * @param squaresOnTerritoryMap carreaux du territoire indexés par identifiant
+	 * @return propositions triées selon la persona
 	 * test: xxxs
 	 */
 	public List<ParkProposalWork> sortProposalsByPersona(Map<String, ParkProposalWork> squaresOnTerritoryMap) {
@@ -53,8 +53,8 @@ public abstract class AbstractComputationtrategy implements ProposalComputationS
 	/**
 	 * Trie les propositions par impact humain total decroissant : manque de surface × population.
 	 * Priorite aux carreaux ou le deficit est a la fois grand et concerne beaucoup d'habitants.
-	 * @param squaresOnTerritoryMap
-	 * @return
+	 * @param squaresOnTerritoryMap carreaux du territoire indexés par identifiant
+	 * @return propositions triées par population manquante
 	 */
 	public List<ParkProposalWork> sortProposalsByMissingPopulation(Map<String, ParkProposalWork> squaresOnTerritoryMap) {
 		ProposalSortStrategy strategy = ProposalSortStrategyFactory.create(Type.MISSING_POPULATION);

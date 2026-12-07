@@ -413,8 +413,8 @@ public class ParkNewControler {
 
 	/**
 	 *  form data filler.
-	 * @param form
-	 * @return
+	 * @param form formulaire à compléter
+	 * @return formulaire complété
 	 */
 	protected FormParkNew populateListInForm( FormParkNew form) {
 		if (form==null) {

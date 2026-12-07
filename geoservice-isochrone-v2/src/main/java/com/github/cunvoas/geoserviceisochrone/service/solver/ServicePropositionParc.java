@@ -126,24 +126,25 @@ public class ServicePropositionParc {
 	
 	/**
 	 * Fait une propostion avec une approche par carré.
-	 * @param insee
-	 * @param annee
+	 * @param insee code INSEE de la commune
+	 * @param annee année du calcul
+	 * @return propositions de parc par carreau, indexées par identifiant
 	 */
 	public Map<String, ParkProposalWork> calculeProposition(String insee, Integer annee, ProposalComputationTypeAlgo typeAlgo) {
 		log.warn("Calcul des propositions de parc pour la commune {} en {}", LogSanitizer.sanitize(insee), annee);
 		
 		Boolean dense = serviceOpenData.isDistanceDense(insee);
 		// Distance OMS selon densité
-		Integer urbanDistance = NumberHelper.parseIntOrThrow(dense ? 
+		Integer urbanDistance = NumberHelper.parseIntOrThrow(Boolean.TRUE.equals(dense) ? 
 				applicationBusinessProperties.getOmsUrbanDistance() :
 					applicationBusinessProperties.getOmsSubUrbanDistance());
 		// Surface recommandée par habitant
-		Double recoSquareMeterPerCapita = dense ?
+		Double recoSquareMeterPerCapita = Boolean.TRUE.equals(dense) ?
 				applicationBusinessProperties.getRecoUrbSquareMeterPerCapita() :
 					applicationBusinessProperties.getRecoSubUrbSquareMeterPerCapita();
 
 		// Surface mini par habitant
-		Double minSquareMeterPerCapita = dense ?
+		Double minSquareMeterPerCapita = Boolean.TRUE.equals(dense) ?
 				applicationBusinessProperties.getMinUrbSquareMeterPerCapita() :
 					applicationBusinessProperties.getMinSubUrbSquareMeterPerCapita();
 		

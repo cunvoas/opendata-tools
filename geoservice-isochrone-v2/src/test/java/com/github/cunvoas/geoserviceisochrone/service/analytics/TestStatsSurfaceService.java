@@ -39,13 +39,13 @@ class TestStatsSurfaceService {
 		StatsSurfaceJson json = new StatsSurfaceJson();
 		tested.populateSurface(json, stats, iSeuils);
 		
-		assertEquals(json.getStats().size(), 5);
+		assertEquals(5, json.getStats().size());
 		
-		assertEquals(json.getStats().get(0).getHabitants(), 150, "Population INSUFFISANT incorrecte");
-		assertEquals(json.getStats().get(1).getHabitants(),  2, "Population MINIMUM incorrecte");
-		assertEquals(json.getStats().get(2).getHabitants(),  3, "Population PRECONISE incorrecte");
-		assertEquals(json.getStats().get(3).getHabitants(),  4, "Population PRECONISE incorrecte");
-		assertEquals(json.getStats().get(4).getHabitants(),  5, "Population PRECONISE incorrecte");
+		assertEquals(150, json.getStats().get(0).getHabitants(), "Population INSUFFISANT incorrecte");
+		assertEquals(2, json.getStats().get(1).getHabitants(), "Population MINIMUM incorrecte");
+		assertEquals(3, json.getStats().get(2).getHabitants(), "Population PRECONISE incorrecte");
+		assertEquals(4, json.getStats().get(3).getHabitants(), "Population PRECONISE incorrecte");
+		assertEquals(5, json.getStats().get(4).getHabitants(), "Population PRECONISE incorrecte");
 		
 	}
 
@@ -112,13 +112,13 @@ class TestStatsSurfaceService {
 		StatsSurfaceJson json = new StatsSurfaceJson();
 		tested.populateSurface(json, stats, iSeuils);
 		
-		assertEquals(json.getStats().size(), 5);
+		assertEquals(5, json.getStats().size());
 		
-		assertEquals(json.getStats().get(0).getHabitants(),  123+66, "Population 0-3 INSUFFISANT incorrecte");
-		assertEquals(json.getStats().get(1).getHabitants(),  0, "Population 3-7 INSUFFISANT incorrecte");
-		assertEquals(json.getStats().get(2).getHabitants(),  0, "Population 7-10 INSUFFISANT incorrecte");
-		assertEquals(json.getStats().get(3).getHabitants(),  20, "Population 10-12 MINIMUM incorrecte");
-		assertEquals(json.getStats().get(4).getHabitants(),  3745, "Population 12+ PRECONISE incorrecte");
+		assertEquals(123+66, json.getStats().get(0).getHabitants(), "Population 0-3 INSUFFISANT incorrecte");
+		assertEquals(0, json.getStats().get(1).getHabitants(), "Population 3-7 INSUFFISANT incorrecte");
+		assertEquals(0, json.getStats().get(2).getHabitants(), "Population 7-10 INSUFFISANT incorrecte");
+		assertEquals(20, json.getStats().get(3).getHabitants(), "Population 10-12 MINIMUM incorrecte");
+		assertEquals(3745, json.getStats().get(4).getHabitants(), "Population 12+ PRECONISE incorrecte");
 		
 	}
 /*
@@ -176,11 +176,11 @@ class TestStatsSurfaceService {
 		StatsSurfaceJson json = new StatsSurfaceJson();
 		tested.populateAll(json, stats, sSeuils);
 		
-		assertEquals(json.getStats().size(), 3);
+		assertEquals(3, json.getStats().size());
 		
-		assertEquals(json.getStats().get(0).getHabitants(), 34, "Population INSUFFISANT incorrecte");
-		assertEquals(json.getStats().get(1).getHabitants(),  2, "Population MINIMUM incorrecte");
-		assertEquals(json.getStats().get(2).getHabitants(),  3, "Population PRECONISE incorrecte");
+		assertEquals(34, json.getStats().get(0).getHabitants(), "Population INSUFFISANT incorrecte");
+		assertEquals(2, json.getStats().get(1).getHabitants(), "Population MINIMUM incorrecte");
+		assertEquals(3, json.getStats().get(2).getHabitants(), "Population PRECONISE incorrecte");
 		
 	}
 

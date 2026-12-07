@@ -1,5 +1,11 @@
 # Changelog
 
+
+## V2.1.7 - 2026-12-08
+
+ - correctifs deepsource simples mais nombreux
+ - javadocs
+ 
 ## V2.1.6 - 2026-12-06
 
  - différents fix cybersécurité libs

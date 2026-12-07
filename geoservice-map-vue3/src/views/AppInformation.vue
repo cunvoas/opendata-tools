@@ -405,8 +405,8 @@ export default {
         modeBtnClass(active) {
             const base = 'px-4 py-1.5 text-sm rounded transition-colors';
             return active
-                ? base + ' bg-blue-900 text-white'
-                : base + ' bg-slate-100 text-slate-600 hover:bg-slate-200';
+                ? `${base} bg-blue-900 text-white`
+                : `${base} bg-slate-100 text-slate-600 hover:bg-slate-200`;
         },
         sendRequest() {
             ecrireAuProjet(DEMANDE_CONTRIBUTION.sujet, DEMANDE_CONTRIBUTION.corps);
