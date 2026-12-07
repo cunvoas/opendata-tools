@@ -12,11 +12,11 @@ import com.github.cunvoas.geoserviceisochrone.model.proposal.ParkProposalWork;
 public interface ProposalComputationStrategy {
 	
     /**
-     * @param squaresOnTerritoryMap
-     * @param minSquareMeterPerCapita
-     * @param recoSquareMeterPerCapita
-     * @param urbanDistance
-     * @return
+     * @param squaresOnTerritoryMap carreaux du territoire indexés par identifiant
+     * @param minSquareMeterPerCapita surface minimale par habitant (m²)
+     * @param recoSquareMeterPerCapita surface recommandée par habitant (m²)
+     * @param urbanDistance distance OMS en zone urbaine (m)
+     * @return propositions de parc calculées
      */
     List<ParkProposal> compute(Map<String, ParkProposalWork> squaresOnTerritoryMap,
                                Double minSquareMeterPerCapita,

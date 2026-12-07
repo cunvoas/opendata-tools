@@ -16,13 +16,13 @@ public interface ProjectSimulatorlIsochroneRepository extends JpaRepository<Proj
 
 	/**
 	 * Trouve tous les travaux de simulation pour un projet de simulation donné.
-	 * @param idProjectSimulator
-	 * @return
+	 * @param idProjectSimulator identifiant du projet de simulation
+	 * @return isochrones de simulation du projet
 	 */
 	List<ProjectSimulatorIsochone> findByIdProjectSimulator(Long idProjectSimulator);
 	
 	/**
-	 * @param idProjectSimulator
+	 * @param idProjectSimulator identifiant du projet de simulation
 	 */
 	void deleteByIdProjectSimulator(Long idProjectSimulator);
 }

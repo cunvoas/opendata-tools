@@ -220,9 +220,9 @@ public class EmailSender {
 	}
 	
 	/**
-	 * @param template
-	 * @param values
-	 * @return
+	 * @param template modèle de texte contenant les clés à remplacer
+	 * @param values valeurs de remplacement indexées par clé
+	 * @return texte avec les valeurs appliquées
 	 */
 	public String applyData(String template, Map<String, String> values) {
 		// make a clone

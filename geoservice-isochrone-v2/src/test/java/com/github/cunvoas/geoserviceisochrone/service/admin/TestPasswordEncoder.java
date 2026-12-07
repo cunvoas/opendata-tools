@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-public class TestPasswordEncoder {
+class TestPasswordEncoder {
 
 	private static PasswordEncoder passwordEncoder1;
 	private static PasswordEncoder passwordEncoder2;

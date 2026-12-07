@@ -593,7 +593,7 @@ public class ComputeCarreServiceV4 implements IComputeCarreService {
             shapeParkOnSquare, filosofilMap, surfaceCache);
         dto.result = rDto;
 
-        if (dto.allAreOms) {
+        if (Boolean.TRUE.equals(dto.allAreOms)) {
             dto.resultOms = rDto;
         } else {
             rDto = computePopAndDensityDetailOptim(
@@ -614,7 +614,7 @@ public class ComputeCarreServiceV4 implements IComputeCarreService {
     protected BigDecimal computeMissingSurface(ComputeDto dto,
             InseeCarre200mOnlyShape carreShape,
             Double urbStandard, Double subUrbStandard) {
-        Double standard = dto.isDense ? urbStandard : subUrbStandard;
+        Double standard = Boolean.TRUE.equals(dto.isDense) ? urbStandard : subUrbStandard;
         BigDecimal requiredSurface = BigDecimal.valueOf(
             standard * dto.resultOms.populationInIsochrone.doubleValue());
         BigDecimal missingSurface = requiredSurface.subtract(dto.resultOms.surfaceTotalParks);

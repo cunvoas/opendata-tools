@@ -24,13 +24,13 @@ public interface ProjectSimulatorlWorkRepository extends JpaRepository<ProjectSi
 	
 	/**
 	 * Trouve tous les travaux de simulation pour un projet de simulation donné.
-	 * @param idProjectSimulator
-	 * @return
+	 * @param idProjectSimulator identifiant du projet de simulation
+	 * @return travaux de simulation du projet
 	 */
 	List<ProjectSimulatorWork> findByIdProjectSimulator(Long idProjectSimulator);
 	
 	/**
-	 * @param idProjectSimulator
+	 * @param idProjectSimulator identifiant du projet de simulation
 	 */
 	void deleteByIdProjectSimulator(Long idProjectSimulator);
 }

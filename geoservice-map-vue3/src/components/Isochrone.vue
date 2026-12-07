@@ -735,7 +735,7 @@ export default {
       }
     },
     getRootUrl() {
-      console.log("mode: "+DATA_MODE);
+      console.log(`mode: ${DATA_MODE}`);
 
       if (DATA_MODE==='dynamic') {
         return  DYNAMIC_ON_LOCAL;
@@ -758,11 +758,7 @@ export default {
     onAnnee() {
       // refresh GeoJsonIsochrones v-model = this.annee
       const qryPrms =
-        "?swLat=" + this.boundSwLat +
-        "&swLng=" + this.boundSwLng +
-        "&neLat=" + this.boundNeLat +
-        "&neLng=" + this.boundNeLng +
-        "&annee=" + this.annee;
+        `?swLat=${this.boundSwLat}&swLng=${this.boundSwLng}&neLat=${this.boundNeLat}&neLng=${this.boundNeLng}&annee=${this.annee}`;
       
         this.callGeoJsonIsochrones(qryPrms);
         this.callGeoJsonCarres(qryPrms);
@@ -783,13 +779,9 @@ export default {
         this.boundNeLng = bounds._northEast.lng;
 
         const qryPrms =
-          "?swLat=" + this.boundSwLat +
-          "&swLng=" + this.boundSwLng +
-          "&neLat=" + this.boundNeLat +
-          "&neLng=" + this.boundNeLng +
-          "&annee=" + this.annee;
+          `?swLat=${this.boundSwLat}&swLng=${this.boundSwLng}&neLat=${this.boundNeLat}&neLng=${this.boundNeLng}&annee=${this.annee}`;
         
-      console.log("boundsUpdated :"+ qryPrms);
+      console.log(`boundsUpdated :${qryPrms}`);
 
         this.callGeoJsonParcs(qryPrms);
         this.callGeoJsonIsochrones(qryPrms);
@@ -818,7 +810,7 @@ export default {
         const memoIsDense = this.legendeDense;
 
         // doc: https://api.gouv.fr/documentation/api-geo
-        const response = await axios.get(`https://geo.api.gouv.fr/communes?fields=nom,code&format=json&lat=`+ lat +`&lon=`+ lon, { timeout: 5000 });
+        const response = await axios.get(`https://geo.api.gouv.fr/communes?fields=nom,code&format=json&lat=${lat}&lon=${lon}`, { timeout: 5000 });
         const dataCommune = response.data;
         
         if (!dataCommune || !dataCommune.length) {
@@ -885,7 +877,7 @@ export default {
      */
     debouncedFetchIsochrone: debounce(async function(url, callback) {
       try {
-        console.log("debouncedFetchIsochrone: "+url);
+        console.log(`debouncedFetchIsochrone: ${url}`);
         const data = await this.fetchGeoJson(url);
         callback(data);
       } catch (error) {
@@ -916,7 +908,7 @@ export default {
    */
   debouncedFetchParcs: debounce(async function(url, callback) {
     try {
-      console.log("debouncedFetchParc: "+url);
+      console.log(`debouncedFetchParc: ${url}`);
       const data = await this.fetchGeoJson(url);
       callback(data);
     } catch (error) {
@@ -935,13 +927,13 @@ export default {
       if (!qryPrms && this.bounds) {
         const sw = this.bounds._southWest;
         const ne = this.bounds._northEast;
-        qryPrms = "?swLat=" + sw.lat + "&swLng=" + sw.lng + "&neLat=" + ne.lat + "&neLng=" + ne.lng + "&annee=" + this.annee;
+        qryPrms = `?swLat=${sw.lat}&swLng=${sw.lng}&neLat=${ne.lat}&neLng=${ne.lng}&annee=${this.annee}`;
       }
       callUrl = `${rootUrl}/map/park/outline${qryPrms || ''}`;
     } else {
       callUrl = `${rootUrl}/geojson/parkOutline/${this.com2co}/parkOutline_${this.annee}_${this.com2co}.json`;
     }
-    console.log("callGeoJsonParcs URL: "+callUrl);
+    console.log(`callGeoJsonParcs URL: ${callUrl}`);
     this.debouncedFetchParcs(callUrl, (data) => {
       this.geojsonParcs = data;
     });
@@ -957,7 +949,7 @@ export default {
      */
     debouncedFetchCarre: debounce(async function(url, callback) {
       try {
-        console.log("debouncedFetchCarre: "+url);
+        console.log(`debouncedFetchCarre: ${url}`);
         const data = await this.fetchGeoJson(url);
         callback(data);
       } catch (error) {
@@ -993,7 +985,7 @@ export default {
      */
     debouncedFetchCadastre: debounce(async function(url, callback) {
       try {
-        console.log("debouncedFetchCadastre: "+url);
+        console.log(`debouncedFetchCadastre: ${url}`);
         const data = await this.fetchGeoJson(url);
         callback(data);
       } catch (error) {
@@ -1044,9 +1036,9 @@ export default {
     buildParkDetailHtml(properties) {
       const name = escapeHtml(properties?.name || 'Parc sans nom');
       if (!this.ndviEnabled || !properties?.ndviEnabled) {
-        return '<div style="text-align:left"><b>' + name + '</b></div>';
+        return `<div style="text-align:left"><b>${name}</b></div>`;
       }
-      let html = '<div style="text-align:left"><div><b>' + name + '</b></div>';
+      let html = `<div style="text-align:left"><div><b>${name}</b></div>`;
        const mean = Number(properties?.ndviMean);
        if (Number.isFinite(mean)) {
          let paren = '';
@@ -1182,10 +1174,7 @@ export default {
         const parkCity = feature.properties.city || 'N/A';
         
         layer.bindTooltip(
-          "<div>Nom: " + valid +" "+ escapeHtml(parkName) +
-          "</div><div>Surface: " + formattedSurface + unit + 
-          "</div><div>Ville: " + escapeHtml(parkCity) +"</div>" +
-          this.buildNdviHtml(feature.properties) + "<div><i>Cliquez pour le détail</i></div>",
+          `<div>Nom: ${valid} ${escapeHtml(parkName)}</div><div>Surface: ${formattedSurface}${unit}</div><div>Ville: ${escapeHtml(parkCity)}</div>${this.buildNdviHtml(feature.properties)}<div><i>Cliquez pour le détail</i></div>`,
           { permanent: false, sticky: true }
         );
 
@@ -1299,17 +1288,7 @@ export default {
     onDetailIsochrone() {
       return (feature, layer) => {
         layer.bindTooltip(
-          "<div>Quartier:" +
-            escapeHtml(feature.properties.quartier) +
-            "</div><div>" +
-            escapeHtml(feature.properties.name) +
-            " (id:" +
-            feature.properties.id +
-            ")</div><div>" +
-            feature.properties.people +
-            " hab. pour " +
-            feature.properties.area +
-            " m²</div>",
+          `<div>Quartier:${escapeHtml(feature.properties.quartier)}</div><div>${escapeHtml(feature.properties.name)} (id:${feature.properties.id})</div><div>${feature.properties.people} hab. pour ${feature.properties.area} m²</div>`,
           { permanent: false, sticky: true }
         );
 
@@ -1342,14 +1321,7 @@ export default {
         layer.on("mouseover", function (e) {
           const feature = e.target.feature;
           const theComment =
-            "<h4>Données carroyées</h4>" +
-            "<div><b>id Inspire</b>:" +
-            escapeHtmlWithLineBreaks(feature.properties.idInspire) +
-            "</div><div><br/><b>" +
-            escapeHtml(feature.properties.commune) +
-            "</b></br><b>" +
-            feature.properties.people +
-            "</b> habitants</div>";
+            `<h4>Données carroyées</h4><div><b>id Inspire</b>:${escapeHtmlWithLineBreaks(feature.properties.idInspire)}</div><div><br/><b>${escapeHtml(feature.properties.commune)}</b></br><b>${feature.properties.people}</b> habitants</div>`;
 
           let detailData = "";
           if (
@@ -1360,23 +1332,9 @@ export default {
               "<div style='text-align: center'><b><i>Non calculé</i></b></div>";
           } else {
             detailData =
-              "<div><b> " +
-              feature.properties.popParkIncludedOms +
-              "</b> ont accès et <b> " +
-              feature.properties.popParkExcludedOms +
-              "</b> sans</div>" +
-              "<div>Surface accessible: <b>" +
-              feature.properties.surfaceTotalParkOms +
-              " m²</b></div>" +
-              "<div>partagés avec :<b> " +
-              feature.properties.popSquareShareOms +
-              "  </b>hab.</div>" +
-              "<div>Soit : <b>" +
-              feature.properties.squareMtePerCapitaOms +
-              " m²/hab</b></div>" +
-              "<div style='padding-top: 1em;'><i><u>Parcs accessibles:</u><br />";
+              `<div><b> ${feature.properties.popParkIncludedOms}</b> ont accès et <b> ${feature.properties.popParkExcludedOms}</b> sans</div><div>Surface accessible: <b>${feature.properties.surfaceTotalParkOms} m²</b></div><div>partagés avec :<b> ${feature.properties.popSquareShareOms}  </b>hab.</div><div>Soit : <b>${feature.properties.squareMtePerCapitaOms} m²/hab</b></div><div style='padding-top: 1em;'><i><u>Parcs accessibles:</u><br />`;
             if (feature.properties.commentParks !== "") {
-              detailData += escapeHtmlWithLineBreaks(feature.properties.commentParks) + "</i></div>";
+              detailData += `${escapeHtmlWithLineBreaks(feature.properties.commentParks)}</i></div>`;
             } else {
               detailData += "Aucun</i></div>";
             }
@@ -1414,9 +1372,7 @@ export default {
     onDetailCadastre() {
       return (feature, layer) => {
         layer.bindTooltip(
-          "<div>INSEE: " + escapeHtml(feature.properties.idInsee) +
-          "</div><div>Commune: " + escapeHtml(feature.properties.nom) +
-           "</div>",
+          `<div>INSEE: ${escapeHtml(feature.properties.idInsee)}</div><div>Commune: ${escapeHtml(feature.properties.nom)}</div>`,
           //{ permanent: false, sticky: true }
         );
       };

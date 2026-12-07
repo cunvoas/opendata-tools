@@ -347,7 +347,7 @@ public class ComputeIrisServiceIris extends AbstractComputeService implements IC
 		ComputeResultDto rDto = this.computePopAndDensityDetail(dto, dto.result, irisShape, geometryToAnalyse, shapeParkOnIris);
 		dto.result = rDto;
 		
-		if (dto.allAreOms) {
+		if (Boolean.TRUE.equals(dto.allAreOms)) {
 			dto.resultOms = rDto;
 		} else {
 			geometryToAnalyse =dto.polygonParkAreasOms;

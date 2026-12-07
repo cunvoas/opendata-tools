@@ -83,11 +83,11 @@ public class ManualProposalEvaluationService {
 
         // 1. Détermination du type de zone (dense ou périurbaine) pour adapter les distances de marche OMS et les objectifs de surface par habitant
         Boolean dense = serviceOpenData.isDistanceDense(insee);
-        Integer urbanDistance = NumberHelper.parseIntOrThrow(dense
+        Integer urbanDistance = NumberHelper.parseIntOrThrow(Boolean.TRUE.equals(dense)
                 ? applicationBusinessProperties.getOmsUrbanDistance()
                 : applicationBusinessProperties.getOmsSubUrbanDistance());
         // @Ref seuils-12-45 : l'objectif utilisé est la valeur « recommandée » (12 / 45 m²/hab.), sans source identifiée (docs/stats-surface.md)
-        Double recoSquareMeterPerCapita = dense
+        Double recoSquareMeterPerCapita = Boolean.TRUE.equals(dense)
                 ? applicationBusinessProperties.getRecoUrbSquareMeterPerCapita()
                 : applicationBusinessProperties.getRecoSubUrbSquareMeterPerCapita();
 

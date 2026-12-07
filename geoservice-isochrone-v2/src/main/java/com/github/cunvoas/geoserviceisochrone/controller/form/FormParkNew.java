@@ -152,8 +152,8 @@ public class FormParkNew extends AbstractFormLocate{
 		pj.setHierarchie(this.hierarchie);
 		pj.setType(this.type);
 		pj.setSousType(this.sousType);
-		pj.setEtatOuverture(this.ouverturePermanente?"Permanente":"Restreine");
-		pj.setAireJeux(this.aireJeux?"Oui":"Non");
+		pj.setEtatOuverture(Boolean.TRUE.equals(this.ouverturePermanente)?"Permanente":"Restreine");
+		pj.setAireJeux(Boolean.TRUE.equals(this.aireJeux)?"Oui":"Non");
 		pj.setAdresse(this.adresse);
 		pj.setSurface(this.surface);
 		pj.setSurfaceContour(this.surfaceContour);

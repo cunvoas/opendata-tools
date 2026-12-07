@@ -52,8 +52,8 @@ public class DtoIsoChroneParser {
 
 	/**
 	 * Parse IGN response to DTO.
-	 * @param json
-	 * @return
+	 * @param json réponse JSON de l'API IGN
+	 * @return DTO isochrone construit à partir du JSON
 	 * @throws JsonMappingException
 	 * @throws JsonProcessingException
 	 */

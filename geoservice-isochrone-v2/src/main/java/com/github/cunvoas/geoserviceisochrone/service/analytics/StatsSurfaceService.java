@@ -381,7 +381,7 @@ public class StatsSurfaceService {
 		Boolean dense= serviceOpenData.isDistanceDense(insee);
 		List<StatsSurface> stats =null;
 		int[] seuils= {};
-		if (dense) {
+		if (Boolean.TRUE.equals(dense)) {
 			 stats = statsSurfaceRepository.getStatsForCity(annee, insee);
 			 seuils=  seuilDense;
 		} else {

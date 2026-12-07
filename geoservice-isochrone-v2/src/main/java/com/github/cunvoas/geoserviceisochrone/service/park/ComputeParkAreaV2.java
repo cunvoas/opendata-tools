@@ -247,7 +247,7 @@ public class ComputeParkAreaV2 {
 			}
 			
 			Boolean alreadyProcessed = this.computeGenericHead(parcCpu, park, wAnnee);
-			if (alreadyProcessed) {
+			if (Boolean.TRUE.equals(alreadyProcessed)) {
 				return parcCpu;
 			}
 			
@@ -276,7 +276,7 @@ public class ComputeParkAreaV2 {
 				}
 
 				Boolean alreadyProcessed = this.computeGenericHead(parcCpu, park, wAnnee);
-				if (alreadyProcessed) {
+				if (Boolean.TRUE.equals(alreadyProcessed)) {
 					
 //					continue;
 				} else {

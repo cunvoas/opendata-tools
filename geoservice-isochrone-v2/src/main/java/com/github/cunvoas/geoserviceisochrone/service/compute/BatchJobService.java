@@ -302,19 +302,19 @@ public class BatchJobService implements DisposableBean{
 				}
 				jobs.add(job);
 
-				if (this.shutdownRequired) {
+				if (Boolean.TRUE.equals(this.shutdownRequired)) {
 					break;
 				}
 
 			}
 
-			if (this.shutdownRequired) {
+			if (Boolean.TRUE.equals(this.shutdownRequired)) {
 				break;
 			}
 		}
 		computeJobIrisRepository.saveAll(jobs);
 
-		if (this.shutdownRequired) {
+		if (Boolean.TRUE.equals(this.shutdownRequired)) {
 			this.shutdownReady=Boolean.TRUE;
 		}
 	}
@@ -474,15 +474,15 @@ public class BatchJobService implements DisposableBean{
 		Boolean possibleLaunch = false;
 		log.info("changeStatus");
 
-		if (jobIsRunning) {
-			if (toLaunch) {
+		if (Boolean.TRUE.equals(jobIsRunning)) {
+			if (Boolean.TRUE.equals(toLaunch)) {
 				possibleLaunch = false;
 			} else {
 				possibleLaunch = true;
 				jobIsRunning=false;
 			}
 		} else {
-			if (toLaunch) {
+			if (Boolean.TRUE.equals(toLaunch)) {
 				possibleLaunch = true;
 				jobIsRunning=true;
 			} else {
@@ -550,7 +550,7 @@ public class BatchJobService implements DisposableBean{
 	@Scheduled(cron = "0 15 */4 * * *")
 	public void recycleUndoneShapes() {
 
-		if (this.shutdownRequired) {
+		if (Boolean.TRUE.equals(this.shutdownRequired)) {
 			return;
 		}
 
@@ -598,7 +598,7 @@ public class BatchJobService implements DisposableBean{
 	@Scheduled(cron = "0 10 0 * * *")
 	public void recycleErrorShapes() {
 
-		if (this.shutdownRequired) {
+		if (Boolean.TRUE.equals(this.shutdownRequired)) {
 			return;
 		}
 
@@ -677,7 +677,7 @@ public class BatchJobService implements DisposableBean{
 			return;
 		}
 
-		if (this.shutdownRequired) {
+		if (Boolean.TRUE.equals(this.shutdownRequired)) {
 			log.warn("shutdown required, skip processShapes");
 			return;
 		}
@@ -730,7 +730,7 @@ public class BatchJobService implements DisposableBean{
 				}
 
 
-				if (this.shutdownRequired) {
+				if (Boolean.TRUE.equals(this.shutdownRequired)) {
 					log.warn("shutdown required, stop processShapes");
 					break;
 				}
@@ -759,7 +759,7 @@ public class BatchJobService implements DisposableBean{
 					computeJobIrisRepository.save(irisJob);
 				}
 
-				if (this.shutdownRequired) {
+				if (Boolean.TRUE.equals(this.shutdownRequired)) {
 					log.warn("shutdown required, stop processShapes");
 					break;
 				}
