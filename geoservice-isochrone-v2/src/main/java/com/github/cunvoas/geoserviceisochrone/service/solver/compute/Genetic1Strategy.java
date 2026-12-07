@@ -32,7 +32,7 @@ import lombok.extern.slf4j.Slf4j;
  * <p><strong>Encodage du chromosome :</strong><br>
  * Chaque gène est un {@code Double} représentant la surface de parc (en m²)
  * proposée pour le carré correspondant dans la liste ordonnée des carrés.
- * La valeur est comprise entre 0 et {@link AbstractComputationtrategy#CARRE_SURFACE}.</p>
+ * La valeur est comprise entre 0 et {@link AbstractComputationStrategy#CARRE_SURFACE}.</p>
  *
  * <p><strong>Fitness :</strong><br>
  * Simulation séquentielle du décodage : les gènes sont appliqués dans l'ordre
@@ -54,7 +54,7 @@ import lombok.extern.slf4j.Slf4j;
  * </ul>
  */
 @Slf4j
-public class Genetic1Strategy extends AbstractComputationtrategy {
+public class Genetic1Strategy extends AbstractComputationStrategy {
 
     // ── Paramètres AG ──────────────────────────────────────────────────────────
     // POPULATION_SIZE est calculé dynamiquement dans compute() : max(200, nb_carrés).
@@ -303,7 +303,7 @@ public class Genetic1Strategy extends AbstractComputationtrategy {
         RandomGenerator rng  = GeneticAlgorithm.getRandomGenerator();
         int    idx         = rng.nextInt(genes.size());
         double currentGene = genes.get(idx);
-        double sigma = Math.max(currentGene * 0.15, AbstractComputationtrategy.CARRE_SURFACE * 0.001);
+        double sigma = Math.max(currentGene * 0.15, AbstractComputationStrategy.CARRE_SURFACE * 0.001);
         double mutated = currentGene + rng.nextGaussian() * sigma;
         mutated = Math.max(0, Math.min(CARRE_SURFACE, mutated));
         genes.set(idx, mutated);
@@ -493,7 +493,7 @@ public class Genetic1Strategy extends AbstractComputationtrategy {
                         yi, xi,
                         cj.getCentre().getCentroid().getY(),
                         cj.getCentre().getCentroid().getX());
-                if (dist < urbanDistance + AbstractComputationtrategy.SQUARE_DISTANCE) {
+                if (dist < urbanDistance + AbstractComputationStrategy.SQUARE_DISTANCE) {
                     neighborIdx.get(i).add(j);
                 }
             }

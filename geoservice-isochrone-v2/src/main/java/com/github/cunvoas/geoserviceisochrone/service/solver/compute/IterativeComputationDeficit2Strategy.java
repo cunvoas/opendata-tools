@@ -19,10 +19,10 @@ import lombok.extern.slf4j.Slf4j;
  * un seul carreau par appel, cette variante boucle sur l'integralite de la map
  * et accumule toutes les propositions en une fois.</p>
  * 
- * @see AbstractComputationtrategy#calculeEtapeProposition(Double, Map, Double, Double, Integer)
+ * @see AbstractComputationStrategy#calculeEtapeProposition(Double, Map, Double, Double, Integer)
  */
 @Slf4j
-public class IterativeComputationDeficit2Strategy extends AbstractComputationtrategy  {
+public class IterativeComputationDeficit2Strategy extends AbstractComputationStrategy  {
 
     private final double minParkSurface;
 
@@ -138,7 +138,7 @@ public class IterativeComputationDeficit2Strategy extends AbstractComputationtra
 			double deficitPerCapita = Math.max(0d, recoSquareMeterPerCapita - toProcess.getNewSurfacePerCapita().doubleValue());
 			double proposedParkSurface = Math.min(
 					deficitPerCapita * toProcess.getAccessingPopulation().doubleValue(),
-					AbstractComputationtrategy.CARRE_SURFACE);
+					AbstractComputationStrategy.CARRE_SURFACE);
 
 			// Applique la proposition seulement si la surface calculee depasse le seuil minimal
 			if (proposedParkSurface >= minParkSurface) {
@@ -192,7 +192,7 @@ public class IterativeComputationDeficit2Strategy extends AbstractComputationtra
 				// Surface insuffisante : le deficit existe mais est trop faible
 				// pour justifier la creation d'un nouveau parc
 				log.info("Proposition pour le carre {} : pas d'ajout de parc (surface proposee: {}).", 
-						toProcess.getIdInspire(), AbstractComputationtrategy.MIN_PARK_SURFACE);
+						toProcess.getIdInspire(), AbstractComputationStrategy.MIN_PARK_SURFACE);
 				//toProcess.setNewSurface(null);
 			}
 		}

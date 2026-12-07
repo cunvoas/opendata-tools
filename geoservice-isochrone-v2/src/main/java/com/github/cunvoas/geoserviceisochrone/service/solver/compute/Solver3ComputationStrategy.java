@@ -50,7 +50,7 @@ import lombok.extern.slf4j.Slf4j;
  * @see SolverV3ComputationStrategy modèle CP global de référence (ne pas modifier)
  */
 @Slf4j
-public class Solver3ComputationStrategy extends AbstractComputationtrategy {
+public class Solver3ComputationStrategy extends AbstractComputationStrategy {
 
     /** Unité de discrétisation en m². */
     private static final int UNIT_M2 = 500;

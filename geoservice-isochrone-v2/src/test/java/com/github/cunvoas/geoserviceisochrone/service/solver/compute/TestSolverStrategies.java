@@ -34,7 +34,7 @@ class TestSolverStrategies {
 		return map;
 	}
 
-	private static class ConcreteStrategy extends AbstractComputationtrategy {
+	private static class ConcreteStrategy extends AbstractComputationStrategy {
 		@Override
 		public List<ParkProposal> compute(Map<String, ParkProposalWork> squaresOnTerritoryMap,
 				Double minSquareMeterPerCapita, Double recoSquareMeterPerCapita, Integer urbanDistance) {
@@ -72,11 +72,11 @@ class TestSolverStrategies {
 
 	@Test
 	void expected_constants_are_defined() {
-		assertEquals(1_000d, AbstractComputationtrategy.AT_LEAST_PARK_SURFACE);
-		assertEquals(650d, AbstractComputationtrategy.MIN_PARK_SURFACE);
-		assertEquals(200d, AbstractComputationtrategy.CARRE_SIZE);
-		assertEquals(40_000d, AbstractComputationtrategy.CARRE_SURFACE);
-		assertEquals(120, AbstractComputationtrategy.SQUARE_DISTANCE);
+		assertEquals(1_000d, AbstractComputationStrategy.AT_LEAST_PARK_SURFACE);
+		assertEquals(650d, AbstractComputationStrategy.MIN_PARK_SURFACE);
+		assertEquals(200d, AbstractComputationStrategy.CARRE_SIZE);
+		assertEquals(40_000d, AbstractComputationStrategy.CARRE_SURFACE);
+		assertEquals(120, AbstractComputationStrategy.SQUARE_DISTANCE);
 	}
 
 	@Test
