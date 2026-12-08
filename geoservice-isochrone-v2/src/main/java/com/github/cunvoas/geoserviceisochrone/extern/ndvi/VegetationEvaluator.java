@@ -1,7 +1,5 @@
 package com.github.cunvoas.geoserviceisochrone.extern.ndvi;
 
-import java.math.BigDecimal;
-
 /**
  * Évaluation fine de la végétation d'une zone à partir des indices Sentinel-2
  * calculés par {@link ClientCopernicusNdvi} : SAVI, NDVI, NDRE et GNDVI.

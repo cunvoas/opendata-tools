@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 
 import org.locationtech.jts.geom.Point;
 
-import com.github.cunvoas.geoserviceisochrone.model.isochrone.InseeCarre200mComputedId;
 import com.github.cunvoas.geoserviceisochrone.service.solver.helper.ProposalComputationTypeAlgo;
 
 import jakarta.persistence.Column;

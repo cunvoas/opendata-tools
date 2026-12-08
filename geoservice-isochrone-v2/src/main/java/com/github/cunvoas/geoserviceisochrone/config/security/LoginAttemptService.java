@@ -1,6 +1,7 @@
 package com.github.cunvoas.geoserviceisochrone.config.security;
 
 
+import java.time.Duration;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
@@ -31,8 +32,7 @@ public class LoginAttemptService {
     /**
      * Durée du blocage après dépassement du nombre de tentatives (en heures).
      */
-    public static final int DELAY_TIME = 2;
-    public static final TimeUnit DELAY_UNIT = TimeUnit.HOURS;
+    public static final int DELAY_HOUR = 2;
     
     private LoadingCache<String, Integer> attemptsCache;
 
@@ -44,7 +44,8 @@ public class LoginAttemptService {
      */
     public LoginAttemptService() {
         super();
-        attemptsCache = CacheBuilder.newBuilder().expireAfterWrite(DELAY_TIME, DELAY_UNIT).build(new CacheLoader<String, Integer>() {
+        Duration hours = Duration.ofHours(DELAY_HOUR);
+        attemptsCache = CacheBuilder.newBuilder().expireAfterAccess(hours).build(new CacheLoader<String, Integer>() {
             @Override
             public Integer load(final String key) {
                 return 0;
