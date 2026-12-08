@@ -30,6 +30,16 @@ public final class VegetationEvaluator {
 	/** Seuil couvert dense quand seul le NDVI est disponible. */
 	private static final double NDVI_SEUIL_DENSE = 0.55;
 
+	/** Plages dynamiques de référence [min, max] par indice pour la normalisation avant pondération. */
+	private static final double SAVI_MIN = SAVI_SEUIL_MINERAL;
+	private static final double SAVI_MAX = 0.75;
+	private static final double NDVI_MIN = NDVI_SEUIL_MINERAL;
+	private static final double NDVI_MAX = 0.85;
+	private static final double NDRE_MIN = 0.10;
+	private static final double NDRE_MAX = 0.55;
+	private static final double GNDVI_MIN = 0.20;
+	private static final double GNDVI_MAX = 0.80;
+
 	/** NDVI de canopée forte, susceptible de masquer un stress. */
 	private static final double NDVI_FORTE_BIOMASSE = 0.60;
 	private static final double NDRE_STRESS = 0.32;
@@ -113,7 +123,7 @@ public final class VegetationEvaluator {
 					null);
 		}
 
-		// 2. Vigueur : pondération dynamique des indices réellement présents
+		// 2. Vigueur : pondération dynamique des indices présents, normalisés sur leur plage propre
 		String recouvrement;
 		double sommePonderee = 0.0;
 		double poidsTotal = 0.0;
@@ -121,42 +131,46 @@ public final class VegetationEvaluator {
 		if (refCouvert < seuilDense) {
 			recouvrement = "Couvert faible / Pelouse ouverte ou arbustif jeune";
 			if (hasSavi) {
-				sommePonderee += mean(savi) * 0.65;
+				sommePonderee += normalize(mean(savi), SAVI_MIN, SAVI_MAX) * 0.65;
 				poidsTotal += 0.65;
 			}
 			if (hasNdvi) {
-				sommePonderee += mean(ndvi) * 0.35;
+				sommePonderee += normalize(mean(ndvi), NDVI_MIN, NDVI_MAX) * 0.35;
 				poidsTotal += 0.35;
 			}
 		} else {
 			recouvrement = "Couvert dense / Strate arborée ou parc mature";
 			if (hasNdre) {
-				sommePonderee += mean(ndre) * 0.50;
+				sommePonderee += normalize(mean(ndre), NDRE_MIN, NDRE_MAX) * 0.50;
 				poidsTotal += 0.50;
 			}
 			if (hasGndvi) {
-				sommePonderee += mean(gndvi) * 0.30;
+				sommePonderee += normalize(mean(gndvi), GNDVI_MIN, GNDVI_MAX) * 0.30;
 				poidsTotal += 0.30;
 			}
 			if (hasNdvi) {
-				sommePonderee += mean(ndvi) * 0.20;
+				sommePonderee += normalize(mean(ndvi), NDVI_MIN, NDVI_MAX) * 0.20;
 				poidsTotal += 0.20;
 			}
 			// SAVI seul (ni NDRE, ni GNDVI, ni NDVI) : il porte toute la vigueur
 			if (poidsTotal == 0.0 && hasSavi) {
-				sommePonderee = mean(savi);
+				sommePonderee = normalize(mean(savi), SAVI_MIN, SAVI_MAX);
 				poidsTotal = 1.0;
 			}
 		}
 
-		double indiceVigueur = poidsTotal == 0.0 ? refCouvert : sommePonderee / poidsTotal;
+		double indiceVigueur = poidsTotal == 0.0 ? 0.0 : sommePonderee / poidsTotal;
 
-		// 3. Diagnostic physiologique
+		// 3. Diagnostic physiologique (alertes NDRE et GNDVI cumulatives)
 		String diagnostic = "Normal";
 		if (hasNdvi && mean(ndvi) > NDVI_FORTE_BIOMASSE) {
-			if (hasNdre && mean(ndre) < NDRE_STRESS) {
+			boolean stressNdre = hasNdre && mean(ndre) < NDRE_STRESS;
+			boolean stressGndvi = hasGndvi && mean(gndvi) < GNDVI_STRESS;
+			if (stressNdre && stressGndvi) {
+				diagnostic = "Alerte : Déficit chlorophyllien canopée (NDRE bas) + Stress hydrique ou azoté (GNDVI bas)";
+			} else if (stressNdre) {
 				diagnostic = "Alerte : Déficit chlorophyllien canopée (NDRE bas)";
-			} else if (hasGndvi && mean(gndvi) < GNDVI_STRESS) {
+			} else if (stressGndvi) {
 				diagnostic = "Alerte : Stress hydrique ou azoté (GNDVI bas)";
 			} else if (!hasNdre && !hasGndvi) {
 				diagnostic = "Diagnostic limité (NDRE et GNDVI manquants pour détecter un stress précoce)";
@@ -236,19 +250,30 @@ public final class VegetationEvaluator {
 	}
 
 	/**
-	 * Amplitude locale (max - min) du NDVI, à défaut du SAVI.
+	 * Amplitude locale (max - min) du SAVI, à défaut du NDVI.
 	 * @param savi statistiques SAVI
 	 * @param ndvi statistiques NDVI
 	 * @return vrai si l'amplitude dépasse le seuil, null si indisponible
 	 */
 	private static Boolean amplitude(NdviStatistics.IndexStatistics savi, NdviStatistics.IndexStatistics ndvi) {
-		if (completeRange(ndvi)) {
-			return ndvi.max().subtract(ndvi.min()).doubleValue() > AMPLITUDE_ALERTE;
-		}
 		if (completeRange(savi)) {
 			return savi.max().subtract(savi.min()).doubleValue() > AMPLITUDE_ALERTE;
 		}
+		if (completeRange(ndvi)) {
+			return ndvi.max().subtract(ndvi.min()).doubleValue() > AMPLITUDE_ALERTE;
+		}
 		return null;
+	}
+
+	/**
+	 * Normalise un indice sur sa plage dynamique [min, max] dans [0, 1].
+	 * @param value valeur brute de l'indice
+	 * @param min   borne inférieure
+	 * @param max   borne supérieure
+	 * @return valeur normalisée dans [0, 1]
+	 */
+	private static double normalize(double value, double min, double max) {
+		return clamp((value - min) / (max - min), 0.0, 1.0);
 	}
 
 	/**
