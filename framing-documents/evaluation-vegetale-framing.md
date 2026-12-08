@@ -51,12 +51,12 @@ Sous le seuil minéral, le parc est classé « Minéral, bâti, ombre dense ou s
 
 #### 3. La vigueur : pondération dynamique des indices
 
-La vigueur n'est pas une simple moyenne des quatre indices. Les poids changent selon le type de couvert, parce que les indices n'ont pas la même information au même endroit :
+La vigueur n'est pas une simple moyenne des quatre indices. Les poids changent selon le type de couvert, parce que les indices n'ont pas la même information au même endroit. Avant pondération, chaque indice est normalisé dans `[0, 1]` sur sa propre plage dynamique de référence (`SAVI [0,18 ; 0,75]`, `NDVI [0,22 ; 0,85]`, `NDRE [0,10 ; 0,55]`, `GNDVI [0,20 ; 0,80]`). Sans cette mise à l'échelle, le NDRE — structurellement plus bas que le NDVI ou le SAVI car la bande Red-Edge B05 absorbe moins que le rouge B04 — provoquerait une chute brutale du score au franchissement du seuil `SAVI = 0,42`.
 
-| Couvert | Pondération | Pourquoi |
+| Couvert | Pondération (indices normalisés) | Pourquoi |
 |---|---|---|
-| Faible | `0,65 × SAVI + 0,35 × NDVI` | en couvert clairsemé, la structure et le sol dominent ; le SAVI est le plus fiable |
-| Dense | `0,50 × NDRE + 0,30 × GNDVI + 0,20 × NDVI` | en couvert dense, le NDVI sature ; l'information migre vers la chlorophylle (red-edge et vert) |
+| Faible | `0,65 × norm(SAVI) + 0,35 × norm(NDVI)` | en couvert clairsemé, la structure et le sol dominent ; le SAVI est le plus fiable |
+| Dense | `0,50 × norm(NDRE) + 0,30 × norm(GNDVI) + 0,20 × norm(NDVI)` | en couvert dense, le NDVI sature ; l'information migre vers la chlorophylle (red-edge et vert) |
 
 Les poids sont renormalisés sur les indices réellement présents : si le NDRE manque, son poids est redistribué sur le GNDVI et le NDVI, et la somme des poids reste égale à 1. Si seul le SAVI est disponible en couvert dense, il porte toute la vigueur. Cette dégradation gracieuse évite de produire une valeur inventée quand une bande manque.
 
@@ -64,10 +64,11 @@ La physique derrière ces poids est documentée : le SAVI neutralise la contribu
 
 #### 4. Le diagnostic physiologique
 
-Le diagnostic ne se déclenche que si le NDVI moyen dépasse 0,60, c'est-à-dire si la biomasse est suffisante pour que le NDVI puisse masquer un stress. Deux règles s'enchaînent :
+Le diagnostic ne se déclenche que si le NDVI moyen dépasse 0,60, c'est-à-dire si la biomasse est suffisante pour que le NDVI puisse masquer un stress. Deux alertes indépendantes et cumulatives sont évaluées :
 
 1. si le NDRE moyen est inférieur à 0,32 : « Alerte : Déficit chlorophyllien canopée (NDRE bas) » ;
-2. sinon, si le GNDVI moyen est inférieur à 0,48 : « Alerte : Stress hydrique ou azoté (GNDVI bas) ».
+2. si le GNDVI moyen est inférieur à 0,48 : « Alerte : Stress hydrique ou azoté (GNDVI bas) » ;
+3. si les deux seuils sont franchis simultanément, les deux alertes sont combinées (« Alerte : Déficit chlorophyllien canopée (NDRE bas) + Stress hydrique ou azoté (GNDVI bas) »), car une sécheresse prolongée en milieu imperméabilisé peut cumuler baisse d'activité hydrique et perte chlorophyllienne (HAL hal-05193142).
 
 Si le NDVI est fort mais que le NDRE et le GNDVI manquent tous les deux, le diagnostic est explicitement dégradé en « Diagnostic limité (NDRE et GNDVI manquants pour détecter un stress précoce) ». Si le NDVI est faible, aucune alerte physiologique n'est produite : le diagnostic est volontairement réservé aux canopées dont le NDVI est assez élevé pour masquer un stress.
 
@@ -81,7 +82,7 @@ L'écart-type mesure la dispersion spatiale des valeurs à l'intérieur du polyg
 - `std > 0,09` : « Modérément hétérogène » ;
 - sinon : « Homogène ».
 
-L'anomalie locale compare `max − min` : une amplitude supérieure à 0,50 déclenche `anomalieLocaleDetectee = true`. Elle est calculée sur le NDVI, puis sur le SAVI si le NDVI n'a pas de bornes.
+L'anomalie locale compare `max − min` : une amplitude supérieure à 0,50 déclenche `anomalieLocaleDetectee = true`. Elle est calculée d'abord sur le SAVI, puis sur le NDVI en repli si le SAVI n'a pas de bornes — même hiérarchie que pour l'écart-type, afin de limiter l'impact du bruit minéral (allées en gravier, béton) sur les pixels mixtes.
 
 Deux garde-fous importants : si `sampleCount` vaut 0 ou 1, l'écart-type et l'amplitude ne sont pas interprétés (`Non calculable (pixels insuffisants)`, anomalie `null`), car un polygone d'un seul pixel renvoie un écart-type nul qui ne signifie pas « homogène ». Si `sampleCount` est inconnu (`null`), l'analyse est conservée : le code ne bloque pas faute d'information. Si l'écart-type manque, l'homogénéité est `Non calculable (écart-type manquant)` et aucune pénalité n'est appliquée. Ces garde-fous sont justifiés par la fragmentation des espaces verts urbains et la sensibilité des indices à l'organisation spatiale des strates (HAL hal-05350772), ainsi que par la réponse des arbres urbains à la sécheresse et à l'imperméabilisation (HAL hal-05193142).
 
@@ -151,7 +152,7 @@ Les références complètes sont en section 7. Le tableau ci-dessous indique ce 
 | HAL hal-05350772 ; HAL hal-05193142 | l'effet de l'organisation spatiale des strates et de l'imperméabilisation sur les indices et la réponse des arbres urbains à la sécheresse |
 | PMC12864911 | la comparaison d'indices spectraux optimisés pour la végétation et l'eau ; contexte méthodologique, pas calibration des seuils |
 
-**Ce que la littérature ne fournit pas :** les valeurs exactes 0,18 / 0,42 / 0,22 / 0,55 / 0,60 / 0,32 / 0,48 / 0,16 / 0,09 / 0,50. Ces constantes sont des choix d'ingénierie, à calibrer. Les citer comme si elles sortaient des articles serait une surinterprétation.
+**Ce que la littérature ne fournit pas :** les valeurs exactes 0,18 / 0,42 / 0,22 / 0,55 / 0,60 / 0,32 / 0,48 / 0,16 / 0,09 / 0,50 ainsi que les bornes de normalisation (`[0,18 ; 0,75]`, `[0,22 ; 0,85]`, `[0,10 ; 0,55]`, `[0,20 ; 0,80]`). Ces constantes sont des choix d'ingénierie, à calibrer. Les citer comme si elles sortaient des articles serait une surinterprétation.
 
 ---
 
@@ -212,6 +213,40 @@ Conséquences pour la lecture de ce document :
 
 ## 3. Architecture de la décision
 
+```mermaid
+flowchart TD
+    IN(["Entrée : NdviStatistics<br/>SAVI, NDVI, NDRE, GNDVI, sampleCount"]) --> CHECK{"SAVI ou NDVI<br/>présent ?"}
+    CHECK -- Non --> INSUF["Données insuffisantes<br/>score = null · confiance = Nulle"]
+    CHECK -- Oui --> REF["Confiance : 4→Élevée, 2-3→Moyenne, 1→Faible<br/>refCouvert = SAVI sinon NDVI"]
+    REF --> MIN{"refCouvert < seuil minéral ?<br/>(SAVI 0,18 / NDVI 0,22)"}
+    MIN -- Oui --> MINERAL["Minéral / bâti / sol nu<br/>score = 0 · diagnostic = Absence de couvert"]
+    MIN -- Non --> DENSE{"refCouvert < seuil dense ?<br/>(SAVI 0,42 / NDVI 0,55)"}
+
+    DENSE -- Oui --> FAIBLE["Couvert faible<br/>vigueur = 0,65·norm(SAVI) + 0,35·norm(NDVI)<br/>(poids renormalisés sur indices présents)"]
+    DENSE -- Non --> FORT["Couvert dense<br/>vigueur = 0,50·norm(NDRE) + 0,30·norm(GNDVI) + 0,20·norm(NDVI)<br/>(repli norm(SAVI) si seul)"]
+
+    FAIBLE --> DIAG
+    FORT --> DIAG
+
+    subgraph DIAG["Diagnostic physiologique"]
+        D0{"NDVI > 0,60 ?"} -- Non --> DNORM["Normal"]
+        D0 -- Oui --> D1{"NDRE < 0,32 ?<br/>GNDVI < 0,48 ?"}
+        D1 -- "Les deux" --> DBOTH["Alerte NDRE + Alerte GNDVI"]
+        D1 -- "NDRE seul" --> DNDRE["Alerte : Déficit chlorophyllien (NDRE bas)"]
+        D1 -- "GNDVI seul" --> DGNDVI["Alerte : Stress hydrique/azoté (GNDVI bas)"]
+        D1 -- "Aucun présent" --> DLIM["Diagnostic limité"]
+        D1 -- "OK" --> DNORM
+    end
+
+    DIAG --> DISP{"sampleCount inconnu<br/>ou ≥ 2 ?"}
+    DISP -- Non --> NODISP["Homogénéité : pixels insuffisants<br/>pénalité = 0 · anomalie = null"]
+    DISP -- Oui --> STATS["std (SAVI puis NDVI) → Homogénéité + pénalité = 20·std<br/>amplitude max−min (SAVI puis NDVI) > 0,50 → anomalie"]
+
+    NODISP --> SCORE
+    STATS --> SCORE
+    SCORE["score = clamp(vigueur × 100 − pénalité, 0, 100)<br/>arrondi au dixième"] --> OUT(["VegetationEvaluation"])
+```
+
 ### Étape 1 — Recouvrement et vigueur
 
 Le SAVI sert de **référence de couvert** : il est le seul indice insensible à la
@@ -221,17 +256,21 @@ réflectance du sol. En son absence, le NDVI prend le relais avec des seuils rel
 | Condition | Recouvrement | Vigueur |
 |---|---|---|
 | référence < seuil minéral | Minéral, bâti, ombre dense ou sol nu | score = 0 |
-| référence < seuil dense | Couvert faible / pelouse ouverte ou arbustif jeune | `0,65·SAVI + 0,35·NDVI`, pondérations renormalisées sur les indices présents |
-| référence ≥ seuil dense | Couvert dense / strate arborée ou parc mature | `0,50·NDRE + 0,30·GNDVI + 0,20·NDVI`, renormalisé |
+| référence < seuil dense | Couvert faible / pelouse ouverte ou arbustif jeune | `0,65·norm(SAVI) + 0,35·norm(NDVI)`, pondérations renormalisées sur les indices présents |
+| référence ≥ seuil dense | Couvert dense / strate arborée ou parc mature | `0,50·norm(NDRE) + 0,30·norm(GNDVI) + 0,20·norm(NDVI)`, renormalisé |
 
+Chaque indice est normalisé dans `[0, 1]` sur sa plage de référence (`SAVI [0,18 ; 0,75]`,
+`NDVI [0,22 ; 0,85]`, `NDRE [0,10 ; 0,55]`, `GNDVI [0,20 ; 0,80]`) avant pondération, afin
+d'éviter une discontinuité de score au passage du seuil dense due à la plage plus basse du NDRE.
 La bascule de pondération traduit la physique des indices : en couvert clairsemé, la
 structure (SAVI) porte l'information ; en couvert dense, le NDVI sature et l'information
 migre vers la chlorophylle (Red‑Edge, vert).
 
 ### Étape 2 — Diagnostic physiologique
 
-Un NDVI supérieur à 0,60 accompagné d'un NDRE inférieur à 0,32 ou d'un GNDVI inférieur à
-0,48 signale un stress débutant que la biomasse seule masque. Si les deux bandes sensibles
+Un NDVI supérieur à 0,60 accompagné d'un NDRE inférieur à 0,32 et/ou d'un GNDVI inférieur à
+0,48 signale un stress débutant que la biomasse seule masque ; les deux alertes sont
+cumulatives lorsque les deux seuils sont franchis. Si les deux bandes sensibles
 manquent, le diagnostic est explicitement dégradé en « Diagnostic limité » plutôt que
 produit au hasard.
 
@@ -239,7 +278,7 @@ produit au hasard.
 
 - Écart-type de référence : SAVI, puis NDVI en repli.
   `> 0,16` très hétérogène · `> 0,09` modérément hétérogène · sinon homogène.
-- Anomalie locale : amplitude `max − min` du NDVI (puis du SAVI), seuil 0,50.
+- Anomalie locale : amplitude `max − min` du SAVI (puis du NDVI en repli), seuil 0,50.
 - Sans écart-type ou sans bornes, l'analyse est neutralisée (`Non calculable`, `null`) :
   une micro-parcelle d'un pixel ne produit pas de faux diagnostic de fragmentation.
 
@@ -336,8 +375,9 @@ pas mesurable.
 
 ## 6. Limites et calibration
 
-- Les **seuils** (0,18 / 0,42, 0,22 / 0,55, 0,60 / 0,32 / 0,48, 0,16 / 0,09, 0,50) sont des valeurs de
-  travail regroupées en constantes dans `VegetationEvaluator`. Elles ne sont pas issues
+- Les **seuils et bornes de normalisation** (0,18 / 0,42, 0,22 / 0,55, 0,60 / 0,32 / 0,48,
+  0,16 / 0,09, 0,50, plages `[0,18 ; 0,75]`, `[0,22 ; 0,85]`, `[0,10 ; 0,55]`, `[0,20 ; 0,80]`)
+  sont des valeurs de travail regroupées en constantes dans `VegetationEvaluator`. Elles ne sont pas issues
   telles quelles de la littérature : elles doivent être calibrées sur des parcs de la MEL
   avec vérité terrain (relevés de terrain, LAI, inspections phytosanitaires).
 - Le score est **relatif à une zone**, pas une mesure absolue de santé : il agrège des

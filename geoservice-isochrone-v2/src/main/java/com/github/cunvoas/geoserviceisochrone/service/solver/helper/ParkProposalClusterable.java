@@ -1,6 +1,7 @@
 package com.github.cunvoas.geoserviceisochrone.service.solver.helper;
 
 import org.apache.commons.math3.ml.clustering.Clusterable;
+import org.apache.commons.math3.ml.clustering.DBSCANClusterer;
 
 import com.github.cunvoas.geoserviceisochrone.model.proposal.ParkProposalWork;
 

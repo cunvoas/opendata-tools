@@ -32,7 +32,7 @@ public class ParcsJardinsLilleSteps {
     private static final String FILE_PATH = "target/parcs_jardins_lille.csv";
 
     @Container
-    public static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgis/postgis:18-3.4");
+    private static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgis/postgis:18-3.4");
 
     @Autowired
     private JdbcTemplate jdbcTemplate;

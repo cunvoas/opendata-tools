@@ -1,6 +1,7 @@
 package com.github.cunvoas.geoserviceisochrone.extern.ndvi;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -75,7 +76,7 @@ class TestVegetationEvaluator {
 
 	@Test
 	void couvert_faible_pondere_savi_et_ndvi() {
-		// vigueur = 0,65*0,30 + 0,35*0,50 = 0,37 → 37 - 0,02*20 = 36,6
+		// norm(SAVI 0,30)=0,12/0,57, norm(NDVI 0,50)=0,28/0,63 → vigueur=0,2924 → 29,24 - 0,4 = 28,8
 		VegetationEvaluation result = VegetationEvaluator.evaluate(stats(
 				index(0.30, 0.1, 0.5, 0.02),
 				index(0.50, 0.2, 0.8, 0.02),
@@ -83,16 +84,17 @@ class TestVegetationEvaluator {
 				index(0.45, 0.2, 0.7, 0.01)));
 
 		assertEquals("Couvert faible / Pelouse ouverte ou arbustif jeune", result.recouvrement());
-		assertEquals(36.6, result.scoreSante());
+		assertEquals(28.8, result.scoreSante());
 		assertEquals("Élevée", result.confiance());
 		assertEquals("Homogène", result.homogeneite());
-		// amplitude NDVI 0,8 - 0,2 = 0,6 > 0,5
-		assertTrue(result.anomalieLocaleDetectee());
+		// amplitude SAVI prioritaire : 0,5 - 0,1 = 0,4 ≤ 0,5 (malgré NDVI 0,6 > 0,5)
+		assertFalse(result.anomalieLocaleDetectee());
 	}
 
 	@Test
 	void couvert_dense_pondere_ndre_gndvi_ndvi() {
-		// vigueur = 0,5*0,36 + 0,3*0,55 + 0,2*0,70 = 0,485 → 48,5 - 0,10*20 = 46,5
+		// norm(NDRE 0,36)=0,26/0,45, norm(GNDVI 0,55)=0,35/0,60, norm(NDVI 0,70)=0,48/0,63
+		// vigueur = 0,6163 → 61,63 - 0,10*20 = 59,6
 		VegetationEvaluation result = VegetationEvaluator.evaluate(stats(
 				index(0.50, 0.2, 0.7, 0.10),
 				index(0.70, 0.2, 0.8, 0.06),
@@ -100,8 +102,26 @@ class TestVegetationEvaluator {
 				index(0.55, 0.3, 0.7, 0.05)));
 
 		assertEquals("Couvert dense / Strate arborée ou parc mature", result.recouvrement());
-		assertEquals(46.5, result.scoreSante());
+		assertEquals(59.6, result.scoreSante());
 		assertEquals("Modérément hétérogène", result.homogeneite());
+	}
+
+	@Test
+	void passage_seuil_couvert_dense_sans_chute_brutale_du_score() {
+		VegetationEvaluation faible = VegetationEvaluator.evaluate(stats(
+				index(0.419, 0.2, 0.6, 0.05),
+				index(0.55, 0.3, 0.7, 0.05),
+				index(0.34, 0.2, 0.5, 0.05),
+				index(0.50, 0.3, 0.7, 0.05)));
+		VegetationEvaluation dense = VegetationEvaluator.evaluate(stats(
+				index(0.420, 0.2, 0.6, 0.05),
+				index(0.55, 0.3, 0.7, 0.05),
+				index(0.34, 0.2, 0.5, 0.05),
+				index(0.50, 0.3, 0.7, 0.05)));
+
+		assertEquals("Couvert faible / Pelouse ouverte ou arbustif jeune", faible.recouvrement());
+		assertEquals("Couvert dense / Strate arborée ou parc mature", dense.recouvrement());
+		assertTrue(dense.scoreSante() >= faible.scoreSante());
 	}
 
 	@Test
@@ -114,8 +134,8 @@ class TestVegetationEvaluator {
 				index(0.25, 0.1, 0.4, 0.01)));
 
 		assertEquals("Couvert faible / Pelouse ouverte ou arbustif jeune", result.recouvrement());
-		// vigueur = NDVI seul = 0,30 → 30 - 0,02*20 = 29,6
-		assertEquals(29.6, result.scoreSante());
+		// vigueur = norm(NDVI 0,30) = 0,08/0,63 = 0,1270 → 12,70 - 0,4 = 12,3
+		assertEquals(12.3, result.scoreSante());
 		assertEquals("Moyenne", result.confiance());
 	}
 
@@ -131,7 +151,7 @@ class TestVegetationEvaluator {
 
 	@Test
 	void ndre_absent_transfere_son_poids_au_gndvi() {
-		// vigueur = (0,3*0,50 + 0,2*0,60) / 0,5 = 0,54 → 54 - 0,02*20 = 53,6
+		// norm(GNDVI 0,50)=0,50, norm(NDVI 0,60)=0,38/0,63 → vigueur=0,5413 → 54,13 - 0,4 = 53,7
 		VegetationEvaluation result = VegetationEvaluator.evaluate(stats(
 				index(0.45, 0.2, 0.7, 0.02),
 				index(0.60, 0.3, 0.8, 0.02),
@@ -139,13 +159,13 @@ class TestVegetationEvaluator {
 				index(0.50, 0.3, 0.7, 0.02)));
 
 		assertEquals("Couvert dense / Strate arborée ou parc mature", result.recouvrement());
-		assertEquals(53.6, result.scoreSante());
+		assertEquals(53.7, result.scoreSante());
 		assertEquals("Moyenne", result.confiance());
 	}
 
 	@Test
 	void ndre_et_gndvi_absents_limitent_le_diagnostic() {
-		// dense, NDVI seul → vigueur = 0,70, aucun écart-type → pas de pénalité
+		// dense, NDVI seul → norm(NDVI 0,70)=0,48/0,63=0,7619, aucun écart-type → pas de pénalité
 		VegetationEvaluation result = VegetationEvaluator.evaluate(stats(
 				index(0.45, 0.2, 0.7, null),
 				index(0.70, null, null, null),
@@ -153,7 +173,7 @@ class TestVegetationEvaluator {
 				null));
 
 		assertEquals("Couvert dense / Strate arborée ou parc mature", result.recouvrement());
-		assertEquals(70.0, result.scoreSante());
+		assertEquals(76.2, result.scoreSante());
 		assertEquals("Diagnostic limité (NDRE et GNDVI manquants pour détecter un stress précoce)",
 				result.diagnosticPhysiologique());
 		assertEquals("Moyenne", result.confiance());
@@ -161,12 +181,12 @@ class TestVegetationEvaluator {
 
 	@Test
 	void savi_seul_porte_toute_la_vigueur_en_couvert_dense() {
-		// SAVI ≥ 0,42 sans NDVI/NDRE/GNDVI → poids total nul, repli sur SAVI
+		// SAVI ≥ 0,42 sans NDVI/NDRE/GNDVI → norm(SAVI 0,60)=0,42/0,57=0,7368 → 73,68 - 0,4 = 73,3
 		VegetationEvaluation result = VegetationEvaluator.evaluate(stats(
 				index(0.60, 0.5, 0.7, 0.02), null, null, null));
 
 		assertEquals("Couvert dense / Strate arborée ou parc mature", result.recouvrement());
-		assertEquals(59.6, result.scoreSante());
+		assertEquals(73.3, result.scoreSante());
 		assertEquals("Faible", result.confiance());
 	}
 
@@ -179,8 +199,8 @@ class TestVegetationEvaluator {
 				index(0.45, 0.2, 0.7, null)));
 
 		assertEquals("Non calculable (écart-type manquant)", result.homogeneite());
-		// vigueur 0,37 → 37 sans pénalité
-		assertEquals(37.0, result.scoreSante());
+		// vigueur 0,2924 → 29,2 sans pénalité
+		assertEquals(29.2, result.scoreSante());
 	}
 
 	@Test
@@ -192,15 +212,26 @@ class TestVegetationEvaluator {
 				index(0.45, 0.2, 0.7, null)));
 
 		assertEquals("Très hétérogène", result.homogeneite());
-		// 37 - 0,17*20 = 33,6
-		assertEquals(33.6, result.scoreSante());
+		// 29,24 - 0,17*20 = 25,8
+		assertEquals(25.8, result.scoreSante());
 	}
 
 	@Test
-	void anomalie_calculee_sur_savi_quand_ndvi_sans_bornes() {
+	void anomalie_calculee_sur_ndvi_quand_savi_sans_bornes() {
+		VegetationEvaluation result = VegetationEvaluator.evaluate(stats(
+				index(0.30, null, null, 0.02),
+				index(0.50, 0.05, 0.90, 0.02),
+				index(0.30, 0.1, 0.5, 0.01),
+				index(0.45, 0.2, 0.7, 0.01)));
+
+		assertTrue(result.anomalieLocaleDetectee());
+	}
+
+	@Test
+	void anomalie_calculee_sur_savi_en_priorite() {
 		VegetationEvaluation result = VegetationEvaluator.evaluate(stats(
 				index(0.30, 0.05, 0.90, 0.02),
-				index(0.50, null, null, 0.02),
+				index(0.50, 0.40, 0.60, 0.02),
 				index(0.30, 0.1, 0.5, 0.01),
 				index(0.45, 0.2, 0.7, 0.01)));
 
@@ -241,6 +272,19 @@ class TestVegetationEvaluator {
 	}
 
 	@Test
+	void alerte_stress_cumulatif_ndre_et_gndvi_bas() {
+		VegetationEvaluation result = VegetationEvaluator.evaluate(stats(
+				index(0.50, 0.2, 0.7, 0.02),
+				index(0.70, 0.4, 0.8, 0.02),
+				index(0.28, 0.1, 0.5, 0.02),
+				index(0.42, 0.2, 0.6, 0.02)));
+
+		assertEquals(
+				"Alerte : Déficit chlorophyllien canopée (NDRE bas) + Stress hydrique ou azoté (GNDVI bas)",
+				result.diagnosticPhysiologique());
+	}
+
+	@Test
 	void score_plafonne_a_100_et_plancher_a_0() {
 		VegetationEvaluation haut = VegetationEvaluator.evaluate(stats(
 				index(0.60, 0.5, 0.7, 0.0),
@@ -249,7 +293,6 @@ class TestVegetationEvaluator {
 				index(1.20, 1.1, 1.3, 0.0)));
 		assertEquals(100.0, haut.scoreSante());
 
-		// vigueur 0,65*0,20 + 0,35*0,10 = 0,165 → 16,5 - 0,9*20 = -1,5 → 0
 		VegetationEvaluation bas = VegetationEvaluator.evaluate(stats(
 				index(0.20, 0.0, 0.4, 0.9),
 				index(0.10, 0.0, 0.2, 0.9),
@@ -270,15 +313,15 @@ class TestVegetationEvaluator {
 				1));
 
 		assertEquals("Non calculable (pixels insuffisants)", result.homogeneite());
-		// aucune pénalité : vigueur = 0,65*0,30 + 0,35*0,50 = 0,37 → 37,0
-		assertEquals(37.0, result.scoreSante());
+		// aucune pénalité : vigueur = 0,2924 → 29,2
+		assertEquals(29.2, result.scoreSante());
 		assertNull(result.anomalieLocaleDetectee());
 	}
 
 	@Test
 	void deux_pixels_suffisent_a_mesurer_la_dispersion() {
 		VegetationEvaluation result = VegetationEvaluator.evaluate(stats(
-				index(0.30, 0.20, 0.40, 0.10),
+				index(0.30, 0.20, 0.80, 0.10),
 				index(0.50, 0.30, 0.90, 0.10),
 				index(0.30, 0.20, 0.40, 0.02),
 				index(0.45, 0.30, 0.60, 0.02),
@@ -291,7 +334,7 @@ class TestVegetationEvaluator {
 	@Test
 	void nombre_de_pixels_inconnu_conserve_l_analyse() {
 		VegetationEvaluation result = VegetationEvaluator.evaluate(stats(
-				index(0.30, 0.1, 0.5, 0.02),
+				index(0.30, 0.1, 0.7, 0.02),
 				index(0.50, 0.2, 0.8, 0.02),
 				index(0.30, 0.1, 0.5, 0.01),
 				index(0.45, 0.2, 0.7, 0.01),

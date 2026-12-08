@@ -66,7 +66,7 @@ import lombok.extern.slf4j.Slf4j;
  * @see IterativeComputationDeficit1Strategy pour l'approche iterative de reference (D1)
  */
 @Slf4j
-public class LeastSquaresNeighbour2Strategy extends AbstractComputationtrategy {
+public class LeastSquaresNeighbour2Strategy extends AbstractComputationStrategy {
 
     /**
      * Calcule les propositions de parcs de facon iterative, carreau par carreau.

@@ -2,8 +2,6 @@ package com.github.cunvoas.geoserviceisochrone.service.compute;
 
 import java.time.Duration;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -11,6 +9,8 @@ import org.springframework.web.client.RestClient;
 import com.github.cunvoas.geoserviceisochrone.config.property.FeatureFlippingProperties;
 
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Service de contrôle de la température CPU via un endpoint Prometheus.

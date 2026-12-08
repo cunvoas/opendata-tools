@@ -40,7 +40,7 @@ import lombok.extern.slf4j.Slf4j;
  * @see ParkProposalClusterable
  */
 @Slf4j
-public class IterativeComputationDBSCANStrategy extends AbstractComputationtrategy {
+public class IterativeComputationDBSCANStrategy extends AbstractComputationStrategy {
 
     private final double minParkSurface;
     private static final int DBSCAN_MIN_PTS = 3;
@@ -163,7 +163,7 @@ public class IterativeComputationDBSCANStrategy extends AbstractComputationtrate
         double deficitPerCapita = Math.max(0d, recoSquareMeterPerCapita - toProcess.getNewSurfacePerCapita().doubleValue());
         double proposedParkSurface = Math.min(
                 deficitPerCapita * toProcess.getAccessingPopulation().doubleValue(),
-                AbstractComputationtrategy.CARRE_SURFACE);
+                AbstractComputationStrategy.CARRE_SURFACE);
 
         // Étape 7 : seuil de validation — ≥ minParkSurface (1000 m²)
         if (proposedParkSurface >= minParkSurface) {
@@ -214,7 +214,7 @@ public class IterativeComputationDBSCANStrategy extends AbstractComputationtrate
 
         } else {
             log.warn("Proposition pour le carre {} : pas d'ajout de parc (surface proposee: {}).",
-                    toProcess.getIdInspire(), AbstractComputationtrategy.MIN_PARK_SURFACE);
+                    toProcess.getIdInspire(), AbstractComputationStrategy.MIN_PARK_SURFACE);
         }
         return proposalResult;
     }
