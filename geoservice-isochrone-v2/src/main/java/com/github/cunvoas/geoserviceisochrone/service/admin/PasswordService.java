@@ -1,5 +1,6 @@
 package com.github.cunvoas.geoserviceisochrone.service.admin;
 
+import java.security.SecureRandom;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -17,6 +18,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class PasswordService {
+
+	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 	
 	@Autowired
 	private PasswordEncoder passwordEncoder=null;
@@ -66,7 +69,7 @@ public class PasswordService {
         List<Character> pwChars = pwString.chars()
                 .mapToObj(data -> (char) data)
                 .collect(Collectors.toList());
-        Collections.shuffle(pwChars);
+        Collections.shuffle(pwChars, SECURE_RANDOM);
         String password = pwChars.stream()
                 .collect(StringBuilder::new, StringBuilder::append, StringBuilder::append)
                 .toString();
@@ -88,7 +91,9 @@ public class PasswordService {
      * @return chars
      */
     protected String generateCharactersInRange(int length,int rangeStart, int rangeEnd) {
-        RandomStringGenerator pwdGenerator = new RandomStringGenerator.Builder().withinRange(rangeStart, rangeEnd)
+        RandomStringGenerator pwdGenerator = new RandomStringGenerator.Builder()
+                .withinRange(rangeStart, rangeEnd)
+                .usingRandom(SECURE_RANDOM::nextInt)
                 .build();
         return pwdGenerator.generate(length);
     }
@@ -116,7 +121,7 @@ public class PasswordService {
      * @return chars
      */
     protected String generateRandomAlphabet(int length, boolean upperCase) {
-        return generateCharactersInRange(length, upperCase ? 65 : 90, upperCase ? 90 : 122);
+        return generateCharactersInRange(length, upperCase ? 65 : 97, upperCase ? 90 : 122);
     }
 
 }

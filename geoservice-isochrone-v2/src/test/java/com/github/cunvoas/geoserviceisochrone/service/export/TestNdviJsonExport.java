@@ -29,6 +29,7 @@ import com.github.cunvoas.geoserviceisochrone.repo.reference.CommunauteCommuneRe
  */
 @SpringBootTest
 @ActiveProfiles({"dev"})
+@Disabled("Export manuel : retirer @Disabled pour générer les JSON statiques NDVI")
 class TestNdviJsonExport {
 
 	@Autowired
@@ -44,7 +45,6 @@ class TestNdviJsonExport {
 	private CommunauteCommuneRepository communauteCommuneRepository;
 
 	@Test
-	@Disabled("Export manuel : retirer @Disabled pour générer les JSON statiques NDVI")
 	void exportNdviJson() {
 		try {
 			for (CommunauteCommune com2co : communauteCommuneRepository

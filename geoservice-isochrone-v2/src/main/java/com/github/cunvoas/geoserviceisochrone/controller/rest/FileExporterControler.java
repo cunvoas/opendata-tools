@@ -8,10 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.github.cunvoas.geoserviceisochrone.service.export.ServicePublicationExporter;
@@ -49,14 +48,13 @@ public class FileExporterControler {
 	 * @param request Requête HTTP pour obtenir l'adresse IP du client
 	 * @return Statut HTTP et succès de l'opération
 	 */
-	@GetMapping("/json")
-	public ResponseEntity<Boolean> exportLocations( @RequestParam(name = "key", required = false) String credKeyParam,
+	@PostMapping("/json")
+	public ResponseEntity<Boolean> exportLocations(
 			@RequestHeader(name = "X-Export-Key", required = false) String credKeyHeader, HttpServletRequest request) {
 		Boolean success=Boolean.FALSE;
 		HttpStatus status = HttpStatus.BAD_REQUEST;
 		
-		String givenKey = credKeyHeader != null ? credKeyHeader : credKeyParam;
-		if (givenKey == null || !MessageDigest.isEqual(this.credKey.getBytes(StandardCharsets.UTF_8), givenKey.getBytes(StandardCharsets.UTF_8))) {
+		if (credKeyHeader == null || !MessageDigest.isEqual(this.credKey.getBytes(StandardCharsets.UTF_8), credKeyHeader.getBytes(StandardCharsets.UTF_8))) {
 			log.info("exportLocations: credKey");
 			status = HttpStatus.FORBIDDEN;
 			return new ResponseEntity<Boolean>(success, status);
@@ -102,21 +100,6 @@ public class FileExporterControler {
 	 */
 	private Boolean matchOk(String ip) {
 		log.info("exportLocations->matchOk: {}", LogSanitizer.sanitize(ip));
-		Boolean ret = Boolean.FALSE;
-		String[] creds = credIp.split("\\.");
-		String[] ips = ip.split("\\.");
-		
-		if("127.0.0.1".equals(ip)) {
-			ret = Boolean.TRUE;
-			
-		} else if (creds.length==4 && ips.length==4) {
-			boolean mem=true;
-			for (int i = 0; i < 3; i++) {
-				// all three first octets must match
-				mem = mem && creds[i].equals(ips[i]);
-			}
-			ret=mem;
-		}
-		return ret;
+		return ip != null && ip.equals(credIp);
 	}
 }

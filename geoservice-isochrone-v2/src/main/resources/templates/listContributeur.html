@@ -4,16 +4,35 @@
 
 <body class="sb-nav-fixed">
 	<script th:inline="javascript">
+		function postWithCsrf(url, params) {
+			const form = document.createElement('form');
+			form.method = 'POST';
+			form.action = url;
+			const csrfName = [[${_csrf.parameterName}]];
+			const csrfToken = [[${_csrf.token}]];
+			const csrfInput = document.createElement('input');
+			csrfInput.type = 'hidden';
+			csrfInput.name = csrfName;
+			csrfInput.value = csrfToken;
+			form.appendChild(csrfInput);
+			Object.keys(params || {}).forEach(function(key) {
+				const input = document.createElement('input');
+				input.type = 'hidden';
+				input.name = key;
+				input.value = params[key];
+				form.appendChild(input);
+			});
+			document.body.appendChild(form);
+			form.submit();
+		}
 		function resetPwd(uId) {
 			if (confirm([[#{contributor.resetPasswpord.text}]])) {
-				sUrl = window.location.protocol + "//" + window.location.host + [[@{/mvc/management/contrib/resetPassword}]] + '?id=' + uId;
-				document.location.href = sUrl;
+				postWithCsrf([[@{/mvc/management/contrib/resetPassword}]], { id: uId });
 			}
 		}
 		function deleteContrib(uId) {
 			if (confirm([[#{contributor.delete.text}]])) {
-				sUrl = window.location.protocol + "//" + window.location.host + [[@{/mvc/management/contrib/delete}]] + '?id=' + uId;
-				document.location.href = sUrl;
+				postWithCsrf([[@{/mvc/management/contrib/delete}]], { id: uId });
 			}
 		}
 	</script>

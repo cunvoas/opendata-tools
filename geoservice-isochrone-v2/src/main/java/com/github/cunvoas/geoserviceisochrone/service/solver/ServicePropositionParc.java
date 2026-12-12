@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import com.github.cunvoas.geoserviceisochrone.config.property.ApplicationBusinessProperties;
 import com.github.cunvoas.geoserviceisochrone.model.isochrone.InseeCarre200mComputedId;
 import com.github.cunvoas.geoserviceisochrone.model.isochrone.InseeCarre200mComputedV2;
-import com.github.cunvoas.geoserviceisochrone.model.opendata.Filosofil200m;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.InseeCarre200mOnlyShape;
 import com.github.cunvoas.geoserviceisochrone.model.proposal.ParkProposal;
 import com.github.cunvoas.geoserviceisochrone.model.proposal.ParkProposalMeta;
@@ -26,7 +25,7 @@ import com.github.cunvoas.geoserviceisochrone.repo.proposal.ParkProposalWorkRepo
 import com.github.cunvoas.geoserviceisochrone.repo.reference.Filosofil200mRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.InseeCarre200mOnlyShapeRepository;
 import com.github.cunvoas.geoserviceisochrone.service.opendata.ServiceOpenData;
-import com.github.cunvoas.geoserviceisochrone.service.solver.compute.AbstractComputationtrategy;
+import com.github.cunvoas.geoserviceisochrone.service.solver.compute.AbstractComputationStrategy;
 import com.github.cunvoas.geoserviceisochrone.service.solver.compute.ProposalComputationStrategy;
 import com.github.cunvoas.geoserviceisochrone.service.solver.helper.ProposalComputationStrategyFactory;
 import com.github.cunvoas.geoserviceisochrone.service.solver.helper.ProposalComputationTypeAlgo;
@@ -209,7 +208,7 @@ public class ServicePropositionParc {
 		List<ParkProposal> proposals = null;
 		
 		// ALGO chargé via factory
-		ProposalComputationStrategy computation = ProposalComputationStrategyFactory.create(typeAlgo, AbstractComputationtrategy.MIN_PARK_SURFACE);
+		ProposalComputationStrategy computation = ProposalComputationStrategyFactory.create(typeAlgo, AbstractComputationStrategy.MIN_PARK_SURFACE);
 		
 		log.warn("ALGO={}, IMPL={}", typeAlgo.getDisplayName(), computation.getClass().getName());
 		

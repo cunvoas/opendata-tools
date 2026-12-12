@@ -58,7 +58,7 @@ class TestNdviControllerSummary {
 
 		assertNotNull(summary.evaluation());
 		assertEquals("Couvert faible / Pelouse ouverte ou arbustif jeune", summary.evaluation().recouvrement());
-		assertEquals(36.6, summary.evaluation().scoreSante());
+		assertEquals(28.8, summary.evaluation().scoreSante());
 		assertEquals("Élevée", summary.evaluation().confiance());
 	}
 

@@ -228,7 +228,8 @@ public class EmailSender {
 		// make a clone
 		String ret = String.valueOf(template);
 		for (Entry<String, String> entry : values.entrySet()) {
-			ret = ret.replace(entry.getKey(), entry.getValue());
+			String safeVal = entry.getValue() == null ? "" : org.springframework.web.util.HtmlUtils.htmlEscape(entry.getValue());
+			ret = ret.replace(entry.getKey(), safeVal);
 		}
 		return ret;
 	}

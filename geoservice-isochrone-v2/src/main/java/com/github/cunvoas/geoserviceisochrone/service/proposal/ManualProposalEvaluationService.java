@@ -25,7 +25,7 @@ import com.github.cunvoas.geoserviceisochrone.repo.proposal.manual.ManualEvalWor
 import com.github.cunvoas.geoserviceisochrone.repo.proposal.manual.ManualParkProposalMetaRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.InseeCarre200mOnlyShapeRepository;
 import com.github.cunvoas.geoserviceisochrone.service.opendata.ServiceOpenData;
-import com.github.cunvoas.geoserviceisochrone.service.solver.compute.AbstractComputationtrategy;
+import com.github.cunvoas.geoserviceisochrone.service.solver.compute.AbstractComputationStrategy;
 import com.github.cunvoas.geoserviceisochrone.util.LogSanitizer;
 import com.github.cunvoas.geoserviceisochrone.util.NumberHelper;
 
@@ -164,7 +164,7 @@ public class ManualProposalEvaluationService {
                         carreCentre.getY(), carreCentre.getX(),
                         propCentre.getY(), propCentre.getX());
 
-                if (dist < urbanDistance + AbstractComputationtrategy.SQUARE_DISTANCE) {
+                if (dist < urbanDistance + AbstractComputationStrategy.SQUARE_DISTANCE) {
                     newAccessingSurfaceD += proposalSurface;
                 }
             }

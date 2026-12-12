@@ -185,6 +185,16 @@ public class GeometryQueryHelper {
      * @return
      */
     public Polygon getPolygonFromBounds(Double swLat, Double swLng, Double neLat, Double neLng) {
+    	if (swLat == null || swLng == null || neLat == null || neLng == null
+    			|| !Double.isFinite(swLat) || !Double.isFinite(swLng)
+    			|| !Double.isFinite(neLat) || !Double.isFinite(neLng)) {
+    		return null;
+    	}
+    	if (swLat < -90.0 || neLat > 90.0 || swLng < -180.0 || neLng > 180.0
+    			|| swLat >= neLat || swLng >= neLng
+    			|| (neLat - swLat) > 0.5 || (neLng - swLng) > 1.0) {
+    		return null;
+    	}
     	Polygon polygon=null;
     	
     	Double x1= swLng;

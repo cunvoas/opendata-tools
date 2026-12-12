@@ -61,9 +61,14 @@ jobs:
     - name: Create tag and GitHub release
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TARGET_REF: ${{ inputs.ref }}
       run: |
+        if ! printf '%s' "$TARGET_REF" | grep -Eq '^[A-Za-z0-9._/-]+$'; then
+          echo "::error::Ref invalide '$TARGET_REF'"
+          exit 1
+        fi
         if [ -f notes.md ]; then
-          gh release create "v$VERSION" --target "${{ inputs.ref }}" --title "v$VERSION" --notes-file notes.md
+          gh release create "v$VERSION" --target "$TARGET_REF" --title "v$VERSION" --notes-file notes.md
         else
-          gh release create "v$VERSION" --target "${{ inputs.ref }}" --title "v$VERSION" --generate-notes
+          gh release create "v$VERSION" --target "$TARGET_REF" --title "v$VERSION" --generate-notes
         fi

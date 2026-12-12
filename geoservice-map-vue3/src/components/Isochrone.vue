@@ -633,7 +633,10 @@ export default {
       if (this.isDynamic()) {
         callUrl = `${rootUrl}/map/park/area${qryPrms}`;
       } else {
-        callUrl = `${rootUrl}/geojson/isochrones/${this.com2co}/isochrone_${this.annee}_${this.com2co}.json`;
+        const safeCom2co = encodeURIComponent(String(this.com2co));
+        const safeAnnee = encodeURIComponent(String(this.annee));
+        if (!/^[0-9]+$/.test(String(this.com2co))) return;
+        callUrl = `${rootUrl}/geojson/isochrones/${safeCom2co}/isochrone_${safeAnnee}_${safeCom2co}.json`;
       }
       this.debouncedFetchIsochrone(callUrl, (data) => {
         this.geojsonIsochrone = data;
@@ -674,7 +677,10 @@ export default {
       }
       callUrl = `${rootUrl}/map/park/outline${qryPrms || ''}`;
     } else {
-      callUrl = `${rootUrl}/geojson/parkOutline/${this.com2co}/parkOutline_${this.annee}_${this.com2co}.json`;
+      if (!/^[0-9]+$/.test(String(this.com2co))) return;
+      const safeCom2co = encodeURIComponent(String(this.com2co));
+      const safeAnnee = encodeURIComponent(String(this.annee));
+      callUrl = `${rootUrl}/geojson/parkOutline/${safeCom2co}/parkOutline_${safeAnnee}_${safeCom2co}.json`;
     }
     console.log(`callGeoJsonParcs URL: ${callUrl}`);
     this.debouncedFetchParcs(callUrl, (data) => {
@@ -711,7 +717,10 @@ export default {
       if (this.isDynamic()) {
         callUrl = `${rootUrl}/map/insee/carre200m/area${qryPrms}`;
       } else {
-        callUrl = `${rootUrl}/geojson/carres/${this.com2co}/carre_${this.annee}_${this.com2co}.json`;
+        if (!/^[0-9]+$/.test(String(this.com2co))) return;
+        const safeCom2co = encodeURIComponent(String(this.com2co));
+        const safeAnnee = encodeURIComponent(String(this.annee));
+        callUrl = `${rootUrl}/geojson/carres/${safeCom2co}/carre_${safeAnnee}_${safeCom2co}.json`;
       }
       this.debouncedFetchCarre(callUrl, (data) => {
         this.geojsonCarre = data;
@@ -747,7 +756,10 @@ export default {
       if (this.isDynamic()) {
         callUrl = `${rootUrl}/map/cadastre/area${qryPrms}`;
       } else {
-        callUrl = `${rootUrl}/data/cadastres/${this.region}/cadastre_c2c_${this.com2co}.json`;
+        if (!/^[0-9]+$/.test(String(this.region)) || !/^[0-9]+$/.test(String(this.com2co))) return;
+        const safeRegion = encodeURIComponent(String(this.region));
+        const safeCom2co = encodeURIComponent(String(this.com2co));
+        callUrl = `${rootUrl}/data/cadastres/${safeRegion}/cadastre_c2c_${safeCom2co}.json`;
       }
       this.debouncedFetchCadastre(callUrl, (data) => {
         this.geojsonCadastre = data;
@@ -1031,7 +1043,7 @@ export default {
     onDetailIsochrone() {
       return (feature, layer) => {
         layer.bindTooltip(
-          `<div>Quartier:${escapeHtml(feature.properties.quartier)}</div><div>${escapeHtml(feature.properties.name)} (id:${feature.properties.id})</div><div>${feature.properties.people} hab. pour ${feature.properties.area} m²</div>`,
+          `<div>Quartier:${escapeHtml(feature.properties.quartier)}</div><div>${escapeHtml(feature.properties.name)} (id:${escapeHtml(feature.properties.id)})</div><div>${escapeHtml(feature.properties.people)} hab. pour ${escapeHtml(feature.properties.area)} m²</div>`,
           { permanent: false, sticky: true }
         );
 
@@ -1064,7 +1076,7 @@ export default {
         layer.on("mouseover", (e) => {
           const feature = e.target.feature;
           const theComment =
-            `<h4>Données carroyées</h4><div><b>id Inspire</b>:${escapeHtmlWithLineBreaks(feature.properties.idInspire)}</div><div><br/><b>${escapeHtml(feature.properties.commune)}</b></br><b>${feature.properties.people}</b> habitants</div>`;
+            `<h4>Données carroyées</h4><div><b>id Inspire</b>:${escapeHtmlWithLineBreaks(feature.properties.idInspire)}</div><div><br/><b>${escapeHtml(feature.properties.commune)}</b></br><b>${escapeHtml(feature.properties.people)}</b> habitants</div>`;
 
           let detailData = "";
           if (
@@ -1075,7 +1087,7 @@ export default {
               "<div style='text-align: center'><b><i>Non calculé</i></b></div>";
           } else {
             detailData =
-              `<div><b> ${feature.properties.popParkIncludedOms}</b> ont accès et <b> ${feature.properties.popParkExcludedOms}</b> sans</div><div>Surface accessible: <b>${feature.properties.surfaceTotalParkOms} m²</b></div><div>partagés avec :<b> ${feature.properties.popSquareShareOms}  </b>hab.</div><div>Soit : <b>${feature.properties.squareMtePerCapitaOms} m²/hab</b></div><div style='padding-top: 1em;'><i><u>Parcs accessibles:</u><br />`;
+              `<div><b> ${escapeHtml(feature.properties.popParkIncludedOms)}</b> ont accès et <b> ${escapeHtml(feature.properties.popParkExcludedOms)}</b> sans</div><div>Surface accessible: <b>${escapeHtml(feature.properties.surfaceTotalParkOms)} m²</b></div><div>partagés avec :<b> ${escapeHtml(feature.properties.popSquareShareOms)}  </b>hab.</div><div>Soit : <b>${escapeHtml(feature.properties.squareMtePerCapitaOms)} m²/hab</b></div><div style='padding-top: 1em;'><i><u>Parcs accessibles:</u><br />`;
             if (feature.properties.commentParks !== "") {
               detailData += `${escapeHtmlWithLineBreaks(feature.properties.commentParks)}</i></div>`;
             } else {

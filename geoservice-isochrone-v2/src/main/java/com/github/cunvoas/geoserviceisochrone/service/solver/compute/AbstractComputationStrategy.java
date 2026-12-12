@@ -15,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
  * Base commune des stratégies de calcul de propositions : tri, voisinage et constantes.
  */
 @Slf4j
-public abstract class AbstractComputationtrategy implements ProposalComputationStrategy {
+public abstract class AbstractComputationStrategy implements ProposalComputationStrategy {
 
 
 	public static final double AT_LEAST_PARK_SURFACE = 1_000; // m²

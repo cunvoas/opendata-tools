@@ -19,22 +19,21 @@ export const dossierEpciMel = () => epciParSiren(SIREN_MEL)?.dossier ?? null;
  * @returns {string} URL du JSON.
  */
 export function urlStatsCommune(insee, annee = ANNEE_DONNEES) {
+  const safeInsee = encodeURIComponent(String(insee));
+  const safeDept = encodeURIComponent(String(insee).substring(0, 2));
+  const safeAnnee = encodeURIComponent(String(annee));
   return DATA_MODE === 'dynamic'
-    ? `${DYNAMIC_ON_LOCAL}/map/stats/city/${insee}?annee=${annee}`
-    : `${STATIC_ON_GIT}/data/stats/${insee.substring(0, 2)}/${insee}/stats_${insee}_${annee}.json`;
+    ? `${DYNAMIC_ON_LOCAL}/map/stats/city/${safeInsee}?annee=${safeAnnee}`
+    : `${STATIC_ON_GIT}/data/stats/${safeDept}/${safeInsee}/stats_${safeInsee}_${safeAnnee}.json`;
 }
 
-/**
- * URL des statistiques d'un EPCI pour un type de graphique.
- * @param {number|string} id - dossier de publication de l'EPCI.
- * @param {string} type - `all`, `urbans` ou `suburbs`.
- * @param {number} annee - millésime.
- * @returns {string} URL du JSON.
- */
 export function urlStatsEpciType(id, type = 'all', annee = ANNEE_DONNEES) {
+  const safeId = encodeURIComponent(String(id));
+  const safeType = encodeURIComponent(String(type));
+  const safeAnnee = encodeURIComponent(String(annee));
   return DATA_MODE === 'dynamic'
-    ? `${DYNAMIC_ON_LOCAL}/map/stats/com2co/${id}/${type}?annee=${annee}`
-    : `${STATIC_ON_GIT}/data/stats/com2co/${id}/stats_c2c_${id}_${type}_${annee}.json`;
+    ? `${DYNAMIC_ON_LOCAL}/map/stats/com2co/${safeId}/${safeType}?annee=${safeAnnee}`
+    : `${STATIC_ON_GIT}/data/stats/com2co/${safeId}/stats_c2c_${safeId}_${safeType}_${safeAnnee}.json`;
 }
 
 /**

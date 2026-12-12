@@ -150,35 +150,29 @@ public class ParkExportCsv {
 	 */
 	public OutputStream steam(OutputStream os, List<ParkExportLine> lines) throws IOException {
 		CSVFormat csvFormat = initCSVFormat();
-		String encoding="UTF-8";
-		
-		String line = drawLine(csvFormat, csvFormat.getHeader());
-		IOUtils.write(line, os, encoding);
-		//IOUtils.write(csvFormat.getRecordSeparator(), os, encoding);
-		
-		for (ParkExportLine parkExportLine : lines) {
-			line = drawLine(csvFormat, parkExportLine.map());
-			IOUtils.write(line, os, encoding);
+		try (CSVPrinter printer = new CSVPrinter(
+				new java.io.OutputStreamWriter(os, java.nio.charset.StandardCharsets.UTF_8), csvFormat)) {
+			for (ParkExportLine parkExportLine : lines) {
+				String[] cols = parkExportLine.map();
+				for (int i = 0; i < cols.length; i++) {
+					cols[i] = sanitizeCsvCell(cols[i]);
+				}
+				printer.printRecord((Object[]) cols);
+			}
+			printer.flush();
 		}
 		return os;
 	}
-	
-	/**
-	 * drawLine.
-	 * @param csvFormat format
-	 * @param cols columns
-	 * @return line
-	 */
-	private String drawLine(CSVFormat csvFormat , String[] cols) {
-		StringBuilder sb = new StringBuilder();
-		for (int i = 0; i < cols.length; i++) {
-			if (i!=0) {
-				sb.append(csvFormat.getDelimiterString());
-			}
-			sb.append(cols[i]);
+
+	private static String sanitizeCsvCell(String val) {
+		if (val == null || val.isEmpty()) {
+			return "";
 		}
-		sb.append(csvFormat.getRecordSeparator());
-		return sb.toString();
+		char c = val.charAt(0);
+		if (c == '=' || c == '+' || c == '-' || c == '@' || c == '\t' || c == '\r') {
+			return "'" + val;
+		}
+		return val;
 	}
 	
 }

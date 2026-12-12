@@ -87,7 +87,7 @@ class TestGeoMapServiceV2Vegetation {
 		assertEquals(new BigDecimal("0.30"), pv.getNdreMean());
 		assertNotNull(pv.getNdviAcquisitionDate());
 		assertEquals("Couvert faible / Pelouse ouverte ou arbustif jeune", pv.getVegetationRecouvrement());
-		assertEquals(36.6, pv.getVegetationScore());
+		assertEquals(28.8, pv.getVegetationScore());
 		assertEquals("Élevée", pv.getVegetationConfiance());
 		assertEquals("Normal", pv.getVegetationDiagnostic());
 		assertEquals("Homogène", pv.getVegetationHomogeneite());

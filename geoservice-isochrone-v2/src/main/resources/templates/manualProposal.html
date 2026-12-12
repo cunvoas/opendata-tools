@@ -644,7 +644,7 @@ function loadCadastre(bounds) {
                     if (f.properties) {
                         let nm = f.properties.nom || '';
                         if (f.properties.idInsee) nm += ' (' + f.properties.idInsee + ')';
-                        if (nm) l.bindTooltip(nm);
+                        if (nm) l.bindTooltip(escapeHtml(nm));
                     }
                 }
             }).addTo(layerCadastre);
@@ -665,7 +665,7 @@ function loadIris(bounds) {
                     if (f.properties) {
                         let nm = 'IRIS';
                         if (f.properties.idIris) nm += ': ' + f.properties.idIris;
-                        l.bindTooltip(nm);
+                        l.bindTooltip(escapeHtml(nm));
                     }
                 }
             }).addTo(layerIris);
@@ -682,7 +682,7 @@ function loadVegetation(bounds) {
             L.geoJSON(data, {
                 style: function() { return { color: '#0f4d0f', fillColor: '#2fa42f', weight: 1, fillOpacity: 0.45 }; },
                 onEachFeature: function(f, l) {
-                    if (f.properties && f.properties.nature) l.bindTooltip(f.properties.nature);
+                    if (f.properties && f.properties.nature) l.bindTooltip(escapeHtml(f.properties.nature));
                 }
             }).addTo(layerVegetation);
         }
@@ -700,7 +700,7 @@ function loadExistingParks(bounds) {
                 pointToLayer: function(f, ll) { return L.circleMarker(ll, { radius: 4, color: '#3aa637', fillOpacity: 0.8 }); },
                 style: function() { return { color: '#3aa637', weight: 2, fillOpacity: 0.2 }; },
                 onEachFeature: function(f, l) {
-                    if (f.properties && f.properties.name) l.bindTooltip(f.properties.name);
+                    if (f.properties && f.properties.name) l.bindTooltip(escapeHtml(f.properties.name));
                 }
             }).addTo(layerExisting);
         }
@@ -756,13 +756,13 @@ function loadManualProposals() {
                     if (f.properties) {
                         let tip = f.properties.name || '';
                         if (f.properties.surface) tip += ' (' + f.properties.surface + ' m²)';
-                        if (tip) l.bindTooltip(tip);
+                        if (tip) l.bindTooltip(escapeHtml(tip));
                     }
                             l.bindPopup(function() {
                                 const p = f.properties;
-                                const name = p.name || 'Sans nom';
+                                const name = escapeHtml(p.name || 'Sans nom');
                                 const mode = p.mode || '';
-                                const surface = p.surface || '';
+                                const surface = escapeHtml(p.surface || '');
                                 const modeLabel = mode === 'POLYGON' ? 'Polygone' : 'Cercle';
                                 return '<div class="text-center">'
                                     + '<strong>' + name + '</strong><br>'

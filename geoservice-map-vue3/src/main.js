@@ -50,7 +50,17 @@ function initializeFromUrl() {
   
   const urlParams = getUrlParams();
   const existingLocation = localStorage.getItem('location-selected');
-  const locationData = existingLocation ? JSON.parse(existingLocation) : {};
+  let locationData = {};
+  if (existingLocation) {
+    try {
+      const parsed = JSON.parse(existingLocation);
+      if (parsed && typeof parsed === 'object') {
+        locationData = parsed;
+      }
+    } catch {
+      locationData = {};
+    }
+  }
   
   mergeUrlParamsIntoLocation(locationData, urlParams);
   localStorage.setItem('location-selected', JSON.stringify(locationData));

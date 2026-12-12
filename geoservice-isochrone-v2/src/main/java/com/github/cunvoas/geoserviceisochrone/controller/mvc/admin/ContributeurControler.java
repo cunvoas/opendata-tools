@@ -105,7 +105,7 @@ public class ContributeurControler {
 	 * @param id Identifiant du contributeur
 	 * @return Redirection vers la liste
 	 */
-	@GetMapping("/delete")
+	@PostMapping("/delete")
 	@PreAuthorize("hasAuthority('ADMINISTRATOR')")
 	public String delete(@RequestParam("id") Long id) {
 		Contributeur contribConnected = (Contributeur)SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -143,21 +143,32 @@ public class ContributeurControler {
 	 */
 	@GetMapping("/edit")
 	public String getForm(@RequestParam("id") Long id, Model model) {
-		
+		Contributeur contribConnected = (Contributeur) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 		Contributeur contrib = contributeurService.get(id);
-		model.addAttribute(formName, cloneToForm(contrib, model));
-		
+		boolean isAdmin = ContributeurRole.ADMINISTRATOR.equals(contribConnected.getRole());
+		boolean isManager = ContributeurRole.ASSOCIATION_MANAGER.equals(contribConnected.getRole());
+		boolean self = contribConnected.getId().equals(id);
+		if (!isAdmin && !self) {
+			boolean allowed = isManager && contrib != null
+					&& contrib.getAssociation() != null
+					&& contribConnected.getAssociation() != null
+					&& contrib.getAssociation().getId().equals(contribConnected.getAssociation().getId())
+					&& !ContributeurRole.ADMINISTRATOR.equals(contrib.getRole());
+			if (!allowed) {
+				throw new ExceptionAdmin("EDIT_NOT_ALLOWED");
+			}
+		}
 
-		Contributeur contribConnected =  (Contributeur)SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-		if (ContributeurRole.ADMINISTRATOR.equals(contribConnected.getRole()))  {
+		model.addAttribute(formName, cloneToForm(contrib, model));
+
+		if (isAdmin) {
 			model.addAttribute("assos", associationService.findAll());
-			
 		} else {
 			List<Association> assos = new ArrayList<>(1);
 			assos.add(contrib.getAssociation());
-			model.addAttribute( "assos", assos );
+			model.addAttribute("assos", assos);
 		}
-		
+
 		return formName;
 	}
 
@@ -188,7 +199,7 @@ public class ContributeurControler {
 	 * @param model Modèle de la vue
 	 * @return Nom de la page de formulaire
 	 */
-	@GetMapping("/resetMyPassword")
+	@PostMapping("/resetMyPassword")
 	public String resetMyPassword(Model model) {
 		Contributeur contribConnected =  (Contributeur)SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 		Contributeur contrib = contributeurService.get(contribConnected.getId());
@@ -211,7 +222,7 @@ public class ContributeurControler {
 	 * @param model Modèle de la vue
 	 * @return Nom de la page de formulaire
 	 */
-	@GetMapping("/resetPassword")
+	@PostMapping("/resetPassword")
 	@PreAuthorize("hasAuthority('ADMINISTRATOR')")
 	public String resetUserPassword(@RequestParam("id") Long id, Model model) {
 		
@@ -274,12 +285,13 @@ public class ContributeurControler {
 				
 		Contributeur contrib=mapFromForm(fContrib);
 		if (!isAdmin) {
-			// rôle et association imposés côté serveur : pas d'auto-promotion ni de déplacement hors périmètre
+			// rôle, association et EPCI de périmètre imposés côté serveur : pas d'auto-promotion ni de pivot hors périmètre
 			ContributeurRole requested = fContrib.getRole();
 			boolean roleAllowed = isManager && !self
 					&& (ContributeurRole.ASSOCIATION_MANAGER.equals(requested) || ContributeurRole.ASSOCIATION_CONSTRIBUTOR.equals(requested));
 			contrib.setRole(roleAllowed ? requested : (target != null ? target.getRole() : ContributeurRole.ASSOCIATION_CONSTRIBUTOR));
 			contrib.setAssociation(target != null ? target.getAssociation() : contribConnected.getAssociation());
+			contrib.setIdCommunauteCommune(target != null ? target.getIdCommunauteCommune() : contribConnected.getIdCommunauteCommune());
 		}
 		try {
 			if (contribConnected.equals(contrib)) {

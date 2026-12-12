@@ -20,13 +20,9 @@ import com.github.cunvoas.geoserviceisochrone.model.admin.ContributeurRole;
 import com.github.cunvoas.geoserviceisochrone.repo.admin.AssociationRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.admin.ContributeurRepository;
 
-@SpringBootTest
-@ActiveProfiles({"dev"})
-//@TestPropertySource(locations = "classpath:application-secret.yml")
 class TestPasswordService {
 
-	@Autowired
-	private PasswordService passwordService;
+	private PasswordService passwordService = new PasswordService();
 	
 	@Autowired
 	private ContributeurRepository contributeurRepository;

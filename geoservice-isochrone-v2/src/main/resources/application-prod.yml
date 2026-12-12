@@ -1,7 +1,15 @@
 server:
   servlet:
     contextPath: /isochrone
+    session:
+      cookie:
+        http-only: true
+        secure: true
+        same-site: lax
   forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: ${TRUSTED_PROXY_REGEX:127\.0\.0\.1}
 
 # Config for PROD
 spring:
@@ -32,7 +40,7 @@ application:
     timehack: ${THE_LOGIN_TIME_IN_PROD}
     salt-len: ${PASSWORD_SALT}
     hash-len: ${PASSWORD_LENGTH}
-    nb-iters: ${PASSWORD_INTERATIONS}
+    nb-iters: ${PASSWORD_ITERATIONS:${PASSWORD_INTERATIONS}}
 #    1 << 15  =32768
 #    1 << 17  =131072
     memSizeInKb: ${PASSWORD_MEMORY}
