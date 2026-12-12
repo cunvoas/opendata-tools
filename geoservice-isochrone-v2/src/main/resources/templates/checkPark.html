@@ -410,16 +410,16 @@
         	}
         	txt = "<span>";
             if (feature.properties.name) {
-            	txt = "<b>nom catégorisé:</b> "+ feature.properties.name;
+            	txt = "<b>nom catégorisé:</b> "+ escapeHtml(feature.properties.name);
             }
             if (feature.properties.namePrefecture) {
-                txt += "<br /><b>libellé préfecture:</b> "+ feature.properties.namePrefecture;
+                txt += "<br /><b>libellé préfecture:</b> "+ escapeHtml(feature.properties.namePrefecture);
             }
             if (feature.properties.nameParcJardin) {
-                txt += "<br /><b>Nom Carto:</b> "+ feature.properties.nameParcJardin;
+                txt += "<br /><b>Nom Carto:</b> "+ escapeHtml(feature.properties.nameParcJardin);
             }
             if (feature.properties.surface) {
-                txt += "<br /><b>surface (calculée):</b> "+ feature.properties.surface+" m²";
+                txt += "<br /><b>surface (calculée):</b> "+ escapeHtml(feature.properties.surface)+" m²";
             }
             txt+="</span>";
             

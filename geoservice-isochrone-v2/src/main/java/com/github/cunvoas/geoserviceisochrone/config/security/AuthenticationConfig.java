@@ -6,10 +6,13 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -79,10 +82,28 @@ public class AuthenticationConfig {
                 authorizeRequests
                     .requestMatchers(
                         "/favicon.ico",
-                        "/actuator/**",
+                        "/actuator/health/liveness",
+                        "/actuator/health/readiness",
                         "/pub/**",
                         "/map/**"
                     ).permitAll()
+                    .requestMatchers(
+                        "/actuator/health",
+                        "/actuator/info",
+                        "/actuator/prometheus",
+                        "/actuator/metrics",
+                        "/actuator/metrics/**"
+                    ).access((authentication, context) -> {
+                        String remoteAddr = context.getRequest().getRemoteAddr();
+                        boolean isLocal = "::1".equals(remoteAddr)
+                                || "0:0:0:0:0:0:0:1".equals(remoteAddr)
+                                || (remoteAddr != null && LocalNetworkHelper.matches(remoteAddr));
+                        boolean isAdmin = authentication.get() != null
+                                && authentication.get().getAuthorities().stream()
+                                        .anyMatch(a -> "ADMINISTRATOR".equals(a.getAuthority()));
+                        return new AuthorizationDecision(isLocal || isAdmin);
+                    })
+                    .requestMatchers("/actuator/**").hasAuthority("ADMINISTRATOR")
                     .anyRequest().authenticated()
             )
             .formLogin(form -> form
@@ -110,7 +131,6 @@ public class AuthenticationConfig {
                     .csrfTokenRequestHandler(requestHandler)
                     .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                     .ignoringRequestMatchers(
-                        "/actuator/**",
                         "/pub/**",
                         "/map/**",
                         "/awake",
@@ -118,6 +138,15 @@ public class AuthenticationConfig {
                         "/favicon.ico"
                     );
             })
+            .sessionManagement(session -> session
+                .maximumSessions(-1)
+                .sessionRegistry(sessionRegistry())
+            )
+            .headers(headers -> headers
+                .contentSecurityPolicy(csp -> csp
+                    .policyDirectives("object-src 'none'; base-uri 'self'; frame-ancestors 'self'")
+                )
+            )
             .userDetailsService(userDetailsService)
             // PasswordEncoder bean is auto-detected
         ;
@@ -132,6 +161,11 @@ public class AuthenticationConfig {
 	@Bean
 	public CsrfCookieFilter csrfCookieFilter() {
 		return new CsrfCookieFilter();
+	}
+
+	@Bean
+	public SessionRegistry sessionRegistry() {
+		return new SessionRegistryImpl();
 	}
 
 	/**

@@ -1031,7 +1031,7 @@ function loadParcs() {
         style: function(feature) { return getParkStyle(feature); },
         onEachFeature: function(feature, layer) {
           if (feature.properties && feature.properties.name) {
-            layer.bindPopup('<b>' + feature.properties.name + '</b>');
+            layer.bindPopup('<b>' + escapeHtml(feature.properties.name) + '</b>');
           }
           // Lecture seule: désactiver Geoman
           layer.pm.setOptions({ pmIgnore: true });

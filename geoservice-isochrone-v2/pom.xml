@@ -13,7 +13,7 @@
   
   <groupId>com.github.cunvoas</groupId>
   <artifactId>geoservice-isochrone</artifactId>
-  <version>2.1.7</version>
+  <version>2.1.8</version>
   <name>geoservice-isochrone-v2</name>
 
   <licenses>
@@ -46,6 +46,11 @@
         <groupId>org.apache.tomcat.embed</groupId>
         <artifactId>tomcat-embed-core</artifactId>
         <version>11.0.30</version>
+    </dependency>
+    <dependency>
+        <groupId>org.flywaydb</groupId>
+        <artifactId>flyway-core</artifactId>
+        <version>13.13.0</version>
     </dependency>
     
     </dependencies>
@@ -275,11 +280,6 @@
       <scope>test</scope>
     </dependency>
     
-    <dependency>
-        <groupId>org.flywaydb</groupId>
-        <artifactId>flyway-core</artifactId>
-        <version>13.13.0</version>
-    </dependency>
     
 
     
@@ -302,6 +302,19 @@
   
   
   <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+        <excludes>
+          <exclude>**/application-dev.yml</exclude>
+          <exclude>**/application-pi*.yml</exclude>
+          <exclude>**/application-nuc.yml</exclude>
+          <exclude>**/application-rep.yml</exclude>
+          <exclude>**/application-secret.yml</exclude>
+          <exclude>**/*.secret*</exclude>
+        </excludes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

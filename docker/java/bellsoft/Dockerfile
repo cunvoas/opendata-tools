@@ -7,10 +7,9 @@ RUN apk update && apk --no-cache add curl \
 WORKDIR /app
 
 COPY --chown=app:app geoservice-isochrone-*.?ar app.jar
-COPY --chown=app:app secret.env .env
 
 # Remove write permissions from app files for security
-RUN chmod 544 /app/app.jar && chmod 444 /app/.env
+RUN chmod 544 /app/app.jar
 
 USER app:app
 

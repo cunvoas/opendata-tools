@@ -1,6 +1,12 @@
 # Changelog
 
 
+
+## V2.1.8 - 2026-12-12
+
+ - prise en compte de résultats des pentests
+ - Police Luciole pour l'accesibilité (a11y, RGEAA, EAA) sur le site public
+ 
 ## V2.1.7 - 2026-12-08
 
  - correctifs deepsource simples mais nombreux

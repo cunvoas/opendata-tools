@@ -59,10 +59,15 @@ public class LocalNetworkHelper {
 	 * @return vrai si le sous-réseau est autorisé
 	 */
 	static boolean matches(String sub) {
-		if (whitelist.contains(sub)) {
+		if (sub == null) {
+			return false;
+		}
+		// IPv4 mappé en IPv6 (ex: ::ffff:172.19.0.5) envoyé par Tomcat en dual-stack
+		String normalized = sub.replaceFirst("(?i)^(::ffff:|0:0:0:0:0:ffff:)", "");
+		if (whitelist.contains(normalized)) {
 			return true;
 		}
-		int[] ip = toOctets(sub);
+		int[] ip = toOctets(normalized);
 		if (ip == null) {
 			return false;
 		}

@@ -18,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
  * cette strategie favorise les carreaux ou beaucoup d'habitants subissent un manque important.</p>
  */
 @Slf4j
-public class IterativeComputationPopulation1Strategy extends AbstractComputationtrategy  {
+public class IterativeComputationPopulation1Strategy extends AbstractComputationStrategy  {
 
     private final double minParkSurface;
 
@@ -105,7 +105,7 @@ public class IterativeComputationPopulation1Strategy extends AbstractComputation
 			double deficitPerCapita = Math.max(0d, recoSquareMeterPerCapita - toProcess.getNewSurfacePerCapita().doubleValue());
 			double newParkSurface = Math.min(
 					deficitPerCapita * toProcess.getAccessingPopulation().doubleValue(),
-					AbstractComputationtrategy.CARRE_SURFACE);
+					AbstractComputationStrategy.CARRE_SURFACE);
 
 			if (newParkSurface >= minParkSurface) {
 
@@ -152,7 +152,7 @@ public class IterativeComputationPopulation1Strategy extends AbstractComputation
 				
 			} else {
 				log.info("Proposition pour le carré {} : pas d'ajout de parc (surface proposée: {}<{}).", 
-						toProcess.getIdInspire(), newParkSurface, AbstractComputationtrategy.MIN_PARK_SURFACE);
+						toProcess.getIdInspire(), newParkSurface, AbstractComputationStrategy.MIN_PARK_SURFACE);
 			}
 		}
 		return proposalResult;

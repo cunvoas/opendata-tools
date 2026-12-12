@@ -11,6 +11,7 @@
 # au lieu de renvoyer uniquement le code de la dernière commande.
 set -e
 set -o pipefail
+umask 077
 
 # ─── Defaults ───────────────────────────────────────────────────────────────
 SCHEMA="public"

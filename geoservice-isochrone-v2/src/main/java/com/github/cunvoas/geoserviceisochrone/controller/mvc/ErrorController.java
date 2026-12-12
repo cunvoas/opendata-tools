@@ -95,13 +95,14 @@ public class ErrorController  extends ResponseEntityExceptionHandler{
             isAdmin = ContributeurRole.ADMINISTRATOR.equals(contrib.getRole());
         }
 
-        model.addAttribute("errorMessage", errorMessage);
-        model.addAttribute("exception", throwable != null ? throwable.getClass().getName() : "Unknown");
-        model.addAttribute("trace", stackTrace);
+        boolean showDetails = showStacktraceOnError && isAdmin;
+        model.addAttribute("errorMessage", showDetails ? errorMessage : statusLabel);
+        model.addAttribute("exception", showDetails && throwable != null ? throwable.getClass().getName() : "");
+        model.addAttribute("trace", showDetails ? stackTrace : "");
         model.addAttribute("httpStatus", status);
         model.addAttribute("status", status.value());
         model.addAttribute("httpStatusLabel", statusLabel);
-        model.addAttribute("showStacktrace", isAdmin);
+        model.addAttribute("showStacktrace", showDetails);
 
         return "error";
     }

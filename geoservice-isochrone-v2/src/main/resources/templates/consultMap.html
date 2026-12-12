@@ -695,13 +695,13 @@ function createPopupContent(feat, layerName) {
     nm += `: ${feat.properties.idIris}`;
   }
   
-  let popupContent = `<strong>${nm}</strong>`;
+  let popupContent = `<strong>${escapeHtml(nm)}</strong>`;
   
  
 
   // Lien édition parcs
   if (layerName === 'Parcs' && feat.properties.id) {
-    const sUrlEditPark = window.location.protocol + "//" + window.location.host + urlEditPark + '?idPark=' + feat.properties.id;
+    const sUrlEditPark = window.location.protocol + "//" + window.location.host + urlEditPark + '?idPark=' + encodeURIComponent(feat.properties.id);
     popupContent += `<p>Surface: `+ formatedSurface(feat) +`<br />${createIndicesVegetationHtml(feat.properties)}<a href='${sUrlEditPark}'>Éditer</a></p>`;
 
     // changer la couleur si feat.properties.oms=true => #3aa637
@@ -711,7 +711,7 @@ function createPopupContent(feat, layerName) {
 
   // Infos spécifiques IRIS
   if (layerName === 'IRIS') {
-    if (feat.properties.commune) popupContent += `<p>Commune: ${feat.properties.commune}</p>`;
+    if (feat.properties.commune) popupContent += `<p>Commune: ${escapeHtml(feat.properties.commune)}</p>`;
     if (feat.properties.populationTotal) popupContent += `<p>Population: <b>${feat.properties.populationTotal}</b></p>`;
     if (feat.properties.pop0to17) popupContent += `<p>0-17 ans: <b>${feat.properties.pop0to17}</b></p>`;
     if (feat.properties.pop18to65) popupContent += `<p>18-64 ans: <b>${feat.properties.pop18to65}</b></p>`;

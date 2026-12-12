@@ -25,6 +25,14 @@
  * // URL: ?city=9,1,2878,50.6349747,3.046428,Lille,city
  * getUrlParams() // Returns { regionId: null, c2cId: null, city: { regionId: '9', com2coId: '1', cityId: '2878', latY: 50.6349747, lonX: 3.046428, name: 'Lille', locType: 'city' } }
  */
+const SAFE_ID_RE = /^[0-9]+$/;
+
+function sanitizeId(value) {
+  if (value === null || value === undefined) return null;
+  const trimmed = String(value).trim();
+  return SAFE_ID_RE.test(trimmed) ? trimmed : null;
+}
+
 export function getUrlParams() {
   const params = new URLSearchParams(window.location.search);
   
@@ -35,13 +43,13 @@ export function getUrlParams() {
   };
   
   // Extract region parameter
-  const region = params.get('region');
+  const region = sanitizeId(params.get('region'));
   if (region) {
     result.regionId = region;
   }
   
   // Extract c2c parameter - support both 'c2c' and 'com2co' parameter names
-  const c2c = params.get('c2c') || params.get('com2co');
+  const c2c = sanitizeId(params.get('c2c') || params.get('com2co'));
   if (c2c) {
     result.c2cId = c2c;
   }
@@ -52,9 +60,9 @@ export function getUrlParams() {
     const parts = city.split(',');
     if (parts.length >= 2) {
       result.city = {
-        regionId: parts[0] || null,
-        com2coId: parts[1] || null,
-        cityId: parts[2] || null,
+        regionId: sanitizeId(parts[0]),
+        com2coId: sanitizeId(parts[1]),
+        cityId: sanitizeId(parts[2]),
         latY: Number.parseFloat(parts[3] || parts[0]),
         lonX: Number.parseFloat(parts[4] || parts[1]),
         name: parts[5] || null,

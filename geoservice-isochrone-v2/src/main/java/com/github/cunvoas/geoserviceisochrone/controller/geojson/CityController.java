@@ -53,6 +53,11 @@ public class CityController {
             @PathVariable double lat,
             @PathVariable double lon,
             @PathVariable double distanceM) {
+        if (!Double.isFinite(lat) || !Double.isFinite(lon) || !Double.isFinite(distanceM)
+                || lat < -90.0 || lat > 90.0 || lon < -180.0 || lon > 180.0
+                || distanceM <= 0.0 || distanceM > 50000.0) {
+            return List.of();
+        }
         return cityService.findAround(lat, lon, distanceM);
     }
 

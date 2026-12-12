@@ -9,7 +9,7 @@ import org.locationtech.jts.geom.Geometry;
 
 import com.github.cunvoas.geoserviceisochrone.extern.helper.DistanceHelper;
 import com.github.cunvoas.geoserviceisochrone.model.proposal.ParkProposalWork;
-import com.github.cunvoas.geoserviceisochrone.service.solver.compute.AbstractComputationtrategy;
+import com.github.cunvoas.geoserviceisochrone.service.solver.compute.AbstractComputationStrategy;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -52,7 +52,7 @@ public class ParkProposalHelper {
 						parkProposal.getValue().getCentre().getCentroid().getY(),
 						parkProposal.getValue().getCentre().getCentroid().getX());
 				
-				if (distance<distanceOnMap+AbstractComputationtrategy.SQUARE_DISTANCE) { // +100m pour le périmètre vs le centroïde
+				if (distance<distanceOnMap+AbstractComputationStrategy.SQUARE_DISTANCE) { // +100m pour le périmètre vs le centroïde
 					neighbors.add(parkProposal.getValue());
 				}
 			}

@@ -22,8 +22,8 @@ import org.springframework.stereotype.Service;
 
 import com.github.cunvoas.geoserviceisochrone.config.property.ApplicationBusinessProperties;
 import com.github.cunvoas.geoserviceisochrone.controller.rest.analytics.Seuil;
-import com.github.cunvoas.geoserviceisochrone.controller.rest.analytics.StatsDescripteur;
 import com.github.cunvoas.geoserviceisochrone.controller.rest.analytics.Stat;
+import com.github.cunvoas.geoserviceisochrone.controller.rest.analytics.StatsDescripteur;
 import com.github.cunvoas.geoserviceisochrone.controller.rest.analytics.StatsSurfaceJson;
 import com.github.cunvoas.geoserviceisochrone.model.analytics.StatsSeuilOmsEnum;
 import com.github.cunvoas.geoserviceisochrone.model.analytics.StatsSurface;

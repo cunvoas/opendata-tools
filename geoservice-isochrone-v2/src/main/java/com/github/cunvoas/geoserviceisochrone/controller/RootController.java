@@ -81,13 +81,9 @@ public class RootController {
 	public ResponseEntity<Void> awake(HttpServletRequest request) {
 
 		String address = request.getRemoteAddr();
-		final String xfHeader = request.getHeader("X-Forwarded-For");
-		if (xfHeader != null && !xfHeader.isEmpty()) {
-			address = xfHeader.split(",")[0];
-		}
 
 		Matcher matcher = PATTERN.matcher(address);
-		if (matcher.matches()) {
+		if (matcher.find()) {
 			return new ResponseEntity<>(HttpStatus.OK);
 		} else {
 			return new ResponseEntity<>(HttpStatus.FORBIDDEN);

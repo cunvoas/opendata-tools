@@ -21,7 +21,6 @@ import com.github.cunvoas.geoserviceisochrone.config.property.ApplicationBusines
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.GeoJsonCadastreController;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.NdviController;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.NdviController.NdviSummaries;
-import com.github.cunvoas.geoserviceisochrone.controller.rest.analytics.Stat;
 import com.github.cunvoas.geoserviceisochrone.controller.rest.analytics.StatsSurfaceJson;
 import com.github.cunvoas.geoserviceisochrone.model.geojson.GeoJsonRoot;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.Cadastre;
