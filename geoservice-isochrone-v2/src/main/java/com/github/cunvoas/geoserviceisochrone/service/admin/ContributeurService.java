@@ -8,6 +8,8 @@ import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.session.SessionInformation;
+import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +37,26 @@ public class ContributeurService {
 
 	@Autowired
 	private EmailSender emailSender;
+
+	@Autowired(required = false)
+	private SessionRegistry sessionRegistry;
+
+	/**
+	 * Expire toutes les sessions HTTP actives du contributeur ciblé.
+	 * @param contributorId identifiant du contributeur
+	 */
+	private void expireUserSessions(Long contributorId) {
+		if (sessionRegistry == null || contributorId == null) {
+			return;
+		}
+		for (Object principal : sessionRegistry.getAllPrincipals()) {
+			if (principal instanceof Contributeur c && contributorId.equals(c.getId())) {
+				for (SessionInformation info : sessionRegistry.getAllSessions(principal, false)) {
+					info.expireNow();
+				}
+			}
+		}
+	}
 	
 	/**
 	 * findAll.
@@ -106,6 +128,7 @@ public class ContributeurService {
 	 */
 	public void delete(Long id) {
 		contributeurRepository.deleteById(id);
+		expireUserSessions(id);
 	}
 
 	/**
@@ -127,6 +150,7 @@ public class ContributeurService {
 	public Contributeur save(Contributeur contributeur, boolean pwdGenNeeded) {
 		boolean newAccount=false;
 		boolean newPassword=false;
+		boolean roleChanged=false;
 		String myPassword="";
 		
 		Contributeur toBeSaved = null;
@@ -203,11 +227,13 @@ public class ContributeurService {
 		toBeSaved.setNom(contributeur.getNom());
 		toBeSaved.setPrenom(contributeur.getPrenom());
 		toBeSaved.setLogin(contributeur.getLogin());
-		if (contributeur.getRole()!=null) {
-			toBeSaved.setRole(contributeur.getRole());
-		} else {
-			toBeSaved.setRole(ContributeurRole.ASSOCIATION_CONSTRIBUTOR);
+		ContributeurRole newRole = contributeur.getRole() != null
+				? contributeur.getRole()
+				: ContributeurRole.ASSOCIATION_CONSTRIBUTOR;
+		if (!newAccount && toBeSaved.getRole() != null && !toBeSaved.getRole().equals(newRole)) {
+			roleChanged = true;
 		}
+		toBeSaved.setRole(newRole);
 		toBeSaved.setEmail(contributeur.getEmail());
 		toBeSaved.setAssociation(contributeur.getAssociation());
 		
@@ -216,6 +242,9 @@ public class ContributeurService {
 		toBeSaved.setIdCommune(contributeur.getIdCommune());
 		
 		toBeSaved = contributeurRepository.save(toBeSaved);
+		if (!newAccount && (roleChanged || newPassword)) {
+			expireUserSessions(toBeSaved.getId());
+		}
 		
 		if (newAccount) {
 			emailSender.sendWelcome(toBeSaved.getEmail(), toBeSaved.getFullName(), toBeSaved.getLogin());

@@ -139,14 +139,14 @@ public class ClientCopernicusNdvi {
     @Value("${application.ndvi.window.fallback1.from:07-01}")
     private String fallback1WindowFrom;
     /** Dernier jour de la fenêtre de secours 1, au format MM-dd (inclus). Vide = pas de secours. */
-    @Value("${application.ndvi.window.fallback2.to:07-06}")
+    @Value("${application.ndvi.window.fallback1.to:07-06}")
     private String fallback1WindowTo;
 
     /** Premier jour de la fenêtre de secours 2, au format MM-dd (inclus). Vide = pas de secours. */
-    @Value("${application.ndvi.window.fallback2.from:07-01}")
+    @Value("${application.ndvi.window.fallback2.from:05-25}")
     private String fallback2WindowFrom;
     /** Dernier jour de la fenêtre de secours 2, au format MM-dd (inclus). Vide = pas de secours. */
-    @Value("${application.ndvi.window.fallback1.to:07-06}")
+    @Value("${application.ndvi.window.fallback2.to:05-31}")
     private String fallback2WindowTo;
 
     /**
@@ -165,13 +165,13 @@ public class ClientCopernicusNdvi {
                 		.build());
         requestFactory.setReadTimeout(Duration.ofMillis(timeoutMs));
         
-        this.restClient = restClientBuilder
+        this.restClient = restClientBuilder.clone()
                 .requestFactory(requestFactory)
                 // quota à l'extérieur : une seule réservation par appel logique, remboursée si non-2XX
                 .requestInterceptor(new MonthlyQuotaInterceptor(quotaService))
                 .requestInterceptor(new RateLimitingInterceptor())
                 .build();
-        this.authClient = restClientBuilder
+        this.authClient = restClientBuilder.clone()
                 .requestFactory(requestFactory)
                 // le token OAuth n'est pas un appel Sentinel Hub : hors quota
                 .build();

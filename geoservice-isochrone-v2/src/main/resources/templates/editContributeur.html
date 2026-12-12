@@ -180,8 +180,16 @@
 
    function resetPwd() {
        if (confirm([[#{contributor.resetPasswpord.text}]])) {
-           sUrl= window.location.protocol + "//" + window.location.host + [[@{/mvc/management/contrib/resetMyPassword}]];
-           document.location.href=sUrl;
+           const form = document.createElement('form');
+           form.method = 'POST';
+           form.action = [[@{/mvc/management/contrib/resetMyPassword}]];
+           const csrfInput = document.createElement('input');
+           csrfInput.type = 'hidden';
+           csrfInput.name = [[${_csrf.parameterName}]];
+           csrfInput.value = [[${_csrf.token}]];
+           form.appendChild(csrfInput);
+           document.body.appendChild(form);
+           form.submit();
        }
    }
    
@@ -210,7 +218,7 @@
 	                	$("#idCommunauteDeCommunes").append("<option value=\"\">&nbsp;</option>");
                         $.each(jsonResp, function(i, val) {
                             $("#idCommunauteDeCommunes").append(
-                                    "<option value=" + val.id + ">" + val.text+ "</option>");
+                                    $('<option>').val(val.id).text(val.text));
                         });
                         $("#idCommune").empty();
 	                    //$('#idCommune').html('<option value="">Sélectionner la communauté de communes en premier.</option>'); 

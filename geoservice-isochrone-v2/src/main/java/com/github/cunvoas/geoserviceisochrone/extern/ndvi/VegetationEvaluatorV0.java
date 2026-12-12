@@ -19,6 +19,7 @@ package com.github.cunvoas.geoserviceisochrone.extern.ndvi;
  *   <li>score sur 100, pénalisé par l'irrégularité quand elle est mesurable.</li>
  * </ol>
  */
+@Deprecated
 public final class VegetationEvaluatorV0 {
 
 	/** Seuil sol nu / bâti quand le SAVI est disponible. */

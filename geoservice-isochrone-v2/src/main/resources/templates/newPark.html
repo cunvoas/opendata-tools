@@ -462,7 +462,7 @@
     const idParkRegex = /[0-9]/g;
     const idParkFound = idPark.match(idParkRegex);
     if (mLng!="" && mLat!="" && idParkFound) {
-    	const txt = document.querySelector('#name').value;
+    	const txt = escapeHtml(document.querySelector('#name').value);
     	const editMarker = L.marker(L.latLng(mLat,mLng), {icon:editEntranceIcon,draggable:false}).addTo(editMap)
     		.bindPopup(txt).openPopup();
     }
@@ -569,9 +569,10 @@
 
         const sUrlEditPark= window.location.protocol + "//" + window.location.host + [[@{/mvc/park/new/check}]]+'?idPark=';
         if (feature.properties.name) {
-        	let parcEdit = "<p>"+feature.properties.name+"</p>";
+        	const safeName = escapeHtml(feature.properties.name);
+        	let parcEdit = "<p>"+safeName+"</p>";
             if (feature.properties.id) {
-                parcEdit= "<p>"+ feature.properties.name + "<br /><a href='"+ sUrlEditPark + feature.properties.id +"' >Edit</a></p>";
+                parcEdit= "<p>"+ safeName + "<br /><a href='"+ sUrlEditPark + encodeURIComponent(feature.properties.id) +"' >Edit</a></p>";
             }
             layer.bindPopup(parcEdit);
         }
@@ -587,7 +588,7 @@
          });
 
         if (feature.properties && feature.properties.nom) {
-           layer.bindPopup(feature.properties.nom);
+           layer.bindPopup(escapeHtml(feature.properties.nom));
         }
     }
     

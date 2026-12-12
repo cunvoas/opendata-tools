@@ -199,7 +199,7 @@ public class ComputeJobRestControler {
 	 * @return nombre de parcs relancés
 	 */
 	@PostMapping("/ndvi/request")
-    @PreAuthorize("hasAnyAuthority('ADMINISTRATOR','ASSO_MANAGER')")
+    @PreAuthorize("hasAuthority('ADMINISTRATOR')")
 	public ResponseEntity<ComputeJobResponse> requestNdvi(@RequestBody ComputeJobRequest req) {
 		if (!tokenManagement.isTokenValid(req.getToken())) {
 			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);

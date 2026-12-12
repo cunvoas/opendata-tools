@@ -23,7 +23,7 @@ public interface CityRepository extends JpaRepository<City, Long>{
 	 * @param distanceM distance in meters
 	 * @return list of City 
 	 */
-	@Query(value="SELECT * from city where ST_Distance(coordinate, :p) < :distanceM order by ST_Distance(coordinate, :p) asc", nativeQuery = true)
+	@Query(value="SELECT * FROM city WHERE ST_DWithin(coordinate::geography, CAST(:p AS geography), :distanceM) ORDER BY ST_Distance(coordinate::geography, CAST(:p AS geography)) ASC LIMIT 50", nativeQuery = true)
 	List<City> findNearWithinDistance(@Param("p")Point p, @Param("distanceM")double distanceM);
 	
 	/**

@@ -23,6 +23,7 @@ import com.github.cunvoas.geoserviceisochrone.model.admin.Contributeur;
 import com.github.cunvoas.geoserviceisochrone.model.admin.ContributeurRole;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.CommunauteCommune;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.Region;
+import com.github.cunvoas.geoserviceisochrone.service.admin.AccessScopeService;
 import com.github.cunvoas.geoserviceisochrone.service.admin.CommunauteCommuneService;
 import com.github.cunvoas.geoserviceisochrone.service.compute.BatchJobService;
 import com.github.cunvoas.geoserviceisochrone.service.entrance.ServiceReadReferences;
@@ -43,6 +44,7 @@ public class CommunauteCommuneControler {
 	private final TokenManagement tokenManagement;
 	private final ApplicationBusinessProperties applicationBusinessProperties;
 	private final BatchJobService batchJobService;
+	private final AccessScopeService accessScopeService;
 
 	/**
 	 * Constructeur d'injection du contrôleur des communautés de communes.
@@ -51,18 +53,21 @@ public class CommunauteCommuneControler {
 	 * @param tokenManagement gestionnaire de jetons
 	 * @param applicationBusinessProperties propriétés métier (millésimes)
 	 * @param batchJobService service des calculs, pour l'état de publication
+	 * @param accessScopeService service de portée d'accès EPCI
 	 */
 	@Autowired
 	public CommunauteCommuneControler(CommunauteCommuneService communauteCommuneService, 
 			ServiceReadReferences serviceReadReferences, 
 			TokenManagement tokenManagement,
 			ApplicationBusinessProperties applicationBusinessProperties,
-			BatchJobService batchJobService) {
+			BatchJobService batchJobService,
+			AccessScopeService accessScopeService) {
 		this.communauteCommuneService = communauteCommuneService;
 		this.serviceReadReferences = serviceReadReferences;
 		this.tokenManagement = tokenManagement;
 		this.applicationBusinessProperties = applicationBusinessProperties;
 		this.batchJobService = batchJobService;
+		this.accessScopeService = accessScopeService;
 	}
 
 	/**
@@ -199,8 +204,10 @@ public class CommunauteCommuneControler {
 		boolean granted = false;
 		if (ContributeurRole.ADMINISTRATOR.equals(contrib.getRole())) {
 			granted = true;
-		} else if (ContributeurRole.ASSOCIATION_MANAGER.equals(contrib.getRole())) {
-			// Les gestionnaires d'association peuvent également modifier (à affiner selon les besoins)
+		} else if (ContributeurRole.ASSOCIATION_MANAGER.equals(contrib.getRole())
+				&& comm2co != null
+				&& comm2co.getId() != null
+				&& accessScopeService.canAccessEpci(contrib, comm2co.getId())) {
 			granted = true;
 		}
 		

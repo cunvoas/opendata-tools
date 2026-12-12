@@ -45,14 +45,14 @@ Racine parente englobant les sous-projets et outillages pour la construction et 
 
 | Couche | Technologie |
 |---|---|
-| Backend | Java 21, Spring Boot 4, Hibernate 7, Jackson 3 |
+| Backend | Java 21, Spring Boot 4, Hibernate 7, Jackson 3, Thymeleaf, Leaflet, Luciole |
 | Base de données | PostgreSQL + PostGIS |
-| Frontend | Vue 3, Vite, Leaflet, Tailwind CSS |
+| Frontend | Vue 3, Vite, Leaflet, Tailwind CSS, Luciole |
 | Géomatique | IGN API, OpenStreetMap, LocationTech JTS |
-| Infrastructure | Docker (multi-images), Reverse Proxy |
-| CI/Qualité | Codacy, DeepSource, Snyk, GitHub Advanced Security |
+| Infrastructure | Docker (multi-images), Reverse Proxy; Crowdsec |
+| CI/Qualité | Codacy (trial), DeepSource, Snyk, GitHub Advanced Security |
 
 ## Versions
 
-Le projet est en **V2.1.7** — voir [CHANGELOG](./CHANGELOG.md).
+Le projet est en **V2.1.8** — voir [CHANGELOG](./CHANGELOG.md).
 
