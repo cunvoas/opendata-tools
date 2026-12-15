@@ -464,5 +464,5 @@ Scenario 09.2 : préservation du code existant de VegetationEvaluator
 | Base code | repo `cunvoas/opendata-tools`, branche `feat/vege3` @ `60de178` (`geoservice-isochrone-v2` + front `geoservice-map-vue3`) |
 | Feature flipping | `application.business.geopf.lidar` (`false` par défaut) |
 | Décisions ouvertes (raffinement) | D01.2 (format raster WMS-R et plafonnement grille), D03.1 (traitement hauteurs négatives résiduelles), D05.1 (paramètres d'exécution batch), D06.1 (rampe colorimétrique MNH) |
-| Documents liés | `ndvi-par-parc-park-area-computed-framing.md`, `ndvi-parc-restitution-framing.md`, `recuperation-ndvi-parc-framing.md`, `evaluation-vegetale-framing.md` |
+| Documents liés | `../ndvi-par-parc-park-area-computed-framing.md`, `ndvi-parc-restitution-framing.md`, `recuperation-ndvi-parc-framing.md`, `evaluation-vegetale-framing.md` |
 | Version | 1.0 |

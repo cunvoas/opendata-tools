@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Suivi batch LiDAR</title>
+</head>
+<body>
+<h1>Suivi du batch LiDAR MNH</h1>
+<p th:if="${!batchEnabled}">Batch désactivé (feature flipping à false).</p>
+<table border="1" cellpadding="4">
+  <thead>
+    <tr>
+      <th scope="col">À traiter</th>
+      <th scope="col">En cours</th>
+      <th scope="col">Traités</th>
+      <th scope="col">En erreur</th>
+      <th scope="col">Non couverts</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td th:text="${stats.toProcess}"></td>
+      <td th:text="${stats.inProcess}"></td>
+      <td th:text="${stats.processed}"></td>
+      <td th:text="${stats.inError}"></td>
+      <td th:text="${stats.notCovered}"></td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>

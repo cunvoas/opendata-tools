@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Suivi batch bâti</title>
+</head>
+<body>
+<h1>Suivi du batch bâti</h1>
+<p th:if="${!batchEnabled}">Batch désactivé (feature flipping à false).</p>
+<table border="1" cellpadding="4">
+  <thead>
+    <tr>
+      <th scope="col">Lot</th>
+      <th scope="col">Source</th>
+      <th scope="col">À traiter</th>
+      <th scope="col">En cours</th>
+      <th scope="col">Traités</th>
+      <th scope="col">En erreur</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr th:each="s : ${stats}">
+      <td th:text="${s.lot}"></td>
+      <td th:text="${s.source}"></td>
+      <td th:text="${s.toProcess}"></td>
+      <td th:text="${s.inProcess}"></td>
+      <td th:text="${s.processed}"></td>
+      <td th:text="${s.inError}"></td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>

@@ -34,7 +34,7 @@
 
 | # | Hors périmètre | Raison |
 |---|---|---|
-| OOS1 | Surcouche raster front (epic 1) | Déjà cadrée dans `recuperation-ndvi-parc-framing.md` |
+| OOS1 | Surcouche raster front (epic 1) | Déjà cadrée dans `vegetalisation/recuperation-ndvi-parc-framing.md` |
 | OOS2 | Calque EVI | La demande porte sur l'indice NDVI ; l'EVI reste un candidat d'évolution future |
 | OOS3 | Reventilation automatique des observations sur les années | L'historique est conservé pour le permettre, mais la règle d'affectation reste un post-traitement hors périmètre |
 | OOS4 | Exposition front/dashboards de l'indice | Rendu expressement « colonne seule » par le PO |
@@ -333,5 +333,5 @@ Scenario 05.2 : reventilation post-traitement
 | Date | 2026-11-08 |
 | Base code | repo `cunvoas/opendata-tools`, branche `feat/ndvi-front` @ `36fd155` · backend `geoservice-isochrone-v2` concerné |
 | Décisions ouvertes | Aucune (D01.1–D07 renseignées) |
-| Epic lié (valeur générée) | `recuperation-ndvi-parc-framing.md` (fournisseur Sentinel Hub, front overlay) |
+| Epic lié (valeur générée) | `vegetalisation/recuperation-ndvi-parc-framing.md` (fournisseur Sentinel Hub, front overlay) |
 | Version | 1.3 |
