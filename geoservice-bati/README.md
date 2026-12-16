@@ -16,6 +16,14 @@ Voir le cadrage : `../framing-documents/bati/bati-height-bdnb-osm-framing.md`.
 mvn spring-boot:run -Dspring-boot.run.profiles=lan
 ```
 
+En Docker (dev, avec PostgreSQL/PostGIS partagé) :
+
+```bash
+docker compose -f ../docker/dev/docker-compose.yml up --build
+# ou seulement cette app :
+docker compose -f ../docker/dev/docker-compose.yml up --build geoservice-bati
+```
+
 Variables utiles :
 
 | Variable | Rôle | Défaut |

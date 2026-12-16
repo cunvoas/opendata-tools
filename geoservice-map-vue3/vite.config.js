@@ -142,8 +142,11 @@ export default defineConfig({
     cors: {
       origin: false,
     },
-    // VITE_DEV_PROXY=true (test.sh) : /isochrone est redirigé vers le backend local, sans CORS
-    proxy: process.env.VITE_DEV_PROXY === 'true' ? { '/isochrone': 'http://localhost:8980' } : undefined,
+    // VITE_DEV_PROXY=true (test.sh / Docker) : /isochrone est redirigé vers le backend, sans CORS
+    // VITE_DEV_PROXY_TARGET permet de cibler le service Docker (http://geoservice-isochrone:8980).
+    proxy: process.env.VITE_DEV_PROXY === 'true'
+      ? { '/isochrone': process.env.VITE_DEV_PROXY_TARGET || 'http://localhost:8980' }
+      : undefined,
 
     //middlewareMode: "html"
   },

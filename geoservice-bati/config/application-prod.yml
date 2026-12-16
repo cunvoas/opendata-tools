@@ -1,0 +1,108 @@
+# ============================================================================
+# Profil PROD de geoservice-bati (actif avec --spring.profiles.active=prod).
+# Fichier externe chargé depuis ./config/ (hors image) ; il surcharge
+# src/main/resources/application.yml. Aucune valeur secrète en clair :
+# tous les secrets sont des variables d'environnement obligatoires (${...}).
+# Voir config/README.md pour le déploiement et la checklist sécurité.
+# ============================================================================
+server:
+  # Port HTTP exposé en production.
+  port: ${APP_PORT:8981}
+  # Arrêt propre avec marge de grâce.
+  shutdown: graceful
+  shutdown.grace-period: 60s
+
+spring:
+  application:
+    name: geoservice-bati
+  lifecycle:
+    timeout-per-shutdown-phase: 55s
+  # Base PostgreSQL partagée : schéma dédié bati. Connexion fournie par l'hôte.
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      poolName: batiDbPool
+      connection-test-query: SELECT 1
+      minimum-idle: 2
+      maximum-pool-size: 10
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-timeout: 30000
+  # JPA : aucune modification de schéma au runtime (Flyway est la seule source).
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    generate-ddl: false
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        default_schema: bati
+  # Migrations Flyway du seul schéma bati (requiert spring-boot-starter-flyway).
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    default-schema: bati
+    schemas: bati
+    create-schemas: true
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    out-of-order: false
+    clean-disabled: true
+    table: flyway_schema_history
+  task:
+    scheduling:
+      pool.size: 1
+      shutdown.await-termination: true
+      shutdown.await-termination-period: 50s
+
+# Supervision minimale en production (pas d'endpoints sensibles exposés).
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+application:
+  bati:
+    # Batch : à activer explicitement par environnement (BATI_BATCH_ENABLED=true).
+    batch:
+      enabled: ${BATI_BATCH_ENABLED:false}
+      delay-seconds: ${BATI_BATCH_DELAY_SECONDS:300}
+      initial-delay-seconds: ${BATI_BATCH_INITIAL_DELAY_SECONDS:60}
+      page-size: ${BATI_BATCH_PAGE_SIZE:10}
+      recycle-in-process-hours: ${BATI_RECYCLE_IN_PROCESS_HOURS:8}
+      recycle-error-hours: ${BATI_RECYCLE_ERROR_HOURS:24}
+    # Arbitrage des hauteurs : décision PO D07.1 (BDNB ou OSM).
+    height:
+      precedence: ${BATI_HEIGHT_PRECEDENCE:BDNB}
+      heuristic-meters-per-level: ${BATI_HEURISTIC_METERS_PER_LEVEL:3.0}
+    # Acquisition Overpass OSM (zones bornées).
+    osm:
+      url: ${OVERPASS_URL:https://overpass-api.de/api/interpreter}
+      timeout-seconds: ${OVERPASS_TIMEOUT_SECONDS:180}
+      request-timeout-ms: ${OVERPASS_REQUEST_TIMEOUT_MS:300000}
+      batch-size: ${BATI_OSM_BATCH_SIZE:500}
+    # Restriction réseau LAN active en production.
+    lan:
+      enabled: ${BATI_LAN_ENABLED:true}
+      allowed-cidrs: ${BATI_LAN_ALLOWED_CIDRS:127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+    # Sécurité des API batch : jeton HMAC obligatoire.
+    security:
+      token:
+        secret: ${BATI_TOKEN_SECRET}
+        expiration-ms: ${BATI_TOKEN_EXPIRATION_MS:900000}
+  # Compte administrateur obligatoire, injecté par l'environnement.
+  security:
+    admin:
+      username: ${BATI_ADMIN_USER}
+      password: ${BATI_ADMIN_PASSWORD}

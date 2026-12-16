@@ -49,7 +49,7 @@ public class SecurityConfig {
         return new InMemoryUserDetailsManager(
                 User.withUsername(username)
                         .password(encoder.encode(password))
-                        .roles("ADMINISTRATOR")
+                        .authorities("ADMINISTRATOR")
                         .build());
     }
 
@@ -69,7 +69,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/**").permitAll()
                 .anyRequest().authenticated())
             .httpBasic(basic -> {})
-            .formLogin(form -> {});
+            .formLogin(form -> form.defaultSuccessUrl("/admin/progress", true));
         return http.build();
     }
 

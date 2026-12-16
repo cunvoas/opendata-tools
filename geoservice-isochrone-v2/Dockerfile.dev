@@ -1,0 +1,15 @@
+# Image de dev pour geoservice-isochrone-v2 : build multi-étapes Maven, sans secrets.
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /workspace
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+RUN mvn -B -q -DskipTests package
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+RUN groupadd --system isochrone && useradd --system --gid isochrone --home-dir /app isochrone
+COPY --from=build /workspace/target/geoservice-isochrone-*.jar /app/app.jar
+USER isochrone
+EXPOSE 8980
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

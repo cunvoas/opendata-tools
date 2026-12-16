@@ -22,6 +22,16 @@ public class LidarProgressControler {
     private final LidarProperties properties;
 
     /**
+     * Redirige la racine vers l'écran de suivi (évite une 404 après login).
+     *
+     * @return redirection vers /admin/progress
+     */
+    @GetMapping("/")
+    public String home() {
+        return "redirect:/admin/progress";
+    }
+
+    /**
      * Affiche l'écran d'avancement du batch LiDAR (cinq compteurs dont non couverts).
      *
      * @param model modèle Thymeleaf

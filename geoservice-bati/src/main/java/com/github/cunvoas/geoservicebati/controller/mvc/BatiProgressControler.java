@@ -24,6 +24,16 @@ public class BatiProgressControler {
     private final BatiProperties properties;
 
     /**
+     * Redirige la racine vers l'écran de suivi (évite une 404 après login).
+     *
+     * @return redirection vers /admin/progress
+     */
+    @GetMapping("/")
+    public String home() {
+        return "redirect:/admin/progress";
+    }
+
+    /**
      * Affiche l'écran d'avancement des jobs bâti par lot et source.
      *
      * @param model modèle Thymeleaf

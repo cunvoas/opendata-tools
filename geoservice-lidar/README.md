@@ -19,6 +19,14 @@ Cadrage : `../framing-documents/lidar/geoservice-lidar-app-framing.md`.
 mvn spring-boot:run -Dspring-boot.run.profiles=lan
 ```
 
+En Docker (dev, avec PostgreSQL/PostGIS partagé) :
+
+```bash
+docker compose -f ../docker/dev/docker-compose.yml up --build
+# ou seulement cette app :
+docker compose -f ../docker/dev/docker-compose.yml up --build geoservice-lidar
+```
+
 | Variable | Rôle | Défaut |
 |---|---|---|
 | `APP_PORT` | port HTTP | `8982` |

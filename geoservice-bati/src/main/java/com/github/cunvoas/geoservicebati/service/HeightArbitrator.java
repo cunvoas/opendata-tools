@@ -3,6 +3,7 @@ package com.github.cunvoas.geoservicebati.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.github.cunvoas.geoservicebati.config.BatiProperties;
@@ -24,6 +25,7 @@ public class HeightArbitrator {
      *
      * @param properties propriétés de hauteur (précédence et coefficient heuristique)
      */
+    @Autowired
     public HeightArbitrator(BatiProperties properties) {
         this.precedence = "OSM".equalsIgnoreCase(properties.getHeight().getPrecedence())
                 ? HeightSourceEnum.OSM : HeightSourceEnum.BDNB;
