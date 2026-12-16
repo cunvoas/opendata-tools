@@ -29,6 +29,9 @@ import com.github.cunvoas.geoservicelidar.repo.LidarResultRepository;
 import com.github.cunvoas.geoservicelidar.repo.ReferentielRepository;
 import com.github.cunvoas.geoservicelidar.repo.ReferentielRepository.ParkGeometry;
 
+/**
+ * Tests du batch LiDAR : flipping, idempotence, NOT_COVERED et transitions de statut.
+ */
 @ExtendWith(MockitoExtension.class)
 class LidarBatchJobServiceTest {
 
@@ -46,6 +49,9 @@ class LidarBatchJobServiceTest {
 
     private static final String POLYGON = "POLYGON((0 0, 1 0, 1 1, 0 1, 0 0))";
 
+    /**
+     * Prépare le service avec des dépendances mockées et le batch activé.
+     */
     @BeforeEach
     void setUp() {
         properties = new LidarProperties();
@@ -54,6 +60,9 @@ class LidarBatchJobServiceTest {
                 referentielRepository, clientIgnLidar, properties);
     }
 
+    /**
+     * Batch désactivé : aucune demande n'est acceptée.
+     */
     @Test
     void disabledBatchRefusesRequest() {
         properties.getBatch().setEnabled(false);
@@ -61,6 +70,9 @@ class LidarBatchJobServiceTest {
         verify(jobRepository, never()).save(any());
     }
 
+    /**
+     * Un job déjà en attente n'est pas dupliqué.
+     */
     @Test
     void duplicateToProcessIsIdempotent() {
         LidarJob existing = new LidarJob();
@@ -71,6 +83,9 @@ class LidarBatchJobServiceTest {
         verify(jobRepository, never()).save(any());
     }
 
+    /**
+     * Un parc absent du référentiel passe en erreur technique.
+     */
     @Test
     void missingParkBecomesInError() {
         LidarJob job = job(1L);
@@ -79,6 +94,9 @@ class LidarBatchJobServiceTest {
         assertEquals(LidarJobStatusEnum.IN_ERROR, job.getStatus());
     }
 
+    /**
+     * Sans couverture IGN, le job passe NOT_COVERED et aucune mesure n'est enregistrée.
+     */
     @Test
     void nonPolygonalContourBecomesNotCoveredWithoutIgnCall() {
         LidarJob job = job(2L);
@@ -91,6 +109,9 @@ class LidarBatchJobServiceTest {
         verify(resultRepository, never()).save(any(), any(), any(), any(), any());
     }
 
+    /**
+     * Un parc couvert enregistre la mesure et passe PROCESSED.
+     */
     @Test
     void coveredParkStoresResultAndBecomesProcessed() {
         LidarJob job = job(3L);
@@ -107,6 +128,9 @@ class LidarBatchJobServiceTest {
         verify(resultRepository).save(eq(3L), eq(11L), eq("75056"), any(), eq(stats));
     }
 
+    /**
+     * Un job NOT_COVERED n'est pas remis en file par une demande non forcée.
+     */
     @Test
     void notCoveredJobNotRequeuedByRecycle() {
         // Le statut NOT_COVERED n'est pas sélectionné par findByStatusOrderByDemandAsc(TO_PROCESS)

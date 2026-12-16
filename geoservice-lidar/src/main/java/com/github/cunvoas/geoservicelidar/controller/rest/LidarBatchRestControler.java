@@ -33,6 +33,14 @@ public class LidarBatchRestControler {
     private final LidarBatchJobService batchJobService;
     private final ReferentielRepository referentielRepository;
 
+    /**
+     * Dépose une demande de calcul LiDAR pour un périmètre unique (parc, ville ou EPCI).
+     * Contrôle le feature flipping, le jeton, l'unicité du périmètre et son existence dans
+     * le référentiel isochrone lu en lecture seule.
+     *
+     * @param req demande (jeton, périmètre, année facultative, forçage)
+     * @return 202 avec le nombre de parcs mis en file, 400, 401, 403 ou 404 selon le cas
+     */
     @PostMapping("/request")
     @PreAuthorize("hasAuthority('ADMINISTRATOR')")
     public ResponseEntity<BatchResponse> request(@RequestBody BatchRequest req) {
@@ -79,16 +87,36 @@ public class LidarBatchRestControler {
         return new ResponseEntity<>(new BatchResponse(queued), HttpStatus.ACCEPTED);
     }
 
+    /**
+     * Compteurs d'avancement du batch LiDAR.
+     *
+     * @return compteurs par statut (dont non couverts)
+     */
     @GetMapping("/progress")
     @PreAuthorize("hasAuthority('ADMINISTRATOR')")
     public ProgressStat progress() {
         return batchJobService.progress();
     }
 
+    /**
+     * Corps de demande de calcul LiDAR (un seul périmètre parmi parc, ville, EPCI).
+     *
+     * @param token jeton anti-rejeu signé
+     * @param parkId identifiant de la zone de parc
+     * @param cityId identifiant de ville
+     * @param com2coId identifiant d'EPCI
+     * @param annee année de référence facultative
+     * @param force relance forcée
+     */
     public record BatchRequest(String token, Long parkId, Long cityId, Long com2coId, Integer annee,
             boolean force) {
     }
 
+    /**
+     * Réponse de dépôt de batch.
+     *
+     * @param parksQueued nombre de parcs effectivement mis en file
+     */
     public record BatchResponse(int parksQueued) {
     }
 }

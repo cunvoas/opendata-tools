@@ -14,8 +14,14 @@ import org.locationtech.jts.io.WKTReader;
 
 import com.github.cunvoas.geoservicelidar.extern.LidarZonalAggregator.GridSpec;
 
+/**
+ * Tests de l'agrégation zonale BIL : NoData, négatifs résiduels, tranches et plafond de grille.
+ */
 class LidarZonalAggregatorTest {
 
+    /**
+     * Les pixels valides sont agrégés, NoData exclu et négatifs résiduels bornés à 0 m.
+     */
     @Test
     void aggregatesValidPixelsAndExcludesNoDataAndBoundsNegatives() throws Exception {
         GridSpec grid = new GridSpec(0, 0, 2, 2, 2, 2, 1.0);
@@ -42,6 +48,9 @@ class LidarZonalAggregatorTest {
         assertFalse(s.buildingMasked());
     }
 
+    /**
+     * Une grille sans pixel valide retourne NOT_COVERED.
+     */
     @Test
     void returnsNotCoveredWhenNoValidPixel() throws Exception {
         GridSpec grid = new GridSpec(0, 0, 1, 1, 1, 1, 1.0);
@@ -56,6 +65,9 @@ class LidarZonalAggregatorTest {
         assertFalse(outcome.isCovered());
     }
 
+    /**
+     * La grille générée respecte la dimension maximale demandée.
+     */
     @Test
     void gridSpecCapsDimension() throws Exception {
         Geometry polygon = new WKTReader().read("POLYGON((0 0, 1000 0, 1000 1000, 0 1000, 0 0))");

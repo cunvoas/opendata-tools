@@ -39,6 +39,10 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
+/**
+ * Définitions de steps Gherkin pour le batch LiDAR MNH, branchées sur les services et
+ * contrôleurs réels avec des dépendances mockées (aucune base requise).
+ */
 public class LidarSteps {
 
     private static final String POLYGON = "POLYGON((0 0, 1 0, 1 1, 0 1, 0 0))";
@@ -59,6 +63,9 @@ public class LidarSteps {
     private LidarJob job;
     private ResponseEntity<ParkLidarResponse> readResponse;
 
+    /**
+     * Initialise un contexte isolé par scénario (mocks et services réels).
+     */
     @Before
     public void setUp() {
         properties = new LidarProperties();

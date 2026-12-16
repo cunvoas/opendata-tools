@@ -33,6 +33,11 @@ public class BatiReadController {
 
     /**
      * Bâtiments d'un lot avec hauteur, niveaux, source et horodatage.
+     * Distingue un lot non chargé ({@code loaded=false}) d'un lot chargé sans hauteur.
+     *
+     * @param lot lot géographique (obligatoire)
+     * @param millesime millésime facultatif (4 chiffres)
+     * @return 200 avec les bâtiments, 400 si paramètre invalide, 404 si lot inconnu
      */
     @GetMapping("/buildings")
     public ResponseEntity<ReadResponse> buildings(
@@ -57,16 +62,43 @@ public class BatiReadController {
         return ResponseEntity.ok(new ReadResponse(lot, millesime, true, views.size(), views));
     }
 
+    /**
+     * Convertit une ligne SQL de bâtiment en vue API.
+     *
+     * @param row ligne de bâti
+     * @return vue sérialisable
+     */
     private static BuildingView toView(BuildingRow row) {
         return new BuildingView(row.id(), row.source(), row.idSource(), row.millesime(),
                 row.heightM(), row.levels(), row.heightSource(),
                 row.importedAt() == null ? null : row.importedAt().toInstant().toString());
     }
 
+    /**
+     * Réponse de lecture des bâtiments d'un lot.
+     *
+     * @param lot lot demandé
+     * @param millesime millésime demandé (facultatif)
+     * @param loaded vrai si au moins un bâtiment est chargé pour le lot
+     * @param count nombre de bâtiments retournés
+     * @param buildings liste des bâtiments
+     */
     public record ReadResponse(String lot, String millesime, boolean loaded, int count,
             List<BuildingView> buildings) {
     }
 
+    /**
+     * Vue d'un bâtiment avec sa hauteur et sa provenance.
+     *
+     * @param id identifiant technique
+     * @param source source d'origine
+     * @param idSource identifiant dans la source
+     * @param millesime millésime de chargement
+     * @param heightM hauteur arbitrée (nullable)
+     * @param levels nombre de niveaux (nullable)
+     * @param heightSource provenance de la hauteur
+     * @param importedAt date d'import ISO-8601
+     */
     public record BuildingView(Long id, String source, String idSource, String millesime,
             BigDecimal heightM, Integer levels, String heightSource, String importedAt) {
     }

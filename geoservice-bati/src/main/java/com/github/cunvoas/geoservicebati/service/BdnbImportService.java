@@ -59,6 +59,9 @@ public class BdnbImportService {
 
     /**
      * Charge le fichier GeoJSON BDNB du lot depuis le répertoire configuré.
+     *
+     * @param lot lot géographique (nom du fichier {@code <lot>.geojson})
+     * @param millesime millésime à associer aux lignes
      * @return nombre de lignes chargées
      */
     public int importLot(String lot, String millesime) {
@@ -73,7 +76,12 @@ public class BdnbImportService {
     }
 
     /**
-     * Charge un fichier GeoJSON (1 ligne = 1 objet) vers le staging par COPY puis conversion.
+     * Charge un fichier GeoJSON (1 ligne = 1 objet) vers le staging par COPY puis conversion
+     * par {@code INSERT … SELECT}, avec analyse et réindexation en fin de transaction.
+     *
+     * @param lot lot géographique
+     * @param millesime millésime à associer aux lignes
+     * @param file fichier source lisible
      * @return nombre de lignes de la table staging converties
      */
     public int importFile(String lot, String millesime, Path file) {

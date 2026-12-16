@@ -22,6 +22,12 @@ public class TerritoireRepository {
     /**
      * Indique si le lot (FR ou code département) existe dans le référentiel territorial lu.
      */
+    /**
+     * Vérifie qu'un lot géographique existe dans le référentiel territorial lu en lecture seule.
+     *
+     * @param lot lot {@code FR} ou code département
+     * @return vrai si le lot est connu (FR toujours vrai), faux si absent ou référentiel illisible
+     */
     public boolean existsLot(String lot) {
         if ("FR".equals(lot)) {
             return true;
@@ -39,6 +45,12 @@ public class TerritoireRepository {
 
     /**
      * Départements couverts par le lot (lot FR = tous les départements présents dans public.city).
+     */
+    /**
+     * Départements couverts par le lot demandé.
+     *
+     * @param lot lot {@code FR} (tous les départements du référentiel) ou code département
+     * @return liste de codes département
      */
     public List<String> findDepartments(String lot) {
         if (!"FR".equals(lot)) {

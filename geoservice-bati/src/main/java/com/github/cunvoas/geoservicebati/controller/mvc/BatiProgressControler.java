@@ -23,6 +23,12 @@ public class BatiProgressControler {
     private final BatiBatchJobService batchJobService;
     private final BatiProperties properties;
 
+    /**
+     * Affiche l'écran d'avancement des jobs bâti par lot et source.
+     *
+     * @param model modèle Thymeleaf
+     * @return nom de la vue
+     */
     @GetMapping("/admin/progress")
     @PreAuthorize("hasAuthority('ADMINISTRATOR')")
     public String progress(Model model) {

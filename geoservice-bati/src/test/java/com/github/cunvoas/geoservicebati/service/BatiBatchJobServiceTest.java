@@ -22,6 +22,9 @@ import com.github.cunvoas.geoservicebati.model.BatiJobStatusEnum;
 import com.github.cunvoas.geoservicebati.model.BatiSourceEnum;
 import com.github.cunvoas.geoservicebati.repo.BatiJobRepository;
 
+/**
+ * Tests du batch bâti : flipping, idempotence, relance forcée et statuts de traitement.
+ */
 @ExtendWith(MockitoExtension.class)
 class BatiBatchJobServiceTest {
 
@@ -35,6 +38,9 @@ class BatiBatchJobServiceTest {
     private BatiProperties properties;
     private BatiBatchJobService service;
 
+    /**
+     * Prépare le service avec des dépendances mockées et le batch activé.
+     */
     @BeforeEach
     void setUp() {
         properties = new BatiProperties();
@@ -42,6 +48,9 @@ class BatiBatchJobServiceTest {
         service = new BatiBatchJobService(jobRepository, properties, bdnbImportService, osmAcquisitionService);
     }
 
+    /**
+     * Batch désactivé : aucune demande n'est acceptée.
+     */
     @Test
     void disabledBatchRefusesRequest() {
         properties.getBatch().setEnabled(false);
@@ -49,6 +58,9 @@ class BatiBatchJobServiceTest {
         verify(jobRepository, never()).save(any());
     }
 
+    /**
+     * Un job déjà en attente n'est pas dupliqué sans forçage.
+     */
     @Test
     void duplicateToProcessIsIdempotent() {
         BatiJob existing = new BatiJob();
@@ -60,6 +72,9 @@ class BatiBatchJobServiceTest {
         verify(jobRepository, never()).save(any());
     }
 
+    /**
+     * Le forçage remet un job existant en file avec le flag force.
+     */
     @Test
     void forceRequeuesExistingJob() {
         BatiJob existing = new BatiJob();
@@ -73,6 +88,9 @@ class BatiBatchJobServiceTest {
         verify(jobRepository).save(existing);
     }
 
+    /**
+     * Un job traité avec succès passe PROCESSED.
+     */
     @Test
     void successfulJobBecomesProcessed() {
         BatiJob job = new BatiJob();
@@ -85,6 +103,9 @@ class BatiBatchJobServiceTest {
         verify(bdnbImportService).importLot("75", "2026");
     }
 
+    /**
+     * Un job en échec passe IN_ERROR avec le message d'erreur tronqué.
+     */
     @Test
     void failingJobBecomesInErrorWithMessage() {
         BatiJob job = new BatiJob();

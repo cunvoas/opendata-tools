@@ -20,6 +20,12 @@ public class LidarResultRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
+    /**
+     * Indique si une mesure existe déjà pour un parc.
+     *
+     * @param parkAreaId identifiant de la zone de parc
+     * @return vrai si au moins une mesure est enregistrée
+     */
     public boolean existsByParkAreaId(Long parkAreaId) {
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM lidar.lidar_result WHERE park_area_id = ?",
@@ -27,6 +33,15 @@ public class LidarResultRepository {
         return count != null && count > 0;
     }
 
+    /**
+     * Enregistre une mesure MNH agrégée pour un parc.
+     *
+     * @param parkAreaId identifiant de la zone de parc
+     * @param parcEtJardinId identifiant du parc métier
+     * @param inseeCode code INSEE de la commune
+     * @param requestedAt date de calcul
+     * @param s statistiques MNH et métadonnées de mission
+     */
     public void save(Long parkAreaId, Long parcEtJardinId, String inseeCode, Date requestedAt,
             LidarMnhStatistics s) {
         jdbcTemplate.update(
@@ -44,6 +59,12 @@ public class LidarResultRepository {
                 s.buildingMasked());
     }
 
+    /**
+     * Lit la mesure la plus récente d'un parc.
+     *
+     * @param parkAreaId identifiant de la zone de parc
+     * @return mesure ou null si aucune
+     */
     public ResultRow findLatestByParkAreaId(Long parkAreaId) {
         List<ResultRow> rows = jdbcTemplate.query(
                 "SELECT park_area_id, parc_et_jardin_id, cadastre_id, requested_at, mission_code,"
@@ -76,6 +97,30 @@ public class LidarResultRepository {
         return rows.isEmpty() ? null : rows.get(0);
     }
 
+    /**
+     * Mesure LiDAR persistée, exposée par l'API de lecture.
+     *
+     * @param parkAreaId identifiant de la zone de parc
+     * @param parcEtJardinId identifiant du parc métier
+     * @param cadastreId code INSEE de la commune
+     * @param requestedAt date de calcul
+     * @param missionCode code mission IGN
+     * @param acquisitionStartDate début d'acquisition du vol
+     * @param acquisitionEndDate fin d'acquisition du vol
+     * @param sensor capteur LiDAR déclaré
+     * @param resolutionM résolution effective de la grille
+     * @param sampleCount nombre de pixels valides
+     * @param mnhMean hauteur moyenne (m)
+     * @param mnhMin hauteur minimale (m)
+     * @param mnhMax hauteur maximale (m)
+     * @param mnhStddev écart-type des hauteurs (m)
+     * @param pctUnder05 pourcentage &lt; 0,5 m
+     * @param pct05To2 pourcentage 0,5–2 m
+     * @param pct2To5 pourcentage 2–5 m
+     * @param pct5To15 pourcentage 5–15 m
+     * @param pctAbove15 pourcentage &ge; 15 m
+     * @param buildingMasked indicateur de masquage bâti
+     */
     public record ResultRow(Long parkAreaId, Long parcEtJardinId, String cadastreId, Date requestedAt,
             String missionCode, Date acquisitionStartDate, Date acquisitionEndDate, String sensor,
             BigDecimal resolutionM, Integer sampleCount, BigDecimal mnhMean, BigDecimal mnhMin,

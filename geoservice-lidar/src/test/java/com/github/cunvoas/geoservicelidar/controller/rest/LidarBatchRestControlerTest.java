@@ -18,6 +18,9 @@ import com.github.cunvoas.geoservicelidar.controller.rest.LidarBatchRestControle
 import com.github.cunvoas.geoservicelidar.repo.ReferentielRepository;
 import com.github.cunvoas.geoservicelidar.service.LidarBatchJobService;
 
+/**
+ * Tests de garde de l'API batch LiDAR : flipping, jeton, périmètre, référentiel et acceptation.
+ */
 class LidarBatchRestControlerTest {
 
     private LidarProperties properties;
@@ -26,6 +29,9 @@ class LidarBatchRestControlerTest {
     private ReferentielRepository referentielRepository;
     private LidarBatchRestControler controller;
 
+    /**
+     * Prépare le contrôleur avec des collaborateurs mockés et le batch activé.
+     */
     @BeforeEach
     void setUp() {
         properties = new LidarProperties();
@@ -37,6 +43,9 @@ class LidarBatchRestControlerTest {
                 referentielRepository);
     }
 
+    /**
+     * Le flipping désactivé refuse la demande avec 403.
+     */
     @Test
     void disabledFlippingReturns403() {
         properties.getBatch().setEnabled(false);
@@ -44,6 +53,9 @@ class LidarBatchRestControlerTest {
                 controller.request(new BatchRequest("t", 1L, null, null, null, false)).getStatusCode());
     }
 
+    /**
+     * Un jeton invalide retourne 401.
+     */
     @Test
     void invalidTokenReturns401() {
         when(tokenManagement.isTokenValid("bad")).thenReturn(false);
@@ -51,6 +63,9 @@ class LidarBatchRestControlerTest {
                 controller.request(new BatchRequest("bad", 1L, null, null, null, false)).getStatusCode());
     }
 
+    /**
+     * Absence ou multiplicité de périmètre retourne 400.
+     */
     @Test
     void missingOrMultipleScopesReturn400() {
         when(tokenManagement.isTokenValid("t")).thenReturn(true);
@@ -60,6 +75,9 @@ class LidarBatchRestControlerTest {
                 controller.request(new BatchRequest("t", 1L, 2L, null, null, false)).getStatusCode());
     }
 
+    /**
+     * Un parc, une ville ou un EPCI absent retourne 404.
+     */
     @Test
     void unknownParkCityOrEpciReturns404() {
         when(tokenManagement.isTokenValid("t")).thenReturn(true);
@@ -74,6 +92,9 @@ class LidarBatchRestControlerTest {
                 controller.request(new BatchRequest("t", null, null, 3L, null, false)).getStatusCode());
     }
 
+    /**
+     * Une demande valide pour un parc retourne 202 avec un parc en file.
+     */
     @Test
     void validParkRequestReturns202() {
         when(tokenManagement.isTokenValid("t")).thenReturn(true);
@@ -86,6 +107,9 @@ class LidarBatchRestControlerTest {
         verify(batchJobService).requestForParc(1L, false);
     }
 
+    /**
+     * Une demande valide pour une ville met en file tous les parcs calculés.
+     */
     @Test
     void validCityRequestQueuesMultipleParks() {
         when(tokenManagement.isTokenValid("t")).thenReturn(true);

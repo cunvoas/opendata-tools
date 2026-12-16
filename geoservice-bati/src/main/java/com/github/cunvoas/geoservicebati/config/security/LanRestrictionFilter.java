@@ -20,10 +20,22 @@ public class LanRestrictionFilter extends OncePerRequestFilter {
 
     private final BatiProperties properties;
 
+    /**
+     * @param properties propriétés contenant l'activation LAN et les CIDR autorisés
+     */
     public LanRestrictionFilter(BatiProperties properties) {
         this.properties = properties;
     }
 
+    /**
+     * Laisse passer la requête si le filtre est inactif ou si l'adresse distante est autorisée.
+     *
+     * @param request requête courante
+     * @param response réponse HTTP
+     * @param filterChain chaîne de filtres
+     * @throws ServletException en cas d'erreur servlet
+     * @throws IOException en cas d'erreur d'entrée/sortie
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
@@ -35,6 +47,13 @@ public class LanRestrictionFilter extends OncePerRequestFilter {
         response.sendError(HttpServletResponse.SC_FORBIDDEN, "Accès autorisé uniquement sur le LAN");
     }
 
+    /**
+     * Indique si une adresse distante appartient au LAN autorisé (loopback toujours accepté).
+     *
+     * @param remoteAddr adresse distante (IPv4 ou ::1)
+     * @param cidrs liste de plages CIDR autorisées
+     * @return vrai si l'adresse est autorisée
+     */
     static boolean isAllowed(String remoteAddr, List<String> cidrs) {
         if (remoteAddr == null) {
             return false;
@@ -57,6 +76,13 @@ public class LanRestrictionFilter extends OncePerRequestFilter {
         return false;
     }
 
+    /**
+     * Vérifie l'appartenance d'une adresse IPv4 (sous forme long) à une plage CIDR.
+     *
+     * @param ip adresse IPv4 convertie en long
+     * @param cidr plage CIDR (ex. {@code 192.168.0.0/16})
+     * @return vrai si l'adresse est dans la plage
+     */
     private static boolean matches(long ip, String cidr) {
         if (cidr == null || cidr.isBlank()) {
             return false;
@@ -74,6 +100,12 @@ public class LanRestrictionFilter extends OncePerRequestFilter {
         return (ip & mask) == (network & mask);
     }
 
+    /**
+     * Convertit une adresse IPv4 pointée en entier non signé (ou -1 si invalide).
+     *
+     * @param ip adresse IPv4 textuelle
+     * @return valeur long, -1 si l'adresse est invalide
+     */
     private static long ipv4ToLong(String ip) {
         if (ip == null) {
             return -1;

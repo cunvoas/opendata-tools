@@ -15,6 +15,11 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 @EnableMethodSecurity
 public class GeoserviceLidarApplication {
 
+    /**
+     * Démarre l'application Spring Boot.
+     *
+     * @param args arguments de ligne de commande
+     */
     public static void main(String[] args) {
         SpringApplication.run(GeoserviceLidarApplication.class, args);
     }

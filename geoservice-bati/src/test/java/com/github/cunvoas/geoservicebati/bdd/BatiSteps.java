@@ -38,6 +38,10 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
+/**
+ * Définitions de steps Gherkin pour les hauteurs de bâtiments (BDNB + OSM),
+ * branchées sur les services et contrôleurs réels avec des repositories mockés.
+ */
 public class BatiSteps {
 
     private BatiProperties properties;
@@ -59,6 +63,9 @@ public class BatiSteps {
     private BatiJob job;
     private boolean queued;
 
+    /**
+     * Initialise un contexte isolé par scénario (mocks et services réels).
+     */
     @Before
     public void setUp() {
         properties = new BatiProperties();

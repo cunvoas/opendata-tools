@@ -44,14 +44,32 @@ public class LidarBatchJobService {
 
     private final AtomicBoolean running = new AtomicBoolean(false);
 
+    /**
+     * Indique si le batch est activé par feature flipping.
+     *
+     * @return vrai si le batch peut consommer la file
+     */
     public boolean isEnabled() {
         return properties.getBatch().isEnabled();
     }
 
+    /**
+     * Indique si une mesure MNH est déjà persistée pour un parc.
+     *
+     * @param parkAreaId identifiant de la zone de parc
+     * @return vrai si une mesure existe
+     */
     public boolean hasResult(Long parkAreaId) {
         return parkAreaId != null && resultRepository.existsByParkAreaId(parkAreaId);
     }
 
+    /**
+     * Dépose une demande de calcul LiDAR pour un parc (idempotente sauf forçage).
+     *
+     * @param parkAreaId identifiant de la zone de parc
+     * @param force vrai pour recalculer même si une mesure existe
+     * @return vrai si un job a été créé ou remis en file
+     */
     public boolean requestForParc(Long parkAreaId, boolean force) {
         if (!isEnabled() || parkAreaId == null) {
             return false;
@@ -62,6 +80,14 @@ public class LidarBatchJobService {
         return enqueue(parkAreaId, force);
     }
 
+    /**
+     * Dépose les demandes LiDAR de tous les parcs calculés d'une ville.
+     *
+     * @param cityId identifiant de ville
+     * @param annee année de référence facultative
+     * @param force relance forcée
+     * @return nombre de parcs effectivement mis en file
+     */
     public int requestForCity(Long cityId, Integer annee, boolean force) {
         if (!isEnabled() || cityId == null) {
             return 0;
@@ -69,6 +95,14 @@ public class LidarBatchJobService {
         return enqueueAll(referentielRepository.findParkIdsByCity(cityId, annee), force);
     }
 
+    /**
+     * Dépose les demandes LiDAR de tous les parcs calculés d'un EPCI.
+     *
+     * @param com2coId identifiant d'EPCI
+     * @param annee année de référence facultative
+     * @param force relance forcée
+     * @return nombre de parcs effectivement mis en file
+     */
     public int requestForCom2co(Long com2coId, Integer annee, boolean force) {
         if (!isEnabled() || com2coId == null) {
             return 0;
@@ -76,6 +110,13 @@ public class LidarBatchJobService {
         return enqueueAll(referentielRepository.findParkIdsByCom2co(com2coId, annee), force);
     }
 
+    /**
+     * Met en file une liste de parcs et retourne le nombre de nouveaux jobs.
+     *
+     * @param parkIds identifiants de zones de parc
+     * @param force relance forcée
+     * @return nombre de jobs mis en file
+     */
     private int enqueueAll(List<Long> parkIds, boolean force) {
         int count = 0;
         for (Long parkId : parkIds) {
@@ -86,6 +127,13 @@ public class LidarBatchJobService {
         return count;
     }
 
+    /**
+     * Dépose ou met à jour de manière idempotente un job sur un parc.
+     *
+     * @param parkAreaId identifiant de la zone de parc
+     * @param force relance forcée
+     * @return vrai si le job a été créé ou remis en file
+     */
     boolean enqueue(Long parkAreaId, boolean force) {
         if (parkAreaId == null) {
             return false;
@@ -117,6 +165,9 @@ public class LidarBatchJobService {
         return true;
     }
 
+    /**
+     * Consomme la file par un lot borné à chaque cycle planifié, sans réentrance.
+     */
     @Scheduled(fixedDelayString = "${application.lidar.batch.delay-seconds:300}",
             initialDelayString = "${application.lidar.batch.initial-delay-seconds:90}",
             timeUnit = TimeUnit.SECONDS)
@@ -135,6 +186,12 @@ public class LidarBatchJobService {
         }
     }
 
+    /**
+     * Traite un job parc : lecture du contour dans le référentiel isochrone, appel IGN,
+     * enregistrement de la mesure ou classement {@code NOT_COVERED} / {@code IN_ERROR}.
+     *
+     * @param job job à traiter
+     */
     public void processOne(LidarJob job) {
         job.setStatus(LidarJobStatusEnum.IN_PROCESS);
         job.setProcessed(new Date());
@@ -176,6 +233,12 @@ public class LidarBatchJobService {
         }
     }
 
+    /**
+     * Lit un contour WKT en géométrie JTS (SRID 4326).
+     *
+     * @param wkt contour textuel
+     * @return géométrie ou null si vide
+     */
     private static Geometry parsePolygon(String wkt) {
         if (wkt == null || wkt.isBlank()) {
             return null;
@@ -189,6 +252,9 @@ public class LidarBatchJobService {
         }
     }
 
+    /**
+     * Recycle en {@code TO_PROCESS} les jobs bloqués {@code IN_PROCESS} au-delà du seuil configuré.
+     */
     @Scheduled(cron = "0 35 */4 * * *")
     public void recycleUndoneJobs() {
         if (!isEnabled()) {
@@ -206,6 +272,10 @@ public class LidarBatchJobService {
         }
     }
 
+    /**
+     * Rejoue quotidiennement les jobs {@code IN_ERROR} depuis plus du délai configuré.
+     * Les jobs {@code NOT_COVERED} ne sont jamais sélectionnés.
+     */
     @Scheduled(cron = "0 30 0 * * *")
     public void recycleErrorJobs() {
         if (!isEnabled()) {
@@ -223,6 +293,11 @@ public class LidarBatchJobService {
         }
     }
 
+    /**
+     * Agrège les compteurs d'avancement par statut pour l'API et l'écran de suivi.
+     *
+     * @return compteurs des cinq statuts
+     */
     public ProgressStat progress() {
         return new ProgressStat(
                 jobRepository.countByStatus(LidarJobStatusEnum.TO_PROCESS),
@@ -232,6 +307,13 @@ public class LidarBatchJobService {
                 jobRepository.countByStatus(LidarJobStatusEnum.NOT_COVERED));
     }
 
+    /**
+     * Calcule une date située dans le passé (heures et minutes retranchées).
+     *
+     * @param hours heures à retrancher
+     * @param minutes minutes à retrancher
+     * @return date calculée
+     */
     private static Date hoursAgo(int hours, int minutes) {
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.HOUR, -hours);
@@ -239,10 +321,25 @@ public class LidarBatchJobService {
         return cal.getTime();
     }
 
+    /**
+     * Tronque un message d'erreur à 500 caractères pour la colonne {@code last_error}.
+     *
+     * @param value message brut
+     * @return message tronqué
+     */
     private static String truncate(String value) {
         return value == null || value.length() <= 500 ? value : value.substring(0, 500);
     }
 
+    /**
+     * Compteurs d'avancement du batch LiDAR par statut.
+     *
+     * @param toProcess jobs en attente
+     * @param inProcess jobs en cours
+     * @param processed jobs traités
+     * @param inError jobs en erreur technique
+     * @param notCovered jobs classés hors couverture IGN
+     */
     public record ProgressStat(long toProcess, long inProcess, long processed, long inError,
             long notCovered) {
     }

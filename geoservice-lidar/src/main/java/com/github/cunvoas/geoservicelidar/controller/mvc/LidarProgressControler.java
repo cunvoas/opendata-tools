@@ -21,6 +21,12 @@ public class LidarProgressControler {
     private final LidarBatchJobService batchJobService;
     private final LidarProperties properties;
 
+    /**
+     * Affiche l'écran d'avancement du batch LiDAR (cinq compteurs dont non couverts).
+     *
+     * @param model modèle Thymeleaf
+     * @return nom de la vue
+     */
     @GetMapping("/admin/progress")
     @PreAuthorize("hasAuthority('ADMINISTRATOR')")
     public String progress(Model model) {

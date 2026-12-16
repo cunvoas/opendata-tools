@@ -81,6 +81,12 @@ public class ClientIgnLidar {
                 metadata.missionCode(), metadata.startDate(), metadata.endDate(), metadata.sensor());
     }
 
+    /**
+     * Reprojecte la géométrie WGS84 en Lambert-93 via PostGIS (lecture seule).
+     *
+     * @param polygon4326 polygone en EPSG:4326
+     * @return géométrie en EPSG:2154
+     */
     Geometry transformToLambert93(Geometry polygon4326) {
         String wkt2154 = referentielRepository.toLambert93Wkt(polygon4326.toText());
         if (!StringUtils.hasText(wkt2154)) {
@@ -95,6 +101,14 @@ public class ClientIgnLidar {
         }
     }
 
+    /**
+     * Interroge le WFS métadonnées IGN sur l'enveloppe Lambert-93 et agrège les dalles
+     * intersectant réellement le polygone du parc.
+     *
+     * @param polygon4326 polygone du parc en WGS84
+     * @param env2154 enveloppe en Lambert-93
+     * @return métadonnées agrégées ou null si aucune dalle publiée
+     */
     WfsMetadata queryWfsMetadata(Geometry polygon4326, Envelope env2154) {
         String bbox = env2154.getMinX() + "," + env2154.getMinY() + ","
                 + env2154.getMaxX() + "," + env2154.getMaxY() + ",EPSG:2154";
@@ -114,6 +128,13 @@ public class ClientIgnLidar {
         return parseWfsMetadata(jsonBody, polygon4326);
     }
 
+    /**
+     * Parse la réponse GeoJSON du WFS et fusionne missions, capteurs et bornes de dates.
+     *
+     * @param jsonBody réponse WFS GeoJSON
+     * @param polygon4326 polygone du parc pour le test d'intersection
+     * @return métadonnées agrégées ou null si aucune feature ne correspond
+     */
     static WfsMetadata parseWfsMetadata(String jsonBody, Geometry polygon4326) {
         JsonNode features = OBJECT_MAPPER.readTree(jsonBody).get("features");
         if (features == null || !features.isArray() || features.isEmpty()) {
@@ -158,6 +179,13 @@ public class ClientIgnLidar {
         return new WfsMetadata(missionCode, minStart, maxEnd, sensorStr);
     }
 
+    /**
+     * Teste l'intersection géométrique d'une feature WFS avec le parc (vrai par tolérance si illisible).
+     *
+     * @param feature feature GeoJSON
+     * @param polygon4326 polygone du parc
+     * @return vrai si la feature intersecte ou si sa géométrie est absente
+     */
     private static boolean featureIntersects(JsonNode feature, Geometry polygon4326) {
         JsonNode geomNode = feature.get("geometry");
         if (geomNode == null || geomNode.isNull()) {
@@ -171,6 +199,12 @@ public class ClientIgnLidar {
         }
     }
 
+    /**
+     * Télécharge en mémoire la grille MNH au format BIL 32 bits depuis le WMS-R IGN.
+     *
+     * @param grid spécification de la grille Lambert-93
+     * @return octets BIL bruts
+     */
     byte[] fetchWmsBil(GridSpec grid) {
         URI uri = UriComponentsBuilder.fromUriString(properties.getIgn().getWmsUrl())
                 .queryParam("SERVICE", "WMS")
@@ -197,15 +231,35 @@ public class ClientIgnLidar {
         return body;
     }
 
+    /**
+     * Lit un champ texte d'un nœud JSON, null si absent ou null.
+     *
+     * @param node nœud parent
+     * @param field nom du champ
+     * @return texte ou null
+     */
     private static String textOrNull(JsonNode node, String field) {
         JsonNode child = node.get(field);
         return child == null || child.isNull() ? null : child.asString();
     }
 
+    /**
+     * Tronque un texte à une longueur maximale.
+     *
+     * @param value texte source
+     * @param maxLen longueur maximale
+     * @return texte tronqué
+     */
     private static String truncate(String value, int maxLen) {
         return value == null || value.length() <= maxLen ? value : value.substring(0, maxLen);
     }
 
+    /**
+     * Parse une date IGN dans les formats UTC supportés.
+     *
+     * @param raw date textuelle
+     * @return date ou null si vide ou non reconnue
+     */
     static Date parseIgnDate(String raw) {
         if (!StringUtils.hasText(raw)) {
             return null;
@@ -224,6 +278,14 @@ public class ClientIgnLidar {
         return null;
     }
 
+    /**
+     * Métadonnées agrégées des dalles WFS couvrant un parc.
+     *
+     * @param missionCode codes mission concaténés
+     * @param startDate date de début d'acquisition la plus ancienne
+     * @param endDate date de fin d'acquisition la plus récente
+     * @param sensor capteurs concaténés
+     */
     record WfsMetadata(String missionCode, Date startDate, Date endDate, String sensor) {
     }
 }

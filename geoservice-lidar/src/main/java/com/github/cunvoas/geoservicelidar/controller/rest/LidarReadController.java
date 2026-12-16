@@ -28,6 +28,13 @@ public class LidarReadController {
     private final LidarJobRepository jobRepository;
     private final ReferentielRepository referentielRepository;
 
+    /**
+     * Restitue la mesure LiDAR la plus récente d'un parc et son état de couverture.
+     * Sans mesure : {@code NOT_COVERED} si le dernier job est non couvert, {@code NOT_COMPUTED} sinon.
+     *
+     * @param parkAreaId identifiant de la zone de parc
+     * @return 200 avec la couverture et la mesure éventuelle, 400 si identifiant invalide, 404 si parc inconnu
+     */
     @GetMapping("/parks/{parkAreaId}")
     public ResponseEntity<ParkLidarResponse> park(@PathVariable Long parkAreaId) {
         if (parkAreaId <= 0) {
@@ -47,6 +54,14 @@ public class LidarReadController {
                 notCovered ? "NOT_COVERED" : "NOT_COMPUTED", false, null));
     }
 
+    /**
+     * Réponse de lecture LiDAR d'un parc.
+     *
+     * @param parkAreaId identifiant de la zone de parc
+     * @param coverage état de couverture ({@code COVERED}, {@code NOT_COVERED}, {@code NOT_COMPUTED})
+     * @param covered vrai si une mesure est disponible
+     * @param result mesure MNH détaillée, null si non couverte ou non calculée
+     */
     public record ParkLidarResponse(Long parkAreaId, String coverage, boolean covered,
             ResultRow result) {
     }

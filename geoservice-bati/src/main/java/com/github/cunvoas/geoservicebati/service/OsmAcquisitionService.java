@@ -36,6 +36,17 @@ public class OsmAcquisitionService {
     private final ObjectMapper objectMapper;
     private final HeightArbitrator arbitrator;
 
+    /**
+     * Construit le service d'acquisition OSM.
+     *
+     * @param properties configuration (endpoint Overpass, timeout, taille de lot)
+     * @param territoireRepository référentiel territorial en lecture seule
+     * @param importService persistance par lots
+     * @param buildingRepository trace des zones OSM
+     * @param restClientBuilder fabrique de client HTTP
+     * @param objectMapper mapper JSON
+     * @param arbitrator arbitrage des hauteurs
+     */
     public OsmAcquisitionService(BatiProperties properties, TerritoireRepository territoireRepository,
             BatiImportService importService, BatiBuildingRepository buildingRepository,
             RestClient.Builder restClientBuilder, ObjectMapper objectMapper, HeightArbitrator arbitrator) {
@@ -86,6 +97,11 @@ public class OsmAcquisitionService {
         return imported;
     }
 
+    /**
+     * Persiste les bâtiments d'une zone par lots bornés.
+     *
+     * @param records bâtiments normalisés
+     */
     private void saveInChunks(List<BuildingRecord> records) {
         for (List<BuildingRecord> chunk : BatiImportService.chunks(records, properties.getOsm().getBatchSize())) {
             importService.saveBatch(chunk);
@@ -94,6 +110,11 @@ public class OsmAcquisitionService {
 
     /**
      * Requête Overpass bornée à une area départementale (ISO3166-2), jamais nationale.
+     *
+     * @param dept code département
+     * @param millesime millésime des lignes produites
+     * @param lot lot géographique porté par les lignes
+     * @return bâtiments normalisés extraits de la zone
      */
     List<BuildingRecord> acquireDepartment(String dept, String millesime, String lot) {
         String zone = "FR-" + dept;
@@ -143,6 +164,12 @@ public class OsmAcquisitionService {
         return records;
     }
 
+    /**
+     * Convertit la liste de points Overpass (lat/lon) en WKT POLYGON.
+     *
+     * @param geometry nœuds de géométrie Overpass
+     * @return géométrie WKT
+     */
     private static String toPolygonWkt(JsonNode geometry) {
         StringBuilder sb = new StringBuilder("POLYGON((");
         boolean first = true;
@@ -159,6 +186,12 @@ public class OsmAcquisitionService {
         return sb.toString();
     }
 
+    /**
+     * Extrait un nombre positif d'un tag textuel (ex. « 12 m », « 2,5 »).
+     *
+     * @param raw valeur brute du tag
+     * @return nombre positif ou null
+     */
     private static Double parseNumber(String raw) {
         if (raw == null || raw.isBlank()) {
             return null;
@@ -177,11 +210,23 @@ public class OsmAcquisitionService {
         }
     }
 
+    /**
+     * Convertit un tag de niveaux en entier arrondi.
+     *
+     * @param raw valeur brute
+     * @return niveaux ou null
+     */
     private static Integer parseLevels(String raw) {
         Double parsed = parseNumber(raw);
         return parsed == null ? null : (int) Math.round(parsed);
     }
 
+    /**
+     * Tronque un message d'erreur à 500 caractères.
+     *
+     * @param value message brut
+     * @return message tronqué
+     */
     private static String truncate(String value) {
         return value == null || value.length() <= 500 ? value : value.substring(0, 500);
     }

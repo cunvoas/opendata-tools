@@ -20,12 +20,18 @@ import com.github.cunvoas.geoservicebati.repo.BatiBuildingRepository.BuildingRow
 import com.github.cunvoas.geoservicebati.repo.TerritoireRepository;
 import com.github.cunvoas.geoservicebati.service.BatiImportService;
 
+/**
+ * Tests de l'API de lecture v1 des hauteurs de bâtiments.
+ */
 class BatiReadControllerTest {
 
     private BatiImportService importService;
     private TerritoireRepository territoireRepository;
     private BatiReadController controller;
 
+    /**
+     * Prépare le contrôleur avec des collaborations mockées.
+     */
     @BeforeEach
     void setUp() {
         importService = mock(BatiImportService.class);
@@ -33,6 +39,9 @@ class BatiReadControllerTest {
         controller = new BatiReadController(importService, territoireRepository);
     }
 
+    /**
+     * Lot absent, mal formé ou millésime invalide retourne 400.
+     */
     @Test
     void invalidLotOrMillesimeReturns400() {
         assertEquals(HttpStatus.BAD_REQUEST, controller.buildings(null, null).getStatusCode());
@@ -40,12 +49,18 @@ class BatiReadControllerTest {
         assertEquals(HttpStatus.BAD_REQUEST, controller.buildings("75", "26").getStatusCode());
     }
 
+    /**
+     * Un lot inconnu du référentiel retourne 404.
+     */
     @Test
     void unknownLotReturns404() {
         when(territoireRepository.existsLot("99")).thenReturn(false);
         assertEquals(HttpStatus.NOT_FOUND, controller.buildings("99", null).getStatusCode());
     }
 
+    /**
+     * Un lot connu sans donnée retourne 200 avec loaded=false et liste vide.
+     */
     @Test
     void knownLotWithoutDataReturns200LoadedFalse() {
         when(territoireRepository.existsLot("75")).thenReturn(true);
@@ -56,6 +71,9 @@ class BatiReadControllerTest {
         assertTrue(r.getBody().buildings().isEmpty());
     }
 
+    /**
+     * Un lot chargé retourne les bâtiments avec leur provenance de hauteur.
+     */
     @Test
     void loadedLotReturnsBuildingsWithProvenance() {
         when(territoireRepository.existsLot("75")).thenReturn(true);

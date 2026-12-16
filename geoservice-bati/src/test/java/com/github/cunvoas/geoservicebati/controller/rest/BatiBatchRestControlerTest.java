@@ -19,6 +19,9 @@ import com.github.cunvoas.geoservicebati.model.BatiSourceEnum;
 import com.github.cunvoas.geoservicebati.repo.TerritoireRepository;
 import com.github.cunvoas.geoservicebati.service.BatiBatchJobService;
 
+/**
+ * Tests de garde de l'API batch bâti : flipping, jeton, validation, territoire et acceptation.
+ */
 class BatiBatchRestControlerTest {
 
     private BatiProperties properties;
@@ -27,6 +30,9 @@ class BatiBatchRestControlerTest {
     private TerritoireRepository territoireRepository;
     private BatiBatchRestControler controller;
 
+    /**
+     * Prépare le contrôleur avec des collaborateurs mockés et le batch activé.
+     */
     @BeforeEach
     void setUp() {
         properties = new BatiProperties();
@@ -38,6 +44,9 @@ class BatiBatchRestControlerTest {
                 territoireRepository);
     }
 
+    /**
+     * Le flipping désactivé refuse la demande avec 403.
+     */
     @Test
     void disabledFlippingReturns403() {
         properties.getBatch().setEnabled(false);
@@ -45,6 +54,9 @@ class BatiBatchRestControlerTest {
         assertEquals(HttpStatus.FORBIDDEN, r.getStatusCode());
     }
 
+    /**
+     * Un jeton invalide retourne 401.
+     */
     @Test
     void invalidTokenReturns401() {
         when(tokenManagement.isTokenValid("bad")).thenReturn(false);
@@ -52,6 +64,9 @@ class BatiBatchRestControlerTest {
         assertEquals(HttpStatus.UNAUTHORIZED, r.getStatusCode());
     }
 
+    /**
+     * Lot, source ou millésime invalide retourne 400.
+     */
     @Test
     void invalidLotSourceOrMillesimeReturns400() {
         when(tokenManagement.isTokenValid("t")).thenReturn(true);
@@ -63,6 +78,9 @@ class BatiBatchRestControlerTest {
                 controller.request(new BatchRequest("t", "FR", "BDNB", "26", false)).getStatusCode());
     }
 
+    /**
+     * Un territoire absent du référentiel retourne 404 sans créer de job.
+     */
     @Test
     void unknownTerritoryReturns404() {
         when(tokenManagement.isTokenValid("t")).thenReturn(true);
@@ -72,6 +90,9 @@ class BatiBatchRestControlerTest {
         verify(batchJobService, never()).requestLot("99", BatiSourceEnum.BDNB, "2026", false);
     }
 
+    /**
+     * Une demande valide retourne 202 et met un job en file.
+     */
     @Test
     void validRequestReturns202AndQueuesJob() {
         when(tokenManagement.isTokenValid("t")).thenReturn(true);

@@ -7,10 +7,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
+/**
+ * Vérifie la génération, la validation et l'altération du jeton HMAC.
+ */
 class TokenManagementTest {
 
     private TokenManagement tokenManagement;
 
+    /**
+     * Prépare un gestionnaire de jetons avec un secret et une durée de test.
+     */
     @BeforeEach
     void setUp() {
         tokenManagement = new TokenManagement();
@@ -19,6 +25,9 @@ class TokenManagementTest {
         ReflectionTestUtils.setField(tokenManagement, "tokenExpirationMillis", 60_000L);
     }
 
+    /**
+     * Un jeton fraîchement généré est valide ; toute altération est rejetée.
+     */
     @Test
     void generatedTokenIsValidAndTamperingFails() {
         String token = tokenManagement.getValidToken();

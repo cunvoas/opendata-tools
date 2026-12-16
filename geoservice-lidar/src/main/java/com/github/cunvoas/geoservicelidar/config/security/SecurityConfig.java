@@ -24,11 +24,22 @@ import com.github.cunvoas.geoservicelidar.config.LidarProperties;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    /**
+     * @return encodeur BCrypt pour le mot de passe administrateur
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Crée l'utilisateur administrateur unique à partir de la configuration.
+     *
+     * @param username identifiant administrateur
+     * @param password mot de passe en clair issu de la configuration
+     * @param encoder encodeur de mot de passe
+     * @return service de détails utilisateurs en mémoire
+     */
     @Bean
     public UserDetailsService userDetailsService(
             @Value("${application.security.admin.username:admin}") String username,
@@ -41,6 +52,13 @@ public class SecurityConfig {
                         .build());
     }
 
+    /**
+     * Configure l'accès HTTP : lecture et santé ouvertes, batch authentifié et contrôlé par rôle.
+     *
+     * @param http configuration de sécurité Spring
+     * @return chaîne de filtres de sécurité
+     * @throws Exception en cas d'erreur de configuration
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -54,6 +72,12 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * Enregistre le filtre de restriction LAN en priorité maximale.
+     *
+     * @param properties propriétés de l'application
+     * @return enregistrement du filtre
+     */
     @Bean
     public FilterRegistrationBean<LanRestrictionFilter> lanRestrictionFilter(LidarProperties properties) {
         FilterRegistrationBean<LanRestrictionFilter> registration =

@@ -33,6 +33,11 @@ public class BatiBuildingRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
+    /**
+     * Enregistre un lot de bâtiments en une opération JDBC groupée (upsert sur source + id_source).
+     *
+     * @param records bâtiments à persister (lot borné par l'appelant)
+     */
     public void saveBatch(List<BuildingRecord> records) {
         List<Object[]> args = new ArrayList<>(records.size());
         for (BuildingRecord r : records) {
@@ -45,6 +50,13 @@ public class BatiBuildingRepository {
         jdbcTemplate.batchUpdate(UPSERT, args);
     }
 
+    /**
+     * Liste les bâtiments d'un lot, éventuellement filtrés par millésime.
+     *
+     * @param lot lot géographique ({@code FR} ou département)
+     * @param millesime millésime facultatif
+     * @return lignes de bâtiments triées par identifiant
+     */
     public List<BuildingRow> findByLot(String lot, String millesime) {
         StringBuilder sql = new StringBuilder(
                 "SELECT id, source, id_source, lot, millesime, height_m, levels, height_source, imported_at"
@@ -68,12 +80,26 @@ public class BatiBuildingRepository {
                 rs.getTimestamp("imported_at")), args.toArray());
     }
 
+    /**
+     * Indique si au moins un bâtiment est chargé pour le lot (distinction « non chargé »).
+     *
+     * @param lot lot géographique
+     * @return vrai si des lignes existent
+     */
     public boolean hasAny(String lot) {
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM bati.bati_building WHERE lot = ?", Integer.class, lot);
         return count != null && count > 0;
     }
 
+    /**
+     * Trace l'état d'acquisition d'une zone OSM (OK, EMPTY ou ERROR).
+     *
+     * @param jobId identifiant du job parent
+     * @param zoneCode code de la zone (département)
+     * @param state état de la zone
+     * @param detail détail facultatif (nombre de bâtiments ou message d'erreur)
+     */
     public void recordOsmZone(Long jobId, String zoneCode, String state, String detail) {
         jdbcTemplate.update(
                 "INSERT INTO bati.bati_osm_zone (job_id, zone_code, state, detail, updated_at)"
@@ -83,6 +109,19 @@ public class BatiBuildingRepository {
                 jobId, zoneCode, state, detail);
     }
 
+    /**
+     * Ligne de bâti restituée par l'API de lecture.
+     *
+     * @param id identifiant technique
+     * @param source source d'origine (BDNB ou OSM)
+     * @param idSource identifiant source
+     * @param lot lot géographique
+     * @param millesime millésime de chargement
+     * @param heightM hauteur arbitrée en mètres (nullable)
+     * @param levels nombre de niveaux (nullable)
+     * @param heightSource provenance de la hauteur
+     * @param importedAt horodatage d'import
+     */
     public record BuildingRow(Long id, String source, String idSource, String lot, String millesime,
             java.math.BigDecimal heightM, Integer levels, String heightSource, Timestamp importedAt) {
     }

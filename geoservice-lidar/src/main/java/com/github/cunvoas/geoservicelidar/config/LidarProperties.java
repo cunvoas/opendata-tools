@@ -14,10 +14,14 @@ import lombok.Data;
 @ConfigurationProperties(prefix = "application.lidar")
 public class LidarProperties {
 
+    /** Paramètres du batch LiDAR. */
     private Batch batch = new Batch();
+    /** Paramètres du client IGN Géoplateforme. */
     private Ign ign = new Ign();
+    /** Paramètres de restriction réseau LAN. */
     private Lan lan = new Lan();
 
+    /** Paramètres d'exécution du batch LiDAR. */
     @Data
     public static class Batch {
         private boolean enabled = false;
@@ -28,6 +32,7 @@ public class LidarProperties {
         private int recycleErrorHours = 24;
     }
 
+    /** Paramètres des API IGN (WFS métadonnées, WMS-R MNH, grille, débit). */
     @Data
     public static class Ign {
         private String wfsUrl = "https://data.geopf.fr/wfs/ows";
@@ -40,6 +45,7 @@ public class LidarProperties {
         private double rateLimitPerSecond = 1.0;
     }
 
+    /** Paramètres de restriction d'accès au réseau local. */
     @Data
     public static class Lan {
         private boolean enabled = false;

@@ -24,27 +24,34 @@ import lombok.Data;
         uniqueConstraints = @UniqueConstraint(name = "uq_lidar_job_park_area", columnNames = {"park_area_id"}))
 public class LidarJob {
 
+    /** Identifiant technique de la demande. */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "job_id")
     private Long jobId;
 
+    /** Identifiant {@code public.park_area.id} du parc ciblé (unique). */
     @Column(name = "park_area_id", nullable = false)
     private Long parkAreaId;
 
+    /** Date de mise en file d'attente. */
     @Column(name = "demand", nullable = false)
     private Date demand = new Date();
 
+    /** Date du dernier traitement effectif. */
     @Column(name = "processed")
     private Date processed;
 
+    /** Statut courant dans la file. */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 16)
     private LidarJobStatusEnum status = LidarJobStatusEnum.TO_PROCESS;
 
+    /** Relance forcée : recalcule même si une mesure existe déjà. */
     @Column(name = "force", nullable = false)
     private boolean force;
 
+    /** Message d'erreur technique tronqué (500 caractères). */
     @Column(name = "last_error", length = 500)
     private String lastError;
 }

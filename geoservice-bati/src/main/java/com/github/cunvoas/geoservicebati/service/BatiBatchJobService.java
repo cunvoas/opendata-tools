@@ -37,12 +37,22 @@ public class BatiBatchJobService {
 
     private final AtomicBoolean running = new AtomicBoolean(false);
 
+    /**
+     * Indique si le batch est activé par feature flipping.
+     *
+     * @return vrai si le batch peut consommer la file
+     */
     public boolean isEnabled() {
         return properties.getBatch().isEnabled();
     }
 
     /**
      * Dépose un job (lot + source), idempotent sans doublon en file.
+     *
+     * @param lot lot géographique
+     * @param source source à charger
+     * @param millesime millésime facultatif
+     * @param force relance forcée
      * @return vrai si un job a été créé ou remis en file
      */
     public boolean requestLot(String lot, BatiSourceEnum source, String millesime, boolean force) {
@@ -78,6 +88,10 @@ public class BatiBatchJobService {
         return true;
     }
 
+    /**
+     * Consomme la file par un lot borné à chaque cycle planifié.
+     * Ne fait rien si le flipping est désactivé ou si un cycle est déjà en cours.
+     */
     @Scheduled(fixedDelayString = "${application.bati.batch.delay-seconds:300}",
             initialDelayString = "${application.bati.batch.initial-delay-seconds:60}",
             timeUnit = TimeUnit.SECONDS)
@@ -98,6 +112,12 @@ public class BatiBatchJobService {
         }
     }
 
+    /**
+     * Traite un job : marque {@code IN_PROCESS}, exécute le chargement de la source,
+     * puis passe {@code PROCESSED} ou {@code IN_ERROR} avec message d'erreur.
+     *
+     * @param job job à traiter
+     */
     public void processOne(BatiJob job) {
         job.setStatus(BatiJobStatusEnum.IN_PROCESS);
         job.setProcessed(new Date());
@@ -124,6 +144,9 @@ public class BatiBatchJobService {
         }
     }
 
+    /**
+     * Recycle en {@code TO_PROCESS} les jobs bloqués {@code IN_PROCESS} au-delà du seuil configuré.
+     */
     @Scheduled(cron = "0 25 */4 * * *")
     public void recycleUndoneJobs() {
         Date oldDate = hoursAgo(properties.getBatch().getRecycleInProcessHours(), 15);
@@ -138,6 +161,9 @@ public class BatiBatchJobService {
         }
     }
 
+    /**
+     * Rejoue quotidiennement les jobs en erreur technique ({@code IN_ERROR}) depuis plus du délai configuré.
+     */
     @Scheduled(cron = "0 20 0 * * *")
     public void recycleErrorJobs() {
         Date oldDate = hoursAgo(properties.getBatch().getRecycleErrorHours(), 0);
@@ -152,6 +178,11 @@ public class BatiBatchJobService {
         }
     }
 
+    /**
+     * Agrège les compteurs d'avancement par lot et source pour l'API et l'écran de suivi.
+     *
+     * @return statistiques d'avancement
+     */
     public List<ProgressStat> getProgressStats() {
         List<ProgressStat> stats = new ArrayList<>();
         for (Object[] row : jobRepository.getProgressStats()) {
@@ -166,10 +197,23 @@ public class BatiBatchJobService {
         return stats;
     }
 
+    /**
+     * Compte les jobs dans un statut donné.
+     *
+     * @param status statut recherché
+     * @return nombre de jobs
+     */
     public long countByStatus(BatiJobStatusEnum status) {
         return jobRepository.countByStatus(status);
     }
 
+    /**
+     * Calcule une date située dans le passé (heures et minutes retranchées).
+     *
+     * @param hours heures à retrancher
+     * @param minutes minutes à retrancher
+     * @return date calculée
+     */
     private static Date hoursAgo(int hours, int minutes) {
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.HOUR, -hours);
@@ -177,10 +221,26 @@ public class BatiBatchJobService {
         return cal.getTime();
     }
 
+    /**
+     * Tronque un message d'erreur à 500 caractères pour la colonne {@code last_error}.
+     *
+     * @param value message brut
+     * @return message tronqué
+     */
     private static String truncate(String value) {
         return value == null || value.length() <= 500 ? value : value.substring(0, 500);
     }
 
+    /**
+     * Compteurs d'avancement d'un couple lot + source.
+     *
+     * @param lot lot géographique
+     * @param source source
+     * @param toProcess jobs en attente
+     * @param inProcess jobs en cours
+     * @param processed jobs traités
+     * @param inError jobs en erreur
+     */
     public record ProgressStat(String lot, String source, long toProcess, long inProcess,
             long processed, long inError) {
     }

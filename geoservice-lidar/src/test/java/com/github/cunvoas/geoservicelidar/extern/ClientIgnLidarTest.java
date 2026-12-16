@@ -10,8 +10,14 @@ import org.junit.jupiter.api.Test;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.io.WKTReader;
 
+/**
+ * Tests du parsing des métadonnées WFS IGN et des dates d'acquisition.
+ */
 class ClientIgnLidarTest {
 
+    /**
+     * Plusieurs dalles WFS sont fusionnées : missions, capteurs et bornes de dates.
+     */
     @Test
     void parseWfsMetadataAggregatesMissionDatesAndSensor() throws Exception {
         Geometry polygon = new WKTReader().read("POLYGON((0 0, 1 0, 1 1, 0 1, 0 0))");
@@ -32,6 +38,9 @@ class ClientIgnLidarTest {
         assertEquals(ClientIgnLidar.parseIgnDate("2024-03-01Z"), m.endDate());
     }
 
+    /**
+     * Une réponse WFS vide ou sans features retourne null (territoire non couvert).
+     */
     @Test
     void parseWfsMetadataReturnsNullWhenNoFeatures() throws Exception {
         Geometry polygon = new WKTReader().read("POLYGON((0 0, 1 0, 1 1, 0 1, 0 0))");
@@ -39,6 +48,9 @@ class ClientIgnLidarTest {
         assertNull(ClientIgnLidar.parseWfsMetadata("{}", polygon));
     }
 
+    /**
+     * Les formats de date IGN UTC et date seule sont supportés ; une valeur invalide donne null.
+     */
     @Test
     void parseIgnDateSupportsIsoZuluAndDateOnly() {
         Date d1 = ClientIgnLidar.parseIgnDate("2024-05-17Z");

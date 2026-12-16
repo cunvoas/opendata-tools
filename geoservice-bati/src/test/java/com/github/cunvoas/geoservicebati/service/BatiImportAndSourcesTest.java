@@ -21,8 +21,14 @@ import com.github.cunvoas.geoservicebati.repo.BatiBuildingRepository;
 import com.github.cunvoas.geoservicebati.repo.TerritoireRepository;
 import com.github.cunvoas.geoservicebati.service.BatiImportService.BuildingRecord;
 
+/**
+ * Tests des garde-fous de chargement (lot vide, découpage, sources BDNB et OSM).
+ */
 class BatiImportAndSourcesTest {
 
+    /**
+     * Un lot vide n'écrit rien et le découpage respecte la taille demandée.
+     */
     @Test
     void emptyBatchIsIgnoredAndChunksAreBounded() {
         BatiBuildingRepository repo = mock(BatiBuildingRepository.class);
@@ -37,6 +43,9 @@ class BatiImportAndSourcesTest {
         assertEquals(List.of(5), chunks.get(2));
     }
 
+    /**
+     * Le chargement BDNB exige un répertoire configuré et un fichier présent.
+     */
     @Test
     void bdnbImportRequiresConfiguredDirectoryAndExistingFile(@TempDir java.nio.file.Path dir) {
         BdnbImportService service = new BdnbImportService(mock(DataSource.class));
@@ -49,6 +58,9 @@ class BatiImportAndSourcesTest {
         assertTrue(ex.getMessage().contains("75.geojson"));
     }
 
+    /**
+     * L'acquisition OSM échoue explicitement si aucun département n'est trouvé.
+     */
     @Test
     void osmAcquireFailsWhenNoDepartmentFound() {
         BatiProperties props = new BatiProperties();

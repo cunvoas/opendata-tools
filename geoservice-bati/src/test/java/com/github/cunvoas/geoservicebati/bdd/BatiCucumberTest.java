@@ -6,8 +6,14 @@ import org.junit.jupiter.api.Test;
 
 import io.cucumber.core.cli.Main;
 
+/**
+ * Lance les scénarios Gherkin du batch bâti via le moteur Cucumber.
+ */
 class BatiCucumberTest {
 
+    /**
+     * Exécute le fichier de fonctionnalités bati.feature et vérifie le code de sortie.
+     */
     @Test
     void runFeatures() {
         byte exit = Main.run(new String[] {

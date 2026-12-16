@@ -40,6 +40,11 @@ public class BatiBatchRestControler {
 
     /**
      * Dépose une demande de chargement pour un lot et une source.
+     * Contrôle le feature flipping, le jeton, la validité du lot, de la source et du millésime,
+     * puis l'existence du territoire dans le référentiel en lecture seule.
+     *
+     * @param req demande de lot (jeton, lot, source, millésime, forçage)
+     * @return 202 avec le nombre de jobs mis en file, 400, 401, 403 ou 404 selon le cas
      */
     @PostMapping("/request")
     @PreAuthorize("hasAuthority('ADMINISTRATOR')")
@@ -74,6 +79,8 @@ public class BatiBatchRestControler {
 
     /**
      * Compteurs d'avancement par lot et source.
+     *
+     * @return statistiques agrégées des jobs
      */
     @GetMapping("/progress")
     @PreAuthorize("hasAuthority('ADMINISTRATOR')")
@@ -81,9 +88,25 @@ public class BatiBatchRestControler {
         return batchJobService.getProgressStats();
     }
 
+    /**
+     * Corps de demande de chargement d'un lot.
+     *
+     * @param token jeton anti-rejeu signé
+     * @param lot lot géographique ({@code FR} ou département)
+     * @param source source ({@code BDNB} ou {@code OSM})
+     * @param millesime millésime facultatif (4 chiffres)
+     * @param force relance forcée
+     */
     public record BatchRequest(String token, String lot, String source, String millesime, boolean force) {
     }
 
+    /**
+     * Réponse de dépôt de lot.
+     *
+     * @param lot lot demandé
+     * @param source source demandée
+     * @param jobsQueued nombre de jobs effectivement mis en file (0 si doublon idempotent)
+     */
     public record BatchResponse(String lot, String source, int jobsQueued) {
     }
 }
