@@ -21,9 +21,21 @@ Racine parente englobant les sous-projets et outillages pour la construction et 
 |---|---|
 | [geoservice-isochrone-v2](./geoservice-isochrone-v2/README.md) | Backend Spring Boot 4 — calculs isochrones, batchs, API REST, base PostGIS |
 | [geoservice-map-vue3](./geoservice-map-vue3/README.md) | Frontend Vue 3 + Leaflet — carte interactive des parcs et données |
+| [geoservice-bati](./geoservice-bati/README.md) | App LAN — hauteurs de bâtiments BDNB + OpenStreetMap (schéma `bati`) |
+| [geoservice-lidar](./geoservice-lidar/README.md) | App LAN — LiDAR MNH IGN par parc (schéma `lidar`) |
 | [dbf2csv](./dbf2csv/README.md) | Convertisseur DBF → CSV pour données OpenData |
-| [docker](./docker/) | Images et configs Docker (Java bellsoft/distroless/pilotfish, reverse proxy) |
+| [docker](./docker/) | Images et configs Docker (dev clé en main, Java bellsoft/distroless/pilotfish, reverse proxy) |
 | [opendata-tool-spare-data](https://github.com/cunvoas/opendata-tool-spare-data/) | Sauvegarde des données sources brutes (pérennité) |
+
+## Démarrage rapide (nouvel arrivant)
+
+Environnement Docker clé en main (PostgreSQL/PostGIS partagé + front + les 3 backends en dev) :
+
+```bash
+docker compose -f docker/dev/docker-compose.yml up --build -d
+```
+
+Guide complet (URLs, comptes, logs, arrêt, limites) : [`docker/dev/README.md`](docker/dev/README.md).
 
 ## Fonctionnalités principales
 

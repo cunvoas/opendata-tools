@@ -1,0 +1,108 @@
+# ============================================================================
+# Profil PROD de geoservice-lidar (actif avec --spring.profiles.active=prod).
+# Fichier externe chargé depuis ./config/ (hors image) ; il surcharge
+# src/main/resources/application.yml. Aucune valeur secrète en clair :
+# tous les secrets sont des variables d'environnement obligatoires (${...}).
+# Voir config/README.md pour le déploiement et la checklist sécurité.
+# ============================================================================
+server:
+  # Port HTTP exposé en production.
+  port: ${APP_PORT:8982}
+  # Arrêt propre avec marge de grâce.
+  shutdown: graceful
+  shutdown.grace-period: 60s
+
+spring:
+  application:
+    name: geoservice-lidar
+  lifecycle:
+    timeout-per-shutdown-phase: 55s
+  # Base PostgreSQL partagée : schéma dédié lidar. Référentiel public.* lu en SELECT seul.
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      poolName: lidarDbPool
+      connection-test-query: SELECT 1
+      minimum-idle: 2
+      maximum-pool-size: 10
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-timeout: 30000
+  # JPA : aucune modification de schéma au runtime (Flyway est la seule source).
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    generate-ddl: false
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        default_schema: lidar
+  # Migrations Flyway du seul schéma lidar (requiert spring-boot-starter-flyway).
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    default-schema: lidar
+    schemas: lidar
+    create-schemas: true
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    out-of-order: false
+    clean-disabled: true
+    table: flyway_schema_history
+  task:
+    scheduling:
+      pool.size: 1
+      shutdown.await-termination: true
+      shutdown.await-termination-period: 50s
+
+# Supervision minimale en production (pas d'endpoints sensibles exposés).
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+application:
+  lidar:
+    # Batch : à activer explicitement par environnement (LIDAR_BATCH_ENABLED=true).
+    batch:
+      enabled: ${LIDAR_BATCH_ENABLED:false}
+      delay-seconds: ${LIDAR_BATCH_DELAY_SECONDS:300}
+      initial-delay-seconds: ${LIDAR_BATCH_INITIAL_DELAY_SECONDS:90}
+      page-size: ${LIDAR_BATCH_PAGE_SIZE:10}
+      recycle-in-process-hours: ${LIDAR_RECYCLE_IN_PROCESS_HOURS:8}
+      recycle-error-hours: ${LIDAR_RECYCLE_ERROR_HOURS:24}
+    # Client IGN Géoplateforme LiDAR HD MNH (WFS + WMS-R BIL).
+    ign:
+      wfs-url: ${IGN_WFS_URL:https://data.geopf.fr/wfs/ows}
+      wfs-typename: IGNF_LIDAR-HD_METADONNEE:metadata
+      wms-url: ${IGN_WMS_URL:https://data.geopf.fr/wms-r}
+      wms-layer: IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93
+      resolution-m: ${LIDAR_IGN_RESOLUTION_M:0.5}
+      max-grid-size: ${LIDAR_IGN_MAX_GRID_SIZE:2048}
+      timeout-ms: ${LIDAR_IGN_TIMEOUT_MS:15000}
+      rate-limit-per-second: ${LIDAR_IGN_RATE_LIMIT_PER_SECOND:1.0}
+    # Restriction réseau LAN active en production.
+    lan:
+      enabled: ${LIDAR_LAN_ENABLED:true}
+      allowed-cidrs: ${LIDAR_LAN_ALLOWED_CIDRS:127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+    # Sécurité des API batch : jeton HMAC obligatoire.
+    security:
+      token:
+        secret: ${LIDAR_TOKEN_SECRET}
+        expiration-ms: ${LIDAR_TOKEN_EXPIRATION_MS:900000}
+  # Compte administrateur obligatoire, injecté par l'environnement.
+  security:
+    admin:
+      username: ${LIDAR_ADMIN_USER}
+      password: ${LIDAR_ADMIN_PASSWORD}

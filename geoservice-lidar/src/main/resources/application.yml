@@ -1,0 +1,140 @@
+# ============================================================================
+# Configuration par défaut de geoservice-lidar (application LAN, schéma lidar).
+# Les valeurs sensibles sont surchargées par variables d'environnement ou profils
+# Spring (voir application-lan.yml). Ne pas mettre de secrets de production ici.
+# ============================================================================
+server:
+  # Port HTTP de l'application.
+  port: ${APP_PORT:8982}
+  # Arrêt propre avec marge de grâce pour finir les traitements en cours.
+  shutdown: graceful
+  shutdown.grace-period: 60s
+
+spring:
+  application:
+    # Nom logique de l'application (logs, Actuator).
+    name: geoservice-lidar
+  lifecycle:
+    # Durée maximale laissée aux tâches en cours lors de l'arrêt.
+    timeout-per-shutdown-phase: 55s
+  # Base PostgreSQL partagée : schéma dédié lidar uniquement.
+  # Le référentiel isochrone (public.*) est lu en SELECT seul, sans écriture.
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    # URL JDBC de l'instance partagée (surcharger via DB_URL).
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/postgis}
+    username: ${DB_USER:postgis}
+    password: ${DB_PASSWORD:postgis}
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      # Pool dédié pour ne pas saturer l'instance partagée.
+      poolName: lidarDbPool
+      connection-test-query: SELECT 1
+      minimum-idle: 2
+      maximum-pool-size: 10
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-timeout: 30000
+  # JPA/Hibernate : schéma géré exclusivement par Flyway (ddl-auto: none).
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      # Aucune génération/modification de schéma au runtime.
+      ddl-auto: none
+    generate-ddl: false
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        jdbc:
+          # Regroupement des écritures JPA par lots (file lidar_job).
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        # Toutes les entités visent le schéma lidar sauf indication explicite.
+        default_schema: lidar
+  # Migrations Flyway dédiées au seul schéma lidar (aucune écriture hors schéma).
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    default-schema: lidar
+    schemas: lidar
+    create-schemas: true
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    out-of-order: false
+    clean-disabled: true
+    table: flyway_schema_history
+  # Planificateur mono-thread : un seul cycle de batch à la fois.
+  task:
+    scheduling:
+      pool.size: 1
+      shutdown.await-termination: true
+      shutdown.await-termination-period: 50s
+
+# Supervision : seuls health et info sont exposés.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# ============================================================================
+# Configuration métier propre geoservice-lidar.
+# Toutes les clés application.lidar.* pilotent le batch LiDAR par parc, le client
+# IGN Géoplateforme, la restriction réseau LAN et la sécurité des API batch.
+# ============================================================================
+application:
+  lidar:
+    # --- Batch d'acquisition LiDAR MNH par parc (file lidar_job) ---
+    batch:
+      # Interrupteur général du batch : false = aucun job consommé, API batch refusée.
+      enabled: ${LIDAR_BATCH_ENABLED:false}
+      # Délai entre deux cycles planifiés de consommation de la file (secondes).
+      delay-seconds: 300
+      # Délai avant le premier cycle après démarrage (secondes).
+      initial-delay-seconds: 90
+      # Nombre maximal de jobs traités par cycle.
+      page-size: 10
+      # Seuil de recyclage des jobs bloqués IN_PROCESS (heures).
+      recycle-in-process-hours: 8
+      # Seuil de reprise quotidienne des jobs en erreur IN_ERROR (heures).
+      recycle-error-hours: 24
+    # --- Client IGN Géoplateforme LiDAR HD MNH (WFS métadonnées + WMS-R BIL) ---
+    ign:
+      # URL du WFS métadonnées : vérifie la couverture et lit mission/capteur/dates.
+      wfs-url: ${IGN_WFS_URL:https://data.geopf.fr/wfs/ows}
+      # Nom de couche WFS des métadonnées de dalles LiDAR HD.
+      wfs-typename: IGNF_LIDAR-HD_METADONNEE:metadata
+      # URL du WMS-Raster qui fournit la grille MNH (BIL 32 bits, EPSG:2154).
+      wms-url: ${IGN_WMS_URL:https://data.geopf.fr/wms-r}
+      # Couche WMS-R MNH en Lambert-93.
+      wms-layer: IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93
+      # Résolution cible de la grille d'échantillonnage en mètres.
+      resolution-m: 0.5
+      # Dimension maximale par axe de la grille demandée (plafonne les grands parcs).
+      max-grid-size: 2048
+      # Timeout de connexion/lecture HTTP vers l'IGN (millisecondes).
+      timeout-ms: 15000
+      # Débit maximal d'appels IGN par seconde (limiteur + retry sur HTTP 429).
+      rate-limit-per-second: 1.0
+    # --- Restriction réseau LAN (filtre sur l'adresse distante) ---
+    lan:
+      # true = seules les adresses des plages allowed-cidrs (et loopback) sont servies.
+      enabled: false
+      # Plages CIDR autorisées lorsque la restriction LAN est active.
+      allowed-cidrs: 127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    # --- Sécurité des API batch : jeton HMAC anti-rejeu ---
+    security:
+      token:
+        # Clé HMAC-SHA256 encodée en base64 (surcharger en exploitation).
+        secret: ${LIDAR_TOKEN_SECRET:Y2hhbmdlci1jZWNpLXNlY3JldC1saWRhci1hcHAtMTIzNDU=}
+        # Durée de validité d'un jeton (millisecondes).
+        expiration-ms: 900000
+  # --- Compte administrateur unique (HTTP Basic, rôle ADMINISTRATOR) ---
+  security:
+    admin:
+      # Identifiant du compte administrateur (surcharger en exploitation).
+      username: ${LIDAR_ADMIN_USER:admin}
+      # Mot de passe du compte administrateur (surcharger en exploitation).
+      password: ${LIDAR_ADMIN_PASSWORD:change-me}

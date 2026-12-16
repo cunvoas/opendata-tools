@@ -77,3 +77,4 @@ libs/**/test-integ/coverage/**
 
 #Ignore vscode AI rules
 .github/instructions/codacy.instructions.md
+/geoservice-isochrone-v2/geoservice-isochrone-v2.iml

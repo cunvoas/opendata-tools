@@ -1,0 +1,132 @@
+# Environnement de développement local : PostgreSQL/PostGIS partagé + les deux apps LAN.
+# Les schémas bati et lidar sont créés par Flyway au démarrage de chaque application.
+# Usage : docker compose -f docker/dev/docker-compose.yml up --build
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: opendata-dev-db
+    environment:
+      POSTGRES_DB: postgis
+      POSTGRES_USER: postgis
+      POSTGRES_PASSWORD: postgis
+    ports:
+      # Exposé only sur localhost pour les outils locaux (psql, IDE)
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgis -d postgis"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - dev_pgdata:/var/lib/postgresql/data
+    networks:
+      - dev_net
+
+  geoservice-bati:
+    build:
+      context: ../../geoservice-bati
+    image: geoservice-bati:dev
+    container_name: geoservice-bati-dev
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_PORT: "8981"
+      DB_URL: jdbc:postgresql://db:5432/postgis
+      DB_USER: postgis
+      DB_PASSWORD: postgis
+      BATI_BATCH_ENABLED: "false"
+      BATI_ADMIN_USER: admin
+      BATI_ADMIN_PASSWORD: change-me
+    # En dev, on désactive le filtre LAN strict (accès depuis localhost/le réseau Docker).
+    command: ["--application.bati.lan.enabled=false"]
+    ports:
+      - "127.0.0.1:8981:8981"
+    networks:
+      - dev_net
+
+  geoservice-lidar:
+    build:
+      context: ../../geoservice-lidar
+    image: geoservice-lidar:dev
+    container_name: geoservice-lidar-dev
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_PORT: "8982"
+      DB_URL: jdbc:postgresql://db:5432/postgis
+      DB_USER: postgis
+      DB_PASSWORD: postgis
+      LIDAR_BATCH_ENABLED: "false"
+      LIDAR_ADMIN_USER: admin
+      LIDAR_ADMIN_PASSWORD: change-me
+    command: ["--application.lidar.lan.enabled=false"]
+    ports:
+      - "127.0.0.1:8982:8982"
+    networks:
+      - dev_net
+
+  geoservice-isochrone:
+    build:
+      context: ../../geoservice-isochrone-v2
+      dockerfile: Dockerfile.dev
+    image: geoservice-isochrone:dev
+    container_name: geoservice-isochrone-dev
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_PORT: "8980"
+      SERVER_SERVLET_CONTEXTPATH: /isochrone
+      DB_URL: jdbc:postgresql://db:5432/postgis
+      DB_USER: postgis
+      DB_PASSWORD: postgis
+      # Base vierge : Hibernate crée le schéma, Flyway est désactivé (v1.0.0_init.sql vide).
+      SPRING_FLYWAY_ENABLED: "false"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      # Secrets et clés factices de développement (jamais les valeurs de production)
+      APPLICATION_SECURITY_TOKEN_SECRET: ZGV2LXNlY3JldC1pc29jaHJvbmUtZGV2LTAxMjM0NTY=
+      APPLICATION_SECURITY_TOKEN_EXPIRATION_MS: "1200000"
+      APPLICATION_SECURITY_EXPORT_CREDENTIAL_KEY: dev-export-key
+      APPLICATION_SECURITY_EXPORT_IP_ADDRESS: 127.0.0.1
+      APPLICATION_MAILJET_API_TOKEN: dev-token
+      APPLICATION_MAILJET_API_SECRET: dev-secret
+      APPLICATION_MAILJET_SENDER_EMAIL: dev@localhost
+      APPLICATION_MAILJET_SENDER_NAME: dev
+      APPLICATION_MAILJET_ATTACHEMENT_PATH: /tmp
+      ISOCHRONE_SITE_GESTION: http://localhost:8980/isochrone/
+      ISOCHRONE_SITE_PUBLIQUE: http://localhost:5173/
+    ports:
+      - "127.0.0.1:8980:8980"
+    networks:
+      - dev_net
+
+  geoservice-map-vue3:
+    build:
+      context: ../../geoservice-map-vue3
+      dockerfile: Dockerfile.dev
+    image: geoservice-map-vue3:dev
+    container_name: geoservice-map-vue3-dev
+    depends_on:
+      - geoservice-isochrone
+    environment:
+      VITE_DATA_MODE: dynamic
+      VITE_DEV_PROXY: "true"
+      VITE_DEV_PROXY_TARGET: http://geoservice-isochrone:8980
+      VITE_DYNAMIC_API: /isochrone
+      VITE_FEATURE_NDVI: "false"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      # Hot reload : code source monté, node_modules gardé dans l'image
+      - ../../geoservice-map-vue3/src:/app/src:ro
+    networks:
+      - dev_net
+
+volumes:
+  dev_pgdata:
+
+networks:
+  dev_net:
+    driver: bridge

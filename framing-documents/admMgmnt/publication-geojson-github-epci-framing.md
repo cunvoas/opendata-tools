@@ -28,7 +28,7 @@
 
 ### Références techniques mobilisées
 
-1. `geoservice-isochrone-v2/docs/publication.md` — description du flux asynchrone existant et des chemins d'export.
+1. `../../geoservice-isochrone-v2/docs/publication.md` — description du flux asynchrone existant et des chemins d'export.
 2. `geoservice-isochrone-v2/src/test/java/.../extern/helper/TestGitHelper.java` — contrat attendu de `addCommitPush` (stage récursif, message de commit, credentials, cas « credentials missing »).
 3. Site GitHub Pages de référence : `https://autmel.github.io/parcs-et-jardins`, dépôt working-copy sibling `gh_pages/geoservice-data` (dev : `application.yml:180,183`) ; prod : `/var/isochrone/data` (montage `MOUNT_PATH`).
 
@@ -71,7 +71,7 @@
 - **D05 — Garde `canPublish` inchangée** : le bouton reste désactivé tant que les batchs ne sont pas tous traités sans erreur ; le token d'administration (`TokenManagement.isTokenValid()`) reste obligatoire sur l'endpoint de demande.
   - *addresses* : IS05 · *requires* : CA04
 
-> Crédit de source : flux existant documenté dans `geoservice-isochrone-v2/docs/publication.md` et workflow manuel documenté dans `TestExporterApplication.java` — l'epic remplace la copie manuelle, il n'invente pas de nouveau contrat de données.
+> Crédit de source : flux existant documenté dans `../../geoservice-isochrone-v2/docs/publication.md` et workflow manuel documenté dans `TestExporterApplication.java` — l'epic remplace la copie manuelle, il n'invente pas de nouveau contrat de données.
 
 ## CAPABILITIES
 
@@ -194,7 +194,7 @@ Scenario 05.1 : publication refusée tant que les batchs sont incomplets
 
 ### Soft
 - **DS1** — Alignement éventuel des clés de configuration entre yml (`application.git.*`) et code : couvert par D02, non bloquant si fait dans l'epic.
-- **DS2** — Mise à jour de `geoservice-isochrone-v2/docs/publication.md` pour documenter le nouveau flux (push automatique, statut, dégradation sans config) : recommandée, non bloquante.
+- **DS2** — Mise à jour de `../../geoservice-isochrone-v2/docs/publication.md` pour documenter le nouveau flux (push automatique, statut, dégradation sans config) : recommandée, non bloquante.
 - **DS3** — D01.2 (liste exacte des chemins de stats stage) : `TODO raffinement`, non bloquant pour le squelette du flux.
 
 ## APPENDIX

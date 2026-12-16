@@ -1,0 +1,30 @@
+# ════════════════════════════════════════════════════════════════════
+# Profil LAN (réseau local / dev partagé). Fichier externé hors image dans ./config/.
+# Sécurité : identifiants lus depuis l'environnement (DB_DEV_*), CORS limité à localhost.
+# Ne pas versionner ce fichier s'il contient des valeurs réelles.
+# ════════════════════════════════════════════════════════════════════
+server:
+  servlet:
+    contextPath: /isochrone
+
+# Config LAN
+spring:
+  devtools.livereload.enabled: true
+  # Hibernate gère le schéma en dev/LAN uniquement (jamais en production : voir pi_nuc).
+  jpa:
+    hibernate:
+      ddl-auto: update
+      validator:
+        apply_to_ddl: false
+    generate-ddl: ${spring.jpa.hibernate.validator.apply_to_ddl}
+    show-sql: false
+    format-sql: false
+  # Identifiants de la base de dev fournis par l'environnement.
+  datasource:
+    url: ${DB_DEV_URL}
+    username: ${DB_DEV_USER}
+    password: ${DB_DEV_PASSWORD}
+
+web:
+  cors:
+    allowed-origins: http://localhost:8980,http://localhost:5173,http://localhost:8981,http://localhost:8982

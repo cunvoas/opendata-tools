@@ -1,0 +1,140 @@
+# ============================================================================
+# Configuration par défaut de geoservice-bati (application LAN, schéma bati).
+# Les valeurs sensibles sont surchargées par variables d'environnement ou profils
+# Spring (voir application-lan.yml). Ne pas mettre de secrets de production ici.
+# ============================================================================
+server:
+  # Port HTTP de l'application.
+  port: ${APP_PORT:8981}
+  # Arrêt propre avec marge de grâce pour finir les traitements en cours.
+  shutdown: graceful
+  shutdown.grace-period: 60s
+
+spring:
+  application:
+    # Nom logique de l'application (logs, Actuator).
+    name: geoservice-bati
+  lifecycle:
+    # Durée maximale laissée aux tâches en cours lors de l'arrêt.
+    timeout-per-shutdown-phase: 55s
+  # Base PostgreSQL partagée : schéma dédié bati uniquement.
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    # URL JDBC de l'instance partagée (surcharger via DB_URL).
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/postgis}
+    username: ${DB_USER:postgis}
+    password: ${DB_PASSWORD:postgis}
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      # Pool dédié pour ne pas saturer l'instance partagée.
+      poolName: batiDbPool
+      connection-test-query: SELECT 1
+      minimum-idle: 2
+      maximum-pool-size: 10
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-timeout: 30000
+  # JPA/Hibernate : schéma géré exclusivement par Flyway (ddl-auto: none).
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      # Aucune génération/modification de schéma au runtime.
+      ddl-auto: none
+    generate-ddl: false
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        jdbc:
+          # Regroupement des écritures JPA par lots (la file de jobs).
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        # Toutes les entités visent le schéma bati sauf indication explicite.
+        default_schema: bati
+  # Migrations Flyway dédiées au seul schéma bati (aucune écriture hors schéma).
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    default-schema: bati
+    schemas: bati
+    create-schemas: true
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    out-of-order: false
+    clean-disabled: true
+    table: flyway_schema_history
+  # Planificateur mono-thread : un seul cycle de batch à la fois.
+  task:
+    scheduling:
+      pool.size: 1
+      shutdown.await-termination: true
+      shutdown.await-termination-period: 50s
+
+# Supervision : seuls health et info sont exposés.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# ============================================================================
+# Configuration métier propre geoservice-bati.
+# Toutes les clés application.bati.* pilotent le batch, l'arbitrage des hauteurs,
+# l'acquisition OSM, la restriction réseau LAN et la sécurité des API batch.
+# ============================================================================
+application:
+  bati:
+    # --- Batch de chargement par lot (file bati_job, patron carre/Copernicus) ---
+    batch:
+      # Interrupteur général du batch : false = aucun job consommé, API batch refusée.
+      enabled: ${BATI_BATCH_ENABLED:false}
+      # Délai entre deux cycles planifiés de consommation de la file (secondes).
+      delay-seconds: 300
+      # Délai avant le premier cycle après démarrage (secondes).
+      initial-delay-seconds: 60
+      # Nombre maximal de jobs traités par cycle.
+      page-size: 10
+      # Seuil de recyclage des jobs bloqués IN_PROCESS (heures).
+      recycle-in-process-hours: 8
+      # Seuil de reprise quotidienne des jobs en erreur IN_ERROR (heures).
+      recycle-error-hours: 24
+    # --- Arbitrage de la hauteur entre sources (BDNB / OSM) ---
+    height:
+      # Source prioritaire quand BDNB et OSM ont toutes deux une hauteur.
+      # D07.1 : décision PO ouverte, défaut BDNB.
+      precedence: ${BATI_HEIGHT_PRECEDENCE:BDNB}
+      # Mètres par niveau utilisés par l'heuristique si seule la hauteur manque.
+      heuristic-meters-per-level: 3.0
+    # --- Acquisition OpenStreetMap via Overpass (zones bornées uniquement) ---
+    osm:
+      # Endpoint Overpass interrogé par zone départementale (jamais national).
+      url: ${OVERPASS_URL:https://overpass-api.de/api/interpreter}
+      # Timeout Overpass demandé dans la requête (secondes).
+      timeout-seconds: 180
+      # Durée maximale d'attente de la réponse HTTP (millisecondes).
+      request-timeout-ms: 300000
+      # Taille des lots d'écriture JDBC (bati_building) pendant l'acquisition.
+      batch-size: 500
+    # --- Restriction réseau LAN (filtre sur l'adresse distante) ---
+    lan:
+      # activé par le profil lan
+      # true = seules les adresses des plages allowed-cidrs (et loopback) sont servies.
+      enabled: false
+      # Plages CIDR autorisées lorsque la restriction LAN est active.
+      allowed-cidrs: 127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    # --- Sécurité des API batch : jeton HMAC anti-rejeu ---
+    security:
+      token:
+        # Clé HMAC-SHA256 encodée en base64 (surcharger en exploitation).
+        # secret base64 32 octets ; surcharger par profil/env en exploitation
+        secret: ${BATI_TOKEN_SECRET:Y2hhbmdlci1jZWNpLXNlY3JldC1iYXRpLWFwcC0xMjM0NTY=}
+        # Durée de validité d'un jeton (millisecondes).
+        expiration-ms: 900000
+  # --- Compte administrateur unique (HTTP Basic, rôle ADMINISTRATOR) ---
+  security:
+    admin:
+      # Identifiant du compte administrateur (surcharger en exploitation).
+      username: ${BATI_ADMIN_USER:admin}
+      # Mot de passe du compte administrateur (surcharger en exploitation).
+      password: ${BATI_ADMIN_PASSWORD:change-me}
