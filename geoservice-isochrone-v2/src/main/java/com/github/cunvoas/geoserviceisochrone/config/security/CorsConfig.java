@@ -23,7 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class CorsConfig {
 	
-	@Value("web.cors.allowed-origins")
+	@Value("${web.cors.allowed-origins}")
 	private String productionSite;
 	
 	/**
