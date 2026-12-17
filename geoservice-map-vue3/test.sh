@@ -1,6 +1,6 @@
 # FEAT FLAG NDVI
 #export VITE_FEATURE_NDVI=true
-export VITE_FEATURE_NDVI=false
+export VITE_FEATURE_NDVI=true
 
 
 # Source des données (build) : static = JSON publiés sur GitHub, dynamic = API locale (port 8980)

@@ -2,6 +2,11 @@
 
  Ce projet est l'application publique déployée pour Aut'MEL.
 
+## Prérequis
+
+- Node.js **>= 22.22.2** (voir `.nvmrc` : `nvm use`) ; les dépendances (`abbrev`, `nopt`)
+  exigent cette version minimale. Un Node 22.22.1 provoque des avertissements `EBADENGINE`.
+
 ## Project setup
 ```
 npm install
