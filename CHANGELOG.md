@@ -1,6 +1,11 @@
 # Changelog
 
 
+## V2.1.9 - 2026-12-18
+
+ - création en masse de parcs et jardins depuis les données OSM
+ - microservice LIDAR
+ - microservice Bati
 
 ## V2.1.8 - 2026-12-12
 

@@ -8,8 +8,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.Optional;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -82,27 +80,47 @@ class TestDashboadService {
 	}
 
 	private void stubCache(boolean withComputeJob) {
-		stubDashboardCache(DashboardCache.ANNES, 3L);
-		stubDashboardCache(DashboardCache.CARREAUX, 11L);
-		stubDashboardCache(DashboardCache.FILOSOFIL, 12L);
-		stubDashboardCache(DashboardCache.ASSOS, 13L);
-		stubDashboardCache(DashboardCache.CONTRIB, 14L);
-		stubDashboardCache(DashboardCache.COM2CO, 15L);
-		stubDashboardCache(DashboardCache.COMMUNE, 16L);
-		stubDashboardCache(DashboardCache.PARC_CALC, 17L);
-		stubDashboardCache(DashboardCache.PARC_CHCK, 18L);
-		stubDashboardCache(DashboardCache.PARC_ENTREE, 19L);
-		stubDashboardCache(DashboardCache.PARC_REF, 20L);
-		stubDashboardCache(DashboardCache.NDVI_JOB_PENDING, 21L);
-		stubDashboardCache(DashboardCache.IRIS_JOB_PENDING, 22L);
+		java.util.List<DashboardCache> cache = new java.util.ArrayList<>();
+		cache.add(new DashboardCache(DashboardCache.ANNES, 3L));
+		cache.add(new DashboardCache(DashboardCache.CARREAUX, 11L));
+		cache.add(new DashboardCache(DashboardCache.FILOSOFIL, 12L));
+		cache.add(new DashboardCache(DashboardCache.ASSOS, 13L));
+		cache.add(new DashboardCache(DashboardCache.CONTRIB, 14L));
+		cache.add(new DashboardCache(DashboardCache.COM2CO, 15L));
+		cache.add(new DashboardCache(DashboardCache.COMMUNE, 16L));
+		cache.add(new DashboardCache(DashboardCache.PARC_CALC, 17L));
+		cache.add(new DashboardCache(DashboardCache.PARC_CHCK, 18L));
+		cache.add(new DashboardCache(DashboardCache.PARC_ENTREE, 19L));
+		cache.add(new DashboardCache(DashboardCache.PARC_REF, 20L));
+		cache.add(new DashboardCache(DashboardCache.NDVI_JOB_PENDING, 21L));
+		cache.add(new DashboardCache(DashboardCache.IRIS_JOB_PENDING, 22L));
 		if (withComputeJob) {
-			stubDashboardCache(DashboardCache.COMPUTE_JOB_PENDING, 23L);
+			cache.add(new DashboardCache(DashboardCache.COMPUTE_JOB_PENDING, 23L));
 		}
+		when(dashboardCacheRepository.findAllById(any())).thenAnswer(invocation -> {
+			Iterable<String> ids = invocation.getArgument(0);
+			java.util.Set<String> requested = new java.util.HashSet<>();
+			if (ids != null) {
+				ids.forEach(requested::add);
+			}
+			return cache.stream().filter(c -> requested.contains(c.getCode())).toList();
+		});
+		when(dashboardCacheRepository.findById(any())).thenAnswer(invocation ->
+			cache.stream().filter(c -> c.getCode().equals(invocation.getArgument(0))).findFirst());
 	}
 
-	private void stubDashboardCache(String code, Long value) {
-		DashboardCache cache = new DashboardCache(code, value);
-		when(dashboardCacheRepository.findById(code)).thenReturn(Optional.of(cache));
+	@Test
+	void getDashboard_refreshes_when_same_count_but_missing_key() {
+		when(featureFlippingProperties.isDashboardCacheComputeJobPending()).thenReturn(false);
+		when(dashboardCacheRepository.count()).thenReturn(13L);
+		stubCache(false);
+		// simule un restore avec clé IRIS absente
+		when(dashboardCacheRepository.findAllById(any())).thenAnswer(invocation ->
+			java.util.List.of(new DashboardCache(DashboardCache.ANNES, 3L)));
+
+		tested.getDashboard();
+
+		verify(dashboardCacheRepository).saveAll(any());
 	}
 
 	@Test

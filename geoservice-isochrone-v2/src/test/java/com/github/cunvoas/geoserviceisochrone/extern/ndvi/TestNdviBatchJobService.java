@@ -104,7 +104,6 @@ class TestNdviBatchJobService extends TestBaseUnit {
                 eq(NdviResultObjectType.PARK_AREA_COMPUTED), any()))
                 .thenReturn(List.of(job));
         when(parkAreaRepository.findById(PARK_ID)).thenReturn(Optional.of(park));
-        when(parkAreaComputedRepository.findAllByIdPark(PARK_ID)).thenReturn(List.of(row));
         when(parkJardinRepository.findById(PARC_ID)).thenReturn(Optional.of(parc));
         when(irisShapeRepository.findBestIrisCode(any())).thenReturn("593500101");
         when(carre200mOnlyShapeRepository.findBestIdInspire(any())).thenReturn("INSPIRE-200");
@@ -132,7 +131,7 @@ class TestNdviBatchJobService extends TestBaseUnit {
         service.processJobs();
 
         assertEquals(ComputeJobStatusEnum.PROCESSED, job.getStatus());
-        verify(parkAreaComputedRepository, never()).saveAll(any());
+        verify(parkAreaComputedRepository, never()).findAllByIdPark(PARK_ID);
 
         ArgumentCaptor<NdviResult> captor = ArgumentCaptor.forClass(NdviResult.class);
         verify(ndviResultRepository).save(captor.capture());
