@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,6 +29,8 @@ import com.github.cunvoas.geoserviceisochrone.repo.reference.CommunauteCommuneRe
 import com.github.cunvoas.geoserviceisochrone.repo.reference.ParkJardinRepository;
 import com.github.cunvoas.geoserviceisochrone.service.admin.AccessScopeService;
 import com.github.cunvoas.geoserviceisochrone.service.compute.BatchJobService;
+import com.github.cunvoas.geoserviceisochrone.service.park.OverpassBatchStatus;
+import com.github.cunvoas.geoserviceisochrone.service.park.ParkOverpassBatchService;
 import com.github.cunvoas.geoserviceisochrone.util.LogSanitizer;
 import com.github.cunvoas.geoserviceisochrone.util.NumberHelper;
 
@@ -45,6 +48,8 @@ public class ComputeJobRestControler {
 	@Autowired
 	private BatchJobService batchJobService;
 	@Autowired
+	private ParkOverpassBatchService parkOverpassBatchService;
+	@Autowired
 	private NdviBatchJobService ndviBatchJobService;
 	@Autowired
 	private ApplicationBusinessProperties applicationBusinessProperties;
@@ -57,6 +62,16 @@ public class ComputeJobRestControler {
 	private ParkJardinRepository parkJardinRepository;
 	@Autowired
 	private AccessScopeService accessScopeService;
+
+	/**
+	 * Retourne le suivi du batch Overpass.
+	 * @return statut d'avancement du batch
+	 */
+	@GetMapping("/overpass/status")
+	@PreAuthorize("hasAuthority('ADMINISTRATOR')")
+	public ResponseEntity<OverpassBatchStatus> overpassStatus() {
+		return new ResponseEntity<>(parkOverpassBatchService.getStatus(), HttpStatus.OK);
+	}
 
 	/**
 	 * Lance le calcul d'un périmètre (parc, ville ou EPCI) en tâche de fond.
@@ -114,9 +129,11 @@ public class ComputeJobRestControler {
 			if (!accessScopeService.isAdmin(contrib)) {
 				return new ResponseEntity<ComputeJobResponse>(resp, HttpStatus.FORBIDDEN);
 			}
-			// TODO OVERPASS
 			resp.setParkOverpass(req.getParkOverpass());
 			resp.setNbCarre(0);
+			resp.setMessage(parkOverpassBatchService.start()
+					? "Traitement Overpass démarré"
+					: "Traitement Overpass déjà en cours");
 			code = HttpStatus.ACCEPTED;
 		} else if (req.getCityId() != null) {
 			Long cityId = NumberHelper.toLong(req.getCityId());

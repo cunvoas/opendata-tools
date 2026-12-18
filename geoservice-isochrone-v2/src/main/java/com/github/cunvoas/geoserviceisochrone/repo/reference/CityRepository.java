@@ -32,6 +32,13 @@ public interface CityRepository extends JpaRepository<City, Long>{
 	 * @return City
 	 */
 	City findByInseeCode(String insee);
+
+	/**
+	 * Recherche une commune par son nom, sans tenir compte de la casse.
+	 * @param name nom de la commune
+	 * @return la première commune trouvée, ou null
+	 */
+	City findFirstByNameIgnoreCase(String name);
 	
 	/**
 	 * findByCommunauteCommune_Id.

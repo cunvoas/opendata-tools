@@ -2,6 +2,8 @@ package com.github.cunvoas.geoserviceisochrone.service.dashboard;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -108,36 +110,51 @@ public class DashboadService {
 	 * @return DashboardSummary
 	 */
 	public DashboardSummary getDashboard() {
-		
-		int cachedIndicators = 13 + (featureFlippingProperties.isDashboardCacheComputeJobPending() ? 1 : 0);
-		if (cachedIndicators != dashboardCacheRepository.count()) {
-			refresh();
+		boolean cacheComputeJob = featureFlippingProperties.isDashboardCacheComputeJobPending();
+
+		List<String> expectedCodes = new ArrayList<>(List.of(
+				DashboardCache.ANNES, DashboardCache.CARREAUX, DashboardCache.FILOSOFIL,
+				DashboardCache.ASSOS, DashboardCache.CONTRIB, DashboardCache.COM2CO,
+				DashboardCache.COMMUNE, DashboardCache.PARC_CALC, DashboardCache.PARC_CHCK,
+				DashboardCache.PARC_ENTREE, DashboardCache.PARC_REF,
+				DashboardCache.NDVI_JOB_PENDING, DashboardCache.IRIS_JOB_PENDING));
+		if (cacheComputeJob) {
+			expectedCodes.add(DashboardCache.COMPUTE_JOB_PENDING);
 		}
-		
+
+		List<DashboardCache> cached = dashboardCacheRepository.findAllById(expectedCodes);
+		// un restore peut laisser le bon nombre de lignes mais avec de mauvaises clés
+		if (cached.size() != expectedCodes.size() || dashboardCacheRepository.count() != expectedCodes.size()) {
+			refresh();
+			cached = dashboardCacheRepository.findAllById(expectedCodes);
+		}
+		Map<String, Long> indicators = cached.stream()
+				.collect(Collectors.toMap(DashboardCache::getCode, DashboardCache::getIndicator));
+
 		DashboardSummary ret = new DashboardSummary();
-		
-		ret.setNbContributeur(dashboardCacheRepository.findById(DashboardCache.CONTRIB).get().getIndicator());
-		ret.setNbAssociation(dashboardCacheRepository.findById(DashboardCache.ASSOS).get().getIndicator());
 
-		ret.setNbAnnee(dashboardCacheRepository.findById(DashboardCache.ANNES).get().getIndicator());
-		ret.setNbCarreau(dashboardCacheRepository.findById(DashboardCache.CARREAUX).get().getIndicator());
-		ret.setNbFilosofil(dashboardCacheRepository.findById(DashboardCache.FILOSOFIL).get().getIndicator());
+		ret.setNbContributeur(indicators.get(DashboardCache.CONTRIB));
+		ret.setNbAssociation(indicators.get(DashboardCache.ASSOS));
 
-		ret.setNbCommunauteCommune(dashboardCacheRepository.findById(DashboardCache.COM2CO).get().getIndicator());
-		ret.setNbCommune(dashboardCacheRepository.findById(DashboardCache.COMMUNE).get().getIndicator());
-		
-		ret.setNbParcReference(dashboardCacheRepository.findById(DashboardCache.PARC_REF).get().getIndicator());
-		ret.setNbParc(dashboardCacheRepository.findById(DashboardCache.PARC_CHCK).get().getIndicator());
-		ret.setNbParcIsochrone(dashboardCacheRepository.findById(DashboardCache.PARC_CALC).get().getIndicator());
-		ret.setNbParcEntance(dashboardCacheRepository.findById(DashboardCache.PARC_ENTREE).get().getIndicator());
-		if (featureFlippingProperties.isDashboardCacheComputeJobPending()) {
-			ret.setNbComputeJobPending(dashboardCacheRepository.findById(DashboardCache.COMPUTE_JOB_PENDING).get().getIndicator());
+		ret.setNbAnnee(indicators.get(DashboardCache.ANNES));
+		ret.setNbCarreau(indicators.get(DashboardCache.CARREAUX));
+		ret.setNbFilosofil(indicators.get(DashboardCache.FILOSOFIL));
+
+		ret.setNbCommunauteCommune(indicators.get(DashboardCache.COM2CO));
+		ret.setNbCommune(indicators.get(DashboardCache.COMMUNE));
+
+		ret.setNbParcReference(indicators.get(DashboardCache.PARC_REF));
+		ret.setNbParc(indicators.get(DashboardCache.PARC_CHCK));
+		ret.setNbParcIsochrone(indicators.get(DashboardCache.PARC_CALC));
+		ret.setNbParcEntance(indicators.get(DashboardCache.PARC_ENTREE));
+		if (cacheComputeJob) {
+			ret.setNbComputeJobPending(indicators.get(DashboardCache.COMPUTE_JOB_PENDING));
 		} else {
 			ret.setNbComputeJobPending(computeJobRepository.countByStatus(ComputeJobStatusEnum.TO_PROCESS));
 		}
-		ret.setNbNdviJobPending(dashboardCacheRepository.findById(DashboardCache.NDVI_JOB_PENDING).get().getIndicator());
-		ret.setNbIrisJobPending(dashboardCacheRepository.findById(DashboardCache.IRIS_JOB_PENDING).get().getIndicator());
-		
+		ret.setNbNdviJobPending(indicators.get(DashboardCache.NDVI_JOB_PENDING));
+		ret.setNbIrisJobPending(indicators.get(DashboardCache.IRIS_JOB_PENDING));
+
 		return ret;
 	}
 }

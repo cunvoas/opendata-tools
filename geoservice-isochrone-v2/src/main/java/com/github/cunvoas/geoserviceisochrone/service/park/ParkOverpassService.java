@@ -1,19 +1,25 @@
 package com.github.cunvoas.geoserviceisochrone.service.park;
 
+import java.util.Date;
 import java.util.List;
 
 import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.GeometryCollection;
 import org.locationtech.jts.geom.Polygon;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.github.cunvoas.geoserviceisochrone.extern.ndvi.NdviBatchJobService;
+import com.github.cunvoas.geoserviceisochrone.model.isochrone.ParkArea;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.City;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.ParcEtJardin;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.ParcSourceEnum;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.ParcStatusEnum;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.ParkOverpass;
 import com.github.cunvoas.geoserviceisochrone.repo.GeometryQueryHelper;
+import com.github.cunvoas.geoserviceisochrone.repo.ParkAreaRepository;
+import com.github.cunvoas.geoserviceisochrone.repo.ParkTypeRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.CityRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.InseeCarre200mOnlyShapeRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.ParkJardinRepository;
@@ -47,22 +53,40 @@ public class ParkOverpassService {
     /** Calcul de surface à partir d'une géométrie. */
     private final InseeCarre200mOnlyShapeRepository surfaceRepo;
 
+    /** Accès aux zones de parc. */
+    private final ParkAreaRepository parkAreaRepository;
+
+    /** Accès aux types de parc. */
+    private final ParkTypeRepository parkTypeRepository;
+
+    /** File NDVI Copernicus. */
+    private final NdviBatchJobService ndviBatchJobService;
+
     /**
      * Constructeur avec injection des dépendances.
      * @param parkOverpassRepository repository des données Overpass
      * @param parkJardinRepository    repository des parcs et jardins
      * @param cityRepository          repository des communes
      * @param surfaceRepo             repository de calcul de surface
+     * @param parkAreaRepository      repository des zones de parc
+     * @param parkTypeRepository      repository des types de parc
+     * @param ndviBatchJobService     service de file NDVI
      */
     @Autowired
     public ParkOverpassService(ParkOverpassRepository parkOverpassRepository,
                                ParkJardinRepository parkJardinRepository,
                                CityRepository cityRepository,
-                               InseeCarre200mOnlyShapeRepository surfaceRepo) {
+                               InseeCarre200mOnlyShapeRepository surfaceRepo,
+                               ParkAreaRepository parkAreaRepository,
+                               ParkTypeRepository parkTypeRepository,
+                               NdviBatchJobService ndviBatchJobService) {
         this.parkOverpassRepository = parkOverpassRepository;
         this.parkJardinRepository = parkJardinRepository;
         this.cityRepository = cityRepository;
         this.surfaceRepo = surfaceRepo;
+        this.parkAreaRepository = parkAreaRepository;
+        this.parkTypeRepository = parkTypeRepository;
+        this.ndviBatchJobService = ndviBatchJobService;
     }
 
     /**
@@ -96,32 +120,51 @@ public class ParkOverpassService {
      * @param inseeCode code INSEE de la commune à traiter
      */
     @Transactional
-    public void integrateByInsee(String inseeCode) {
+    public IntegrationStats integrateByInsee(String inseeCode) {
         log.info("integrateByInsee: {}", inseeCode);
         City city = cityRepository.findByInseeCode(inseeCode);
         if (city == null) {
             log.warn("integrateByInsee: city not found for INSEE {}", inseeCode);
-            return;
+            return IntegrationStats.EMPTY;
         }
 
         List<ParkOverpass> overpassList = parkOverpassRepository.findByInsee(inseeCode);
         if (overpassList == null || overpassList.isEmpty()) {
             log.info("integrateByInsee: no Overpass data for INSEE {}", inseeCode);
-            return;
+            return IntegrationStats.EMPTY;
         }
 
-        List<ParcEtJardin> existingParks = parkJardinRepository.findByCityId(city.getId());
-        log.info("integrateByInsee: {} Overpass entries, {} existing parks for INSEE {}",
-                overpassList.size(), existingParks.size(), inseeCode);
+        log.info("integrateByInsee: {} Overpass entries for INSEE {}",
+                overpassList.size(), inseeCode);
 
+        int created = 0;
+        int matchedCount = 0;
+        int ndvi = 0;
         for (ParkOverpass overpass : overpassList) {
-            ParcEtJardin matched = findMatching(existingParks, overpass.getShape());
+            ParcEtJardin matched = findMatching(overpass.getShape());
+            ParcEtJardin pj;
             if (matched != null) {
-                updateFromOverpass(matched, overpass);
+                pj = updateFromOverpass(matched, overpass);
+                matchedCount++;
             } else {
-                createFromOverpass(overpass, city);
+                pj = createFromOverpass(overpass, city);
+                created++;
+            }
+            if (ensureParkAreaAndEnqueue(pj)) {
+                ndvi++;
             }
         }
+        return new IntegrationStats(created, matchedCount, ndvi);
+    }
+
+    /**
+     * Compteurs d'une intégration de commune.
+     * @param created parcs créés
+     * @param matched parcs existants repris
+     * @param ndviQueued demandes NDVI déposées
+     */
+    public record IntegrationStats(int created, int matched, int ndviQueued) {
+        public static final IntegrationStats EMPTY = new IntegrationStats(0, 0, 0);
     }
 
     /**
@@ -132,6 +175,10 @@ public class ParkOverpassService {
     @Transactional
     public void integrateByEpci(Long epciId) {
         log.info("integrateByEpci: {}", epciId);
+        if (Long.valueOf(1L).equals(epciId)) {
+            log.info("integrateByEpci: EPCI 1 (MEL) ignoré");
+            return;
+        }
         List<City> cities = cityRepository.findByCommunauteCommuneId(epciId);
         for (City city : cities) {
             integrateByInsee(city.getInseeCode());
@@ -152,29 +199,20 @@ public class ParkOverpassService {
     }
 
     /**
-     * Recherche un {@link ParcEtJardin} existant correspondant à une géométrie Overpass.
-     * Le matching spatial vérifie :
-     * <ul>
-     *   <li>si le shape Overpass contient le point de coordonnées du parc</li>
-     *   <li>si le shape Overpass intersecte le contour du parc</li>
-     * </ul>
-     * @param existingParks liste des parcs existants de la commune
+     * Recherche un {@link ParcEtJardin} existant dont le contour ou le point
+     * intersecte la géométrie Overpass, même si les formes diffèrent.
      * @param overpassShape géométrie de l'élément Overpass
      * @return le {@link ParcEtJardin} correspondant, ou {@code null} si aucun
      */
-    private ParcEtJardin findMatching(List<ParcEtJardin> existingParks, Geometry overpassShape) {
-        if (overpassShape == null || existingParks == null || existingParks.isEmpty()) {
+    private ParcEtJardin findMatching(Geometry overpassShape) {
+        if (overpassShape == null) {
             return null;
         }
-        for (ParcEtJardin pj : existingParks) {
-            if (overpassShape.contains(pj.getCoordonnee())) {
-                return pj;
-            }
-            if (pj.getContour() != null && overpassShape.intersects(pj.getContour())) {
-                return pj;
-            }
+        List<ParcEtJardin> matches = parkJardinRepository.findByArea(overpassShape);
+        if (matches == null || matches.isEmpty()) {
+            return null;
         }
-        return null;
+        return matches.get(0);
     }
 
     /**
@@ -184,7 +222,7 @@ public class ParkOverpassService {
      * @param overpass données source Overpass
      * @param city     commune de rattachement
      */
-    private void createFromOverpass(ParkOverpass overpass, City city) {
+    private ParcEtJardin createFromOverpass(ParkOverpass overpass, City city) {
         log.info("createFromOverpass: {} in {}", overpass.getName(), city.getInseeCode());
         ParcEtJardin pj = new ParcEtJardin();
         pj.setSource(ParcSourceEnum.OSM);
@@ -205,7 +243,7 @@ public class ParkOverpassService {
         if (overpass.getOpeningHours() != null) {
             pj.setEtatOuverture(overpass.getOpeningHours());
         }
-        parkJardinRepository.saveAndFlush(pj);
+        return parkJardinRepository.saveAndFlush(pj);
     }
 
     /**
@@ -222,7 +260,7 @@ public class ParkOverpassService {
      * @param pj      le parc existant à mettre à jour
      * @param overpass les données Overpass sources
      */
-    private void updateFromOverpass(ParcEtJardin pj, ParkOverpass overpass) {
+    private ParcEtJardin updateFromOverpass(ParcEtJardin pj, ParkOverpass overpass) {
         boolean changed = false;
 
         if (pj.getContour() == null && overpass.getShape() != null) {
@@ -260,7 +298,74 @@ public class ParkOverpassService {
 
         if (changed) {
             log.info("updateFromOverpass: saving updated park {}", pj.getId());
-            parkJardinRepository.saveAndFlush(pj);
+            pj = parkJardinRepository.saveAndFlush(pj);
         }
+        return pj;
+    }
+
+    /**
+     * Crée la zone de parc manquante à partir du contour du parc puis met le NDVI en file.
+     * Ne remplace jamais un polygone existant.
+     * @param pj parc intégré
+     * @return vrai si une demande NDVI a été déposée
+     */
+    private boolean ensureParkAreaAndEnqueue(ParcEtJardin pj) {
+        Polygon polygon = toParkPolygon(pj.getContour());
+        ParkArea area = parkAreaRepository.findByIdParcEtJardin(pj.getId());
+        if (area == null) {
+            if (polygon == null) {
+                log.warn("ensureParkAreaAndEnqueue: no polygon for park {}", pj.getId());
+                return false;
+            }
+            area = new ParkArea();
+            area.setIdParcEtJardin(pj.getId());
+            area.setName(pj.getName());
+            area.setBlock(pj.getQuartier());
+            Long idType = pj.getTypeId() != null ? pj.getTypeId() : 1L;
+            area.setType(parkTypeRepository.getReferenceById(idType));
+            area.setOmsCustom(pj.getOmsCustom());
+            area.setPolygon(polygon);
+            area.setPoint(pj.getCoordonnee() != null ? pj.getCoordonnee() : polygon.getCentroid());
+            area.setUpdated(new Date());
+            area = parkAreaRepository.saveAndFlush(area);
+        } else if (area.getPolygon() == null && polygon != null) {
+            area.setPolygon(polygon);
+            if (area.getPoint() == null) {
+                area.setPoint(pj.getCoordonnee() != null ? pj.getCoordonnee() : polygon.getCentroid());
+            }
+            area.setUpdated(new Date());
+            area = parkAreaRepository.saveAndFlush(area);
+        }
+
+        if (area.getPolygon() != null) {
+            return ndviBatchJobService.requestForParc(pj.getId());
+        }
+        return false;
+    }
+
+    /**
+     * Convertit une géométrie en polygone unique : garde le plus grand polygone
+     * d'un MultiPolygon ou d'une GeometryCollection.
+     * @param geometry géométrie source
+     * @return polygone ou null si aucun polygone exploitable
+     */
+    private Polygon toParkPolygon(Geometry geometry) {
+        if (geometry == null) {
+            return null;
+        }
+        if (geometry instanceof Polygon polygon) {
+            return polygon;
+        }
+        if (!(geometry instanceof GeometryCollection collection)) {
+            return null;
+        }
+        Polygon largest = null;
+        for (int i = 0; i < collection.getNumGeometries(); i++) {
+            Polygon candidate = toParkPolygon(collection.getGeometryN(i));
+            if (candidate != null && (largest == null || candidate.getArea() > largest.getArea())) {
+                largest = candidate;
+            }
+        }
+        return largest;
     }
 }

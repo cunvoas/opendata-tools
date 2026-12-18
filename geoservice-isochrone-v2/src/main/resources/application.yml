@@ -122,6 +122,20 @@ matomo:
   url:
   site-id: 0
 
+overpass:
+  api:
+    url: ${OVERPASS_URL:https://overpass-api.de/api/interpreter}
+    timeout-seconds: ${OVERPASS_TIMEOUT_SECONDS:25}
+    user-agent: ${OVERPASS_USER_AGENT:opendata-tools-osm-probe/1.0}
+  probe:
+    buffer-meters: 50
+    gate-band-meters: 15
+    low-confidence-max-meters: 20
+    sample-spacing-meters: 15
+    max-samples: 15
+    max-low-candidates: 5
+    dedup-meters: 5
+
 application:
   business:
     # https://geoservices.ign.fr/documentation/services/api-et-services-ogc/isochrones/documentation-du-service-de-calcul-disochrones#2500

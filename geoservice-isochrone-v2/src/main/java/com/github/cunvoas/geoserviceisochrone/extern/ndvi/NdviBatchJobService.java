@@ -18,7 +18,6 @@ import com.github.cunvoas.geoserviceisochrone.model.admin.NdviJob;
 import com.github.cunvoas.geoserviceisochrone.model.isochrone.NdviResult;
 import com.github.cunvoas.geoserviceisochrone.model.isochrone.NdviResultObjectType;
 import com.github.cunvoas.geoserviceisochrone.model.isochrone.ParkArea;
-import com.github.cunvoas.geoserviceisochrone.model.isochrone.ParkAreaComputed;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.City;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.IrisShape;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.ParcEtJardin;
@@ -409,9 +408,8 @@ public class NdviBatchJobService {
 
 		try {
 			ParkArea park = parkAreaRepository.findById(job.getId()).orElse(null);
-			List<ParkAreaComputed> rows = parkAreaComputedRepository.findAllByIdPark(job.getId());
-			if (park == null || park.getPolygon() == null || rows.isEmpty()) {
-				log.warn("NDVI impossible pour le parc {}-{} : parc ou calcul absent",
+			if (park == null || park.getPolygon() == null) {
+				log.warn("NDVI impossible pour le parc {}-{} : parc ou géométrie absents",
 						job.getId(), job.getObjectType());
 				job.setStatus(ComputeJobStatusEnum.IN_ERROR);
 				return;
