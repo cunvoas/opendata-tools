@@ -76,7 +76,8 @@ elif ! gzip -t "$schema_file" 2>/dev/null; then
   echo "  GZIP KO  : $schema_file"; ERRORS=$((ERRORS + 1))
 fi
 for tbl in $TABLES; do
-  f="$OUTDIR/${tbl}.sql.gz"
+  safe_tbl=$(printf '%s' "$tbl" | tr -d '"')
+  f="$OUTDIR/${safe_tbl}.sql.gz"
   if [ ! -f "$f" ]; then
     echo "  MANQUANT : $f"; ERRORS=$((ERRORS + 1)); continue
   fi
@@ -92,16 +93,20 @@ echo "  fichiers KO : $ERRORS"
 
 echo "=== 2. Préparation de la base cible $TARGET_DB ==="
 nb_tables=$(psql $TGT_OPTS -tA -c \
-  "SELECT count(*) FROM information_schema.tables WHERE table_schema='$SCHEMA'")
+  "SELECT count(*) FROM information_schema.tables WHERE table_schema IN ('public','bati','lidar')")
 if [ "$RESET" = true ]; then
   echo "  --reset : suppression de tous les objets de la base cible"
-  # postgis est installé dans public : le supprimer avant de recréer le schéma.
+  # postgis est installé dans public : le supprimer avant de recréer les schémas.
   psql $TGT_OPTS -v ON_ERROR_STOP=1 -q \
     -c "DROP EXTENSION IF EXISTS postgis CASCADE;" \
-    -c "DROP SCHEMA IF EXISTS $SCHEMA CASCADE;" \
-    -c "CREATE SCHEMA $SCHEMA;"
+    -c "DROP SCHEMA IF EXISTS public CASCADE;" \
+    -c "DROP SCHEMA IF EXISTS bati CASCADE;" \
+    -c "DROP SCHEMA IF EXISTS lidar CASCADE;" \
+    -c "CREATE SCHEMA public;" \
+    -c "CREATE SCHEMA bati;" \
+    -c "CREATE SCHEMA lidar;"
 elif [ "$nb_tables" -ne 0 ]; then
-  echo "  ERROR: la base cible contient déjà $nb_tables tables dans $SCHEMA." >&2
+  echo "  ERROR: la base cible contient déjà $nb_tables tables dans public/bati/lidar." >&2
   echo "  Utiliser une base vide ou --reset (destructif)."
   exit 1
 fi
@@ -113,20 +118,24 @@ fi
 
 echo "=== 3. Restauration dans la base cible ==="
 echo "  schéma ..."
+for schema in public bati lidar; do
+  psql $TGT_OPTS -v ON_ERROR_STOP=1 -q -c "CREATE SCHEMA IF NOT EXISTS $schema;"
+done
 gunzip -c "$schema_file" \
-  | grep -v "^CREATE SCHEMA ${SCHEMA};$" \
+  | grep -vE "^CREATE SCHEMA (public|bati|lidar);$" \
   | psql $TGT_OPTS -v ON_ERROR_STOP=1 -q
 
 for tbl in $TABLES; do
+  safe_tbl=$(printf '%s' "$tbl" | tr -d '"')
   echo "  données: $tbl ..."
-  gunzip -c "$OUTDIR/${tbl}.sql.gz" | psql $TGT_OPTS -v ON_ERROR_STOP=1 -q
+  gunzip -c "$OUTDIR/${safe_tbl}.sql.gz" | psql $TGT_OPTS -v ON_ERROR_STOP=1 -q
 done
 
 echo "=== 4. Comparaison des nombres de lignes (source / cible) ==="
 MISMATCH=0
 for tbl in $TABLES; do
-  src=$(psql $SRC_OPTS -tA -c "SELECT count(*) FROM $SCHEMA.$tbl")
-  tgt=$(psql $TGT_OPTS -tA -c "SELECT count(*) FROM $SCHEMA.$tbl")
+  src=$(psql $SRC_OPTS -tA -c "SELECT count(*) FROM $tbl")
+  tgt=$(psql $TGT_OPTS -tA -c "SELECT count(*) FROM $tbl")
   if [ "$src" = "$tgt" ]; then
     printf '  OK      %-28s %s\n' "$tbl" "$src"
   else
