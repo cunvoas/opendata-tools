@@ -1,6 +1,13 @@
 # Changelog
 
 
+
+## V2.1.10 - 2026-12-23
+
+ - Enrichissement des informations de méthodologie
+ - revue de version des dépendances
+ 
+ 
 ## V2.1.9 - 2026-12-18
 
  - création en masse de parcs et jardins depuis les données OSM
