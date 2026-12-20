@@ -10,7 +10,7 @@ import java.util.Date;
 import org.junit.jupiter.api.Test;
 
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.NdviController.NdviSummary;
-import com.github.cunvoas.geoserviceisochrone.repo.NdviResultRepository.NdviSummaryProjection;
+import com.github.cunvoas.geoserviceisochrone.repo.vegetation.NdviResultRepository.NdviSummaryProjection;
 
 class TestNdviControllerSummary {
 

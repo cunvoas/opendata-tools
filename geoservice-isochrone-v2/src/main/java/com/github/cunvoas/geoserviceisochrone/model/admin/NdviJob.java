@@ -2,7 +2,7 @@ package com.github.cunvoas.geoserviceisochrone.model.admin;
 
 import java.util.Date;
 
-import com.github.cunvoas.geoserviceisochrone.model.isochrone.NdviResultObjectType;
+import com.github.cunvoas.geoserviceisochrone.model.vegetation.VegetationResultObjectType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -55,7 +55,7 @@ public class NdviJob {
 	
 	@Enumerated(EnumType.STRING)
 	@Column(name = "object_type", nullable = false, length = 30)
-	private NdviResultObjectType objectType;
+	private VegetationResultObjectType objectType;
 	
 	/** Date de mise en file d'attente. */
 	@Column(name = "demand")

@@ -177,6 +177,9 @@ application:
         from: "05-16"
         to: "05-31"
     timeout-ms: 10000
+    # Reprise sur erreur I/O (réseau, timeout) : 3 tentatives avec backoff linéaire
+    retry-max-attempts: 3
+    retry-delay-ms: 2000
     copernicus:
         client-id: 
         client-secret: 

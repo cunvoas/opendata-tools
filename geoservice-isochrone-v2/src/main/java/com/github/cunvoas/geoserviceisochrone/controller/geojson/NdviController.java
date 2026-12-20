@@ -15,12 +15,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.github.cunvoas.geoserviceisochrone.config.property.ApplicationBusinessProperties;
-import com.github.cunvoas.geoserviceisochrone.extern.ndvi.NdviStatistics;
-import com.github.cunvoas.geoserviceisochrone.extern.ndvi.VegetationEvaluator;
-import com.github.cunvoas.geoserviceisochrone.extern.ndvi.VegetationEvaluator.VegetationEvaluation;
-import com.github.cunvoas.geoserviceisochrone.repo.NdviResultRepository;
-import com.github.cunvoas.geoserviceisochrone.repo.NdviResultRepository.NdviSummaryProjection;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationStatistics;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationEvaluator;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationEvaluator.VegetationEvaluation;
 import com.github.cunvoas.geoserviceisochrone.repo.ParkAreaComputedRepository;
+import com.github.cunvoas.geoserviceisochrone.repo.vegetation.NdviResultRepository;
+import com.github.cunvoas.geoserviceisochrone.repo.vegetation.NdviResultRepository.NdviSummaryProjection;
 
 /**
  * Restitution des mesures NDVI par parc.
@@ -182,8 +182,8 @@ public class NdviController {
 	 * @param projection résultat agrégé du parc
 	 * @return statistiques pour l'évaluation de végétation
 	 */
-	private static NdviStatistics toStatistics(NdviSummaryProjection projection) {
-		return new NdviStatistics(
+	private static VegetationStatistics toStatistics(NdviSummaryProjection projection) {
+		return new VegetationStatistics(
 				index(projection.getNdviMean(), projection.getNdviMin(), projection.getNdviMax(), projection.getNdviStddev()),
 				index(projection.getNdreMean(), projection.getNdreMin(), projection.getNdreMax(), projection.getNdreStddev()),
 				index(projection.getGndviMean(), projection.getGndviMin(), projection.getGndviMax(), projection.getGndviStddev()),
@@ -201,11 +201,11 @@ public class NdviController {
 	 * @param stdDev écart-type
 	 * @return indice statistique, null si aucune valeur
 	 */
-	private static NdviStatistics.IndexStatistics index(BigDecimal mean, BigDecimal min, BigDecimal max, BigDecimal stdDev) {
+	private static VegetationStatistics.IndexStatistics index(BigDecimal mean, BigDecimal min, BigDecimal max, BigDecimal stdDev) {
 		if (mean == null && min == null && max == null && stdDev == null) {
 			return null;
 		}
-		return new NdviStatistics.IndexStatistics(mean, min, max, stdDev);
+		return new VegetationStatistics.IndexStatistics(mean, min, max, stdDev);
 	}
 
 	/**

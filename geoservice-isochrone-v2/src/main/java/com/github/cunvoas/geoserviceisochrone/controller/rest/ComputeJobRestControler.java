@@ -19,7 +19,7 @@ import com.github.cunvoas.geoserviceisochrone.config.property.ApplicationBusines
 import com.github.cunvoas.geoserviceisochrone.controller.mvc.validator.TokenManagement;
 import com.github.cunvoas.geoserviceisochrone.controller.rest.bo.ComputeJobRequest;
 import com.github.cunvoas.geoserviceisochrone.controller.rest.bo.ComputeJobResponse;
-import com.github.cunvoas.geoserviceisochrone.extern.ndvi.NdviBatchJobService;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.NdviBatchJobService;
 import com.github.cunvoas.geoserviceisochrone.model.admin.Contributeur;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.City;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.CommunauteCommune;
@@ -29,8 +29,8 @@ import com.github.cunvoas.geoserviceisochrone.repo.reference.CommunauteCommuneRe
 import com.github.cunvoas.geoserviceisochrone.repo.reference.ParkJardinRepository;
 import com.github.cunvoas.geoserviceisochrone.service.admin.AccessScopeService;
 import com.github.cunvoas.geoserviceisochrone.service.compute.BatchJobService;
-import com.github.cunvoas.geoserviceisochrone.service.park.OverpassBatchStatus;
-import com.github.cunvoas.geoserviceisochrone.service.park.ParkOverpassBatchService;
+import com.github.cunvoas.geoserviceisochrone.service.osm.OverpassBatchStatus;
+import com.github.cunvoas.geoserviceisochrone.service.osm.ParkOverpassBatchService;
 import com.github.cunvoas.geoserviceisochrone.util.LogSanitizer;
 import com.github.cunvoas.geoserviceisochrone.util.NumberHelper;
 

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.github.cunvoas.geoserviceisochrone.config.property.ApplicationBusinessProperties;
 import com.github.cunvoas.geoserviceisochrone.controller.form.FormComputeProgress;
-import com.github.cunvoas.geoserviceisochrone.extern.ndvi.NdviBatchJobService;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.NdviBatchJobService;
 import com.github.cunvoas.geoserviceisochrone.model.admin.Association;
 import com.github.cunvoas.geoserviceisochrone.model.admin.ComputeJobProgressStat;
 import com.github.cunvoas.geoserviceisochrone.service.compute.BatchJobService;

@@ -130,7 +130,7 @@ class TestServicePublicationExporterNdvi {
 						new BigDecimal("0.1"), new BigDecimal("0.9"), new BigDecimal("0.2"),
 						null, null, null, null, null, null, null, null,
 						null, null, null, null,
-						new com.github.cunvoas.geoserviceisochrone.extern.ndvi.VegetationEvaluator.VegetationEvaluation(
+						new com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationEvaluator.VegetationEvaluation(
 								"Couvert dense / Strate arborée ou parc mature", 42.0, "Élevée",
 								"Normal", "Homogène", false),
 						"2025-06-16", 2021))

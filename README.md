@@ -66,5 +66,5 @@ Guide complet (URLs, comptes, logs, arrêt, limites) : [`docker/dev/README.md`](
 
 ## Versions
 
-Le projet est en **V2.1.8** — voir [CHANGELOG](./CHANGELOG.md).
+Le projet est en **V2.1.9** — voir [CHANGELOG](./CHANGELOG.md).
 

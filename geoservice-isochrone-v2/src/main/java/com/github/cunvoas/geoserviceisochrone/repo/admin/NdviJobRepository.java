@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 
 import com.github.cunvoas.geoserviceisochrone.model.admin.ComputeJobStatusEnum;
 import com.github.cunvoas.geoserviceisochrone.model.admin.NdviJob;
-import com.github.cunvoas.geoserviceisochrone.model.isochrone.NdviResultObjectType;
+import com.github.cunvoas.geoserviceisochrone.model.vegetation.VegetationResultObjectType;
 
 /**
  * File d'attente persistante des rafraîchissements NDVI.
@@ -28,7 +28,7 @@ public interface NdviJobRepository extends JpaRepository<NdviJob, Long> {
 	 * @return liste de jobs
 	 */
 	List<NdviJob> findByStatusAndObjectTypeOrderByDemandAsc(ComputeJobStatusEnum status,
-			NdviResultObjectType objectType, Pageable page);
+			VegetationResultObjectType objectType, Pageable page);
 
 	/**
 	 * Job d'un parc : {@code id_inspire} vaut {@link NdviJob#NO_ID_INSPIRE}.
@@ -37,7 +37,7 @@ public interface NdviJobRepository extends JpaRepository<NdviJob, Long> {
 	 * @param objectType type d'objet
 	 * @return job existant
 	 */
-	Optional<NdviJob> findByIdAndIdInspireAndObjectType(Long id, String idInspire, NdviResultObjectType objectType);
+	Optional<NdviJob> findByIdAndIdInspireAndObjectType(Long id, String idInspire, VegetationResultObjectType objectType);
 
 	/**
 	 * Jobs restés {@code IN_PROCESS} avant un crash ou redémarrage.
@@ -148,5 +148,5 @@ public interface NdviJobRepository extends JpaRepository<NdviJob, Long> {
 	 * @return dernier job traité
 	 */
 	Optional<NdviJob> findFirstByIdAndObjectTypeAndProcessedIsNotNullOrderByProcessedDesc(Long id,
-			NdviResultObjectType objectType);
+			VegetationResultObjectType objectType);
 }

@@ -39,15 +39,13 @@ import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ParkPropos
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ParkView;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ProjetSimulView;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ProjetSimulWorkView;
-import com.github.cunvoas.geoserviceisochrone.extern.ndvi.ClientCopernicusNdvi;
-import com.github.cunvoas.geoserviceisochrone.extern.ndvi.NdviStatistics;
-import com.github.cunvoas.geoserviceisochrone.extern.ndvi.VegetationEvaluator;
-import com.github.cunvoas.geoserviceisochrone.extern.ndvi.VegetationEvaluator.VegetationEvaluation;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.NdviClientCopernicus;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationStatistics;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationEvaluator;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationEvaluator.VegetationEvaluation;
 import com.github.cunvoas.geoserviceisochrone.model.geojson.GeoJsonFeature;
 import com.github.cunvoas.geoserviceisochrone.model.geojson.GeoJsonRoot;
 import com.github.cunvoas.geoserviceisochrone.model.isochrone.InseeCarre200mComputedV2;
-import com.github.cunvoas.geoserviceisochrone.model.isochrone.NdviResult;
-import com.github.cunvoas.geoserviceisochrone.model.isochrone.NdviResultObjectType;
 import com.github.cunvoas.geoserviceisochrone.model.isochrone.ParkArea;
 import com.github.cunvoas.geoserviceisochrone.model.isochrone.ParkAreaComputed;
 import com.github.cunvoas.geoserviceisochrone.model.isochrone.ParkEntrance;
@@ -72,10 +70,11 @@ import com.github.cunvoas.geoserviceisochrone.model.proposal.ProjectSimulator;
 import com.github.cunvoas.geoserviceisochrone.model.proposal.ProjectSimulatorWork;
 import com.github.cunvoas.geoserviceisochrone.model.proposal.manual.ManualParkProposal;
 import com.github.cunvoas.geoserviceisochrone.model.proposal.manual.ManualParkProposalMeta;
+import com.github.cunvoas.geoserviceisochrone.model.vegetation.VegetationResult;
+import com.github.cunvoas.geoserviceisochrone.model.vegetation.VegetationResultObjectType;
 import com.github.cunvoas.geoserviceisochrone.repo.GeometryQueryHelper;
 import com.github.cunvoas.geoserviceisochrone.repo.InseeCarre200mComputedV2Repository;
 import com.github.cunvoas.geoserviceisochrone.repo.IrisDataComputedRepository;
-import com.github.cunvoas.geoserviceisochrone.repo.NdviResultRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.ParkAreaComputedRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.ParkAreaRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.ParkEntranceRepository;
@@ -95,7 +94,8 @@ import com.github.cunvoas.geoserviceisochrone.repo.reference.IrisDataRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.IrisShapeRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.ParcPrefectureRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.ParkJardinRepository;
-import com.github.cunvoas.geoserviceisochrone.service.park.ParkOverpassService;
+import com.github.cunvoas.geoserviceisochrone.repo.vegetation.NdviResultRepository;
+import com.github.cunvoas.geoserviceisochrone.service.osm.ParkOverpassService;
 import com.github.cunvoas.geoserviceisochrone.service.park.ParkTypeService;
 import com.github.cunvoas.geoserviceisochrone.service.solver.helper.ProposalComputationTypeAlgo;
 import com.google.common.math.BigDecimalMath;
@@ -188,7 +188,7 @@ public class GeoMapServiceV2 {
     @Autowired
     private NdviResultRepository ndviResultRepository;
     @Autowired
-    private ClientCopernicusNdvi clientCopernicusNdvi;
+    private NdviClientCopernicus clientCopernicusNdvi;
     @Autowired
     private ParkJardinRepository parkJardinRepository;
 	@Autowired 
@@ -1137,7 +1137,7 @@ public class GeoMapServiceV2 {
 	 * @param parkArea zone de parc
 	 */
 	private void applyVegetation(ParkGardenView pv, ParkArea parkArea) {
-		NdviResult latest = latestNdvi(parkArea == null ? null : parkArea.getId());
+		VegetationResult latest = latestNdvi(parkArea == null ? null : parkArea.getId());
 		if (latest == null) {
 			return;
 		}
@@ -1175,7 +1175,7 @@ public class GeoMapServiceV2 {
 	 * @param parkAreaId identifiant de la zone de parc
 	 */
 	private void applyVegetation(ParkView pv, Long parkAreaId) {
-		NdviResult latest = latestNdvi(parkAreaId);
+		VegetationResult latest = latestNdvi(parkAreaId);
 		if (latest == null) {
 			return;
 		}
@@ -1211,13 +1211,13 @@ public class GeoMapServiceV2 {
 	 * @param parkAreaId identifiant de la zone de parc
 	 * @return dernière mesure, null si aucune
 	 */
-	private NdviResult latestNdvi(Long parkAreaId) {
+	private VegetationResult latestNdvi(Long parkAreaId) {
 		if (parkAreaId == null) {
 			return null;
 		}
-		List<NdviResult> results = ndviResultRepository
+		List<VegetationResult> results = ndviResultRepository
 				.findByObjectTypeAndParkAreaComputedIdOrderByPeriodEndAsc(
-						NdviResultObjectType.PARK_AREA_COMPUTED, parkAreaId);
+						VegetationResultObjectType.PARK_AREA_COMPUTED, parkAreaId);
 		return results == null || results.isEmpty() ? null : results.get(results.size() - 1);
 	}
 
@@ -1226,8 +1226,8 @@ public class GeoMapServiceV2 {
 	 * @param result mesure NDVI persistée
 	 * @return statistiques des indices et de la période
 	 */
-	private static NdviStatistics statistics(NdviResult result) {
-		return new NdviStatistics(
+	private static VegetationStatistics statistics(VegetationResult result) {
+		return new VegetationStatistics(
 				index(result.getNdviMean(), result.getNdviMin(), result.getNdviMax(), result.getNdviStddev()),
 				index(result.getNdreMean(), result.getNdreMin(), result.getNdreMax(), result.getNdreStddev()),
 				index(result.getGndviMean(), result.getGndviMin(), result.getGndviMax(), result.getGndviStddev()),
@@ -1245,11 +1245,11 @@ public class GeoMapServiceV2 {
 	 * @param stdDev écart-type
 	 * @return statistiques de l'indice, ou null
 	 */
-	private static NdviStatistics.IndexStatistics index(BigDecimal mean, BigDecimal min, BigDecimal max, BigDecimal stdDev) {
+	private static VegetationStatistics.IndexStatistics index(BigDecimal mean, BigDecimal min, BigDecimal max, BigDecimal stdDev) {
 		if (mean == null && min == null && max == null && stdDev == null) {
 			return null;
 		}
-		return new NdviStatistics.IndexStatistics(mean, min, max, stdDev);
+		return new VegetationStatistics.IndexStatistics(mean, min, max, stdDev);
 	}
 
 	/**
