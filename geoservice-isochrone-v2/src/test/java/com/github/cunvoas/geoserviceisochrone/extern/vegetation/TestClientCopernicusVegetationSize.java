@@ -8,9 +8,9 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.Polygon;
 
-import com.github.cunvoas.geoserviceisochrone.extern.vegetation.NdviClientCopernicus;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationClientCopernicus;
 
-class TestClientCopernicusNdviSize {
+class TestClientCopernicusVegetationSize {
 
     private final GeometryFactory factory = new GeometryFactory();
 
@@ -24,7 +24,7 @@ class TestClientCopernicusNdviSize {
                 new Coordinate(3.000, 50.600)
         });
 
-        int[] size = NdviClientCopernicus.requestSize(parc);
+        int[] size = VegetationClientCopernicus.requestSize(parc);
 
         assertTrue(size[0] >= 98 && size[0] <= 100, "largeur ~990 m à 10 m : " + size[0]);
         assertEquals(100, size[1], "hauteur ~995 m à 10 m");
@@ -40,7 +40,7 @@ class TestClientCopernicusNdviSize {
                 new Coordinate(0.0, 0.0)
         });
 
-        int[] size = NdviClientCopernicus.requestSize(grand);
+        int[] size = VegetationClientCopernicus.requestSize(grand);
 
         assertEquals(512, size[0]);
         assertEquals(512, size[1]);

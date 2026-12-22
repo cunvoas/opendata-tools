@@ -2,7 +2,7 @@ package com.github.cunvoas.geoserviceisochrone.extern.vegetation;
 
 /**
  * Évaluation fine de la végétation d'une zone à partir des indices Sentinel-2
- * calculés par {@link NdviClientCopernicus} : SAVI, NDVI, NDRE et GNDVI.
+ * calculés par {@link VegetationClientCopernicus} : SAVI, NDVI, NDRE et GNDVI.
  *
  * <p>L'évaluation tolère les données partielles (bande Red-Edge non extraite,
  * polygone d'un seul pixel Sentinel-2 sans écart-type ni bornes) : les indices

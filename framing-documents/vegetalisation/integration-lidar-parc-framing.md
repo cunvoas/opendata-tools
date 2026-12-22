@@ -143,7 +143,7 @@ Scenario 01.1 : création des tables LiDAR en production par Flyway
   When l'application démarre en production avec ddl-auto à none
   Then la table lidar_job est créée avec sa clé technique job_id, son unicité sans NULL sur park_area_id et son statut
   And la table lidar_result est créée avec les colonnes statistiques MNH, les 5 tranches de hauteur, les métadonnées de mission et l'indicateur building_masked
-  And les tables park_area_computed, ndvi_job et ndvi_result restent inchangées
+  And les tables park_area_computed, vegetation_job et vegetation_results restent inchangées
 
 Scenario 01.2 : cohérence du schéma en développement
   Given la configuration de développement active ddl-auto à update
@@ -201,7 +201,7 @@ Scenario 03.1 : traitement nominal d'un lot de jobs LiDAR
   Then les jobs du lot sont traités via le client IGN
   And une ligne lidar_result est enregistrée pour chaque parc couvert
   And chaque job traité passe au statut PROCESSED
-  But aucun job ndvi_job ni aucun calcul OMS n'est déclenché
+  But aucun job vegetation_job ni aucun calcul OMS n'est déclenché
 
 Scenario 03.2 : parc non couvert classé sans boucle d'erreur
   Given application.business.geopf.lidar est activé
@@ -446,7 +446,7 @@ Scenario 09.2 : préservation du code existant de VegetationEvaluator
 
 - Configuration métier : `config/property/ApplicationBusinessProperties.java` (future propriété `application.business.geopf.lidar`).
 - Appels Géoplateforme déjà présents : `extern/ign/isochrone/client/ClientIsoChroneApiV2.java` (`https://data.geopf.fr/navigation/isochrone`) et fonds WMTS IGN dans les templates Leaflet.
-- Modèles et patrons NDVI de référence (conservés intacts) : `extern/ndvi/NdviBatchJobService.java`, `model/admin/NdviJob.java`, `model/isochrone/NdviResult.java`, `controller/geojson/NdviController.java`, `extern/ndvi/VegetationEvaluator.java`.
+- Modèles et patrons végétation de référence (conservés intacts) : `extern/vegetation/VegetationBatchJobService.java`, `model/admin/VegetationJob.java`, `model/vegetation/VegetationResults.java`, `controller/geojson/VegetationController.java`, `extern/vegetation/VegetationEvaluator.java`.
 - Pilotage et suivi back-office existants : `controller/mvc/admin/ComputeJobControler.java` et `controller/rest/ComputeJobRestControler.java` (`/mvc/ajax/jobs/api`).
 - Publication et cartes : `service/export/ServicePublicationExporter.java`, `service/map/GeoMapServiceV2.java`.
 - Dépendances `pom.xml` : Spring Boot 4.2.0, Java 21, `spring-boot-starter-restclient`, PostgreSQL + Hibernate Spatial + JTS 1.20.0, Flyway 13.13.0, aucune dépendance GeoTIFF/GDAL présente à date.
@@ -464,5 +464,5 @@ Scenario 09.2 : préservation du code existant de VegetationEvaluator
 | Base code | repo `cunvoas/opendata-tools`, branche `feat/vege3` @ `60de178` (`geoservice-isochrone-v2` + front `geoservice-map-vue3`) |
 | Feature flipping | `application.business.geopf.lidar` (`false` par défaut) |
 | Décisions ouvertes (raffinement) | D01.2 (format raster WMS-R et plafonnement grille), D03.1 (traitement hauteurs négatives résiduelles), D05.1 (paramètres d'exécution batch), D06.1 (rampe colorimétrique MNH) |
-| Documents liés | `../ndvi-par-parc-park-area-computed-framing.md`, `ndvi-parc-restitution-framing.md`, `recuperation-ndvi-parc-framing.md`, `evaluation-vegetale-framing.md` |
+| Documents liés | `ndvi-par-parc-park-area-computed-framing.md`, `ndvi-parc-restitution-framing.md`, `recuperation-ndvi-parc-framing.md`, `../evaluation-vegetale-framing.md` |
 | Version | 1.0 |

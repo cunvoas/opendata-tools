@@ -19,12 +19,12 @@ import org.springframework.http.client.ClientHttpResponse;
  */
 public class MonthlyQuotaInterceptor implements ClientHttpRequestInterceptor {
 
-    private final NdviQuotaService quotaService;
+    private final VegetationQuotaService quotaService;
 
     /**
      * @param quotaService compteur persistant du quota mensuel
      */
-    public MonthlyQuotaInterceptor(NdviQuotaService quotaService) {
+    public MonthlyQuotaInterceptor(VegetationQuotaService quotaService) {
         this.quotaService = quotaService;
     }
 
@@ -35,14 +35,14 @@ public class MonthlyQuotaInterceptor implements ClientHttpRequestInterceptor {
      * @param body corps de la requête
      * @param execution chaîne d'exécution Spring
      * @return la réponse HTTP
-     * @throws NdviQuotaExceededException si le quota mensuel est épuisé (aucun envoi)
+     * @throws VegetationQuotaExceededException si le quota mensuel est épuisé (aucun envoi)
      * @throws IOException en cas d'erreur d'entrée/sortie
      */
     @Override
     public ClientHttpResponse intercept(HttpRequest request, byte[] body, ClientHttpRequestExecution execution)
             throws IOException {
         if (!quotaService.tryAcquire()) {
-            throw new NdviQuotaExceededException(quotaService.getMonthlyQuota());
+            throw new VegetationQuotaExceededException(quotaService.getMonthlyQuota());
         }
         ClientHttpResponse response;
         try {

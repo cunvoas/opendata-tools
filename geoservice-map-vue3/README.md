@@ -35,20 +35,20 @@ rien n'est exposé tant qu'on ne l'active pas explicitement.
 
 | Variable | Fonctionnalité | Quand elle est inactive |
 |----------|----------------|-------------------------|
-| `VITE_FEATURE_NDVI` | écran NDVI (`/ndvi`) | la route n'existe pas (l'URL retombe sur `/carte`) et les liens « NDVI » de l'en-tête et du pied de page sont masqués |
+| `VITE_FEATURE_NDVI` | écran végétation (`/vegetation`) | la route n'existe pas (l'URL retombe sur `/carte`) et les liens « NDVI » de l'en-tête et du pied de page sont masqués |
 
-Activer l'écran NDVI dans un build :
+Activer l'écran végétation dans un build :
 ```
 VITE_FEATURE_NDVI=true npm run build
 ```
 (ou passer `export VITE_FEATURE_NDVI=true` dans `deployGhP.sh`, qui le fixe à `false` par défaut).
 En local, `.env.local` (ignoré par git) permet de forcer une valeur, par exemple `VITE_FEATURE_NDVI=false`.
 
-Le flag couvre aussi la carte : inactif, le bouton NDVI, les informations NDVI des parcs (infobulle, détail) et la légende NDVI sont masqués.
+Le flag couvre aussi la carte : inactif, le bouton végétation, les informations de végétation des parcs (infobulle, détail) et la légende NDVI sont masqués.
 
 ### Source des données
 
-Les écrans carte, isochrone, NDVI et stats lisent leurs données depuis `src/utils/config.js` (source des données et feature flags, une seule configuration) :
+Les écrans carte, isochrone, végétation et stats lisent leurs données depuis `src/utils/config.js` (source des données et feature flags, une seule configuration) :
 
 | Variable | Valeur par défaut | Rôle |
 |----------|-------------------|------|
@@ -60,10 +60,10 @@ Les écrans carte, isochrone, NDVI et stats lisent leurs données depuis `src/ut
 `deployGhP.sh` les fixe explicitement pour le déploiement. Pour travailler avec le backend local, mettre `VITE_DATA_MODE=dynamic` dans `.env.local`. Les stats lisent l'API `/map/stats/…` en mode `dynamic` et les JSON publiés en mode `static`.
 
 
-### Grille NDVI
+### Grille de végétation (NDVI)
 
 Les seuils, libellés et couleurs NDVI (seuils universels par type de surface) sont définis une seule fois dans `src/utils/ndvi.js` :
-écran NDVI, couleurs et légende de la carte, détail d'un parc.
+écran végétation (`/vegetation`, composant `AppVegetation.vue`), couleurs et légende de la carte, détail d'un parc.
 La popup de la carte de consultation du backend (`geoservice-isochrone-v2`, `consultMap.html`) en garde une copie,
 vérifiée par `src/utils/__tests__/ndvi.test.js` : une modification de la grille doit être reportée aux deux endroits.
 

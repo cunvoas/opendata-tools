@@ -1,22 +1,13 @@
 package com.github.cunvoas.geoserviceisochrone.model.vegetation;
 
-import com.github.cunvoas.geoserviceisochrone.model.isochrone.ParkAreaComputed;
-
 /**
- * Type d'objet auquel se rattache une mesure NDVI.
- *
- * <p>{@link ParkAreaComputed} et {@link com.github.cunvoas.geoserviceisochrone.model.opendata.ParcEtJardin}
- * représentent la même notion de parc à deux états de calcul différents.</p>
+ * Type d'objet portant une mesure de végétation.
  */
 public enum VegetationResultObjectType {
-	/** Zone de parc disposant de calculs OMS. */
-	PARK_AREA_COMPUTED,
-	/** Parc ou jardin brut, sans calcul OMS. */
+	/** Parc ou jardin ({@code parc_jardin.identifiant}). */
 	PARC_ET_JARDIN,
-	/** Zone IRIS. */
+	/** Zone IRIS ({@code iris_shape.fid}). */
 	IRIS,
-	/** Emprise cadastrale. */
-	CADASTRE,
-	/** Carreau 200 m. */
-	CARRE_200M
+	/** Emprise cadastrale ({@code cadastre.id_insee}). */
+	CADASTRE
 }

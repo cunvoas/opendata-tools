@@ -6,9 +6,9 @@
 - **Profile:** API service (Spring MVC + REST) avec worker planifié embarqué et publication asynchrone. Lecture orientée « données d'urbanisme » : rédigé pour être lisible par un journaliste spécialisé urbanisme sans sacrifier la traçabilité technique.
 - **Intended owner:** cunvoas (mainteneur unique, projet associatif AGPL-3.0)
 - **Scope:** répertoire `geoservice-isochrone-v2/` du dépôt [cunvoas/opendata-tools](https://github.com/cunvoas/opendata-tools) (artefact Maven `com.github.cunvoas:geoservice-isochrone:2.0.11`)
-- **Completeness:** Complete ; ingestion par ville (MEL, Lyon, Nantes, Toulouse) traitée au niveau catalogue ; framings front NDVI couverts au niveau « cadrage »
-- **Last reviewed:** 2026-10-29
-- **Evidence baseline:** branche par défaut `main` (= `origin/main`), arbre de travail sur `feat/ndvi-front` pointant le même commit (seuls fichiers d'IDE non commités : `.project`, `.settings/`, `.gitignore`). Lignes métier inchangées dans l'arbre de travail.
+- **Completeness:** Complete ; ingestion par ville (MEL, Lyon, Nantes, Toulouse) traitée au niveau catalogue ; restitution végétation (NDVI, NDRE, GNDVI, SAVI) couverte par l'API, l'écran public et les exports statiques
+- **Last reviewed:** 2026-12-22
+- **Evidence baseline:** branche par défaut `main` (= `origin/main`), arbre de travail sur `feat/vege4` avec le refactor végétation (mesures dans `vegetation_results`, file `vegetation_job`, routes `/vegetation`).
 - **Validated commit:** `3a4855944dd7e9311f213c1773cc42d76940b775`
 
 ## Purpose and Boundaries
@@ -22,7 +22,7 @@ Le service :
 - ingère les données ouvertes françaises (INSEE, IGN, OpenStreetMap, cadastre, portails de collectivités) ;
 - calcule les isochrones piétons (zone atteignable à pied depuis chaque entrée de parc, via l'API isochrone de l'IGN) ;
 - calcule les indicateurs OMS (m²/hab, déficit, « parcs durables » de ≥ 5 000 m² à 300 m) ;
-- enrichit chaque parc d'un indicateur de végétation **NDVI** mesuré par satellite (Sentinel-2 / Copernicus) ;
+- enrichit les parcs, IRIS et cadastres de mesures de végétation **NDVI, NDRE, GNDVI et SAVI** mesurées par satellite (Sentinel-2 / Copernicus) ;
 - propose des aménagements (10 algorithmes de résolution + propositions dessinées à la main) avec évaluation d'impact OMS ;
 - publie les résultats en fichiers statiques (GeoJSON + statistiques) consommés par le site public [autmel.github.io/parcs-et-jardins](https://autmel.github.io/parcs-et-jardins).
 
@@ -35,8 +35,8 @@ Ne possède pas : les portails de données sources, le site public lui-même (d�
 | Relation | Composant ou système | Rôle |
 | --- | --- | --- |
 | Données amont | INSEE (grille 200 m, IRIS, densité, population carroyée Filosofil 2015/2017/2019/2021), IGN (topo végétal, API isochrone v2), OpenStreetMap (Overpass), cadastre.data.gouv.fr, portails open data des collectivités | Formes de référence, population, calculs d'isochrones |
-| Données satellite | Copernicus Data Space Ecosystem (API statistique Sentinel-2 L2A) | Indice NDVI par parc (végétation réelle) |
-| Stockage | PostgreSQL + PostGIS | Données géographiques sources et calculées, file de jobs, migrations v1.0.0 → v2.1.5 |
+| Données satellite | Copernicus Data Space Ecosystem (API statistique Sentinel-2 L2A) | Quatre indices de végétation par parc, IRIS ou cadastre |
+| Stockage | PostgreSQL + PostGIS | Données géographiques sources et calculées, files de jobs, migrations v1.0.0 → v2.2.6 |
 | Sortie | Export statique (GeoJSON + statistiques OMS) publié vers le dépôt GitHub Pages | Données consultables par le grand public |
 | Services sortants | API isochrone IGN, adresse.data.gouv.fr (géocodage), Mailjet (emails contributeurs), Matomo (optionnel) | Calcul, recherche d'adresse, courriel du contributeur, mesure d'audience |
 | Utilisateurs | Contributeurs (création/édition de parcs), administrateurs (console), anonymes (carte de consultation) | Pages Thymeleaf + Leaflet servies par ce service |
@@ -53,26 +53,27 @@ Runtime : un jar Spring Boot 4.1.1 / Java 21 (Dockerisé, uid non-root 1001), To
 | Orchestration des jobs | File de calcul des carreaux 200 m et IRIS, recyclage des erreurs, arrêt propre | [BatchJobService.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/BatchJobService.md) |
 | Calcul géospatial | Stratégies v3/v4 de calcul par carreau, calcul IRIS, calcul par parc | [ComputeCarreServiceV4.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/ComputeCarreServiceV4.md) |
 | Solveurs de propositions | 10 algorithmes pour « quel parc créer ou agrandir pour tenir l'OMS » | `service/solver/`, [proposal-computation-strategy.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/proposal-computation-strategy.md) |
-| NDVI | Client API statistique Copernicus CDSE, quota mensuel persisté, fenêtre estivale glissante | `extern/ndvi/`, [copernicus-ndvi-oauth.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/copernicus-ndvi-oauth.md) |
+| Végétation | Client API statistique Copernicus CDSE, quota mensuel persisté, fenêtre estivale glissante, file `vegetation_job`, résultats `vegetation_results` | `extern/vegetation/`, `repo/vegetation/`, [copernicus-ndvi-oauth.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/copernicus-ndvi-oauth.md) |
 | Intégration Overpass | Parseurs OpenStreetMap (brut + GeoJSON) — raccord au calcul encore ouvert | `extern/overpass/` |
 | Publication | Export asynchrone GeoJSON + statistiques puis commit/push Git du dépôt Pages | [publication.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/publication.md) |
 | Persistance | Spring Data JPA + Hibernate Spatial | `repo/` |
 | Sécurité | Form login, hachage Argon2, cookie CSRF, limitation des tentatives de connexion, rôles | `config/security/` |
-| Migrations | Flyway SQL v1.0.0 → v2.1.5, exécutées au démarrage | `src/main/resources/db/migration/` |
+| Migrations | Flyway SQL v1.0.0 → v2.2.6, exécutées au démarrage | `src/main/resources/db/migration/` |
 
 ## Interfaces
 
 Entrantes :
 
 - Pages web (Thymeleaf) : gestion des parcs, carte de consultation, console admin, simulateur de projets, éditeur de propositions manuelles.
-- REST AJAX protégés (authentification + token + rôle admin) : déclencher des calculs (`/mvc/ajax/jobs/api/request`), publier (`/mvc/ajax/publish/api/request`, `/publish/api/status`).
+- REST AJAX protégés (authentification + token + rôle admin) : déclencher des calculs (`/mvc/ajax/jobs/api/request`), des demandes de végétation (`/mvc/ajax/jobs/api/vegetation/request`, `/mvc/ajax/jobs/api/vegetation/request/park`), publier (`/mvc/ajax/publish/api/request`, `/publish/api/status`).
+- API de restitution : `GET /map/vegetation/summaries?com2co=&city=` (sans année), écran public `/vegetation`, écran admin `/mvc/vegetation`, suivi `/mvc/management/jobs/vegetation/progress`.
 - Flux GeoJSON de la carte : parcs, propositions, IRIS, carreaux INSEE, cadastre, topo végétal.
 - Exporteur de fichiers : protégé par clé + liste d'IP autorisées (documenté comme défaillant, voir contraintes).
 
 Sortantes :
 
 - API isochrone IGN v2 (isochrones pédestres depuis chaque entrée de parc) ;
-- Copernicus CDSE (NDVI par parc, quota gratuit 10 000 requêtes/mois) ;
+- Copernicus CDSE (quatre indices de végétation par parc, IRIS ou cadastre, quota gratuit 10 000 requêtes/mois) ;
 - adresse.data.gouv.fr (localisation par adresse) ;
 - Mailjet (emails, flag `application.sendEmail`, actuellement désactivé) ;
 - Matomo (optionnel) ;
@@ -89,7 +90,9 @@ Règles par contrôleur : [docs/workflow-rules/README.md](https://github.com/cun
 | Carreau INSEE 200 m | Maille de 200 m × 200 m avec population Filosofil ; unité principale de mesure de l'accessibilité | Consommé (INSEE), valeurs calculées produites |
 | IRIS | District statistique INSEE, deuxième maillage de calcul | Consommé (INSEE), valeurs calculées produites |
 | Indicateurs OMS | Seuils configurés : zone urbaine = 300 s à pied, 12 m²/hab recommandés, 10 m²/hab minimum ; périurbain = 1200 s, 45/25 m²/hab ; « parc durable » à ≥ 5 000 m² à 300 m | Consommé (OMS), production configurée |
-| ParkAreaComputed | Métriques par parc et par année (surface, population, OMS, NDVI moyenne/min/max/écart-type, date d'acquisition) | Produit |
+| ParkAreaComputed | Métriques par parc et par année (surface, population, OMS) ; ne porte plus les mesures de végétation | Produit |
+| VegetationResults | Mesure de végétation par objet (parc, IRIS ou cadastre) : 4 indices × moyenne/min/max/écart-type, date d'acquisition et date de demande, sans année | Produit |
+| VegetationJob | Demande de rafraîchissement de végétation par objet, file persistante avec statuts et relance forcée | Produit |
 | Proposition (auto ou manuelle) | Aménagement proposé par un des 10 algorithmes ou dessiné à la main (cercle/polygone), avec évaluation d'impact OMS persistée (`ManualEvalWork`) | Produit (jamais appliqué automatiquement aux parcs réels) |
 | Publication | Export statique par EPCI et année, poussé vers le dépôt GitHub Pages | Produit |
 | Contributeur | Compte utilisateur à rôles, mot de passe Argon2 | Produit |
@@ -105,15 +108,15 @@ Règles par contrôleur : [docs/workflow-rules/README.md](https://github.com/cun
 
 Effets : uniquement des lignes PostGIS mises à jour. Échec : job en `IN_ERROR`, rejoué automatiquement ; aucune donnée externe modifiée. Preuves : code `BatchJobService`, [BatchJobService.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/BatchJobService.md), [ComputeCarreServiceV4.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/ComputeCarreServiceV4.md).
 
-### NDVI par parc (végétation satellite)
+### Végétation par parc, IRIS ou cadastre (satellite)
 
-1. Pendant le calcul OMS d'un parc, si `application.ndvi.enabled=true`, le service interroge l'API statistique de Copernicus (Sentinel-2 L2A, mosaïque la moins nuageuse, nuages/ombres/eau masqués). Aucune image n'est téléchargée : le calcul se fait côté fournisseur, seules quelques centaines d'octets reviennent.
-2. Fenêtre glissante sur l'année précédente (configurable en MM-dd), avec fenêtre de secours si la première ne donne aucune donnée exploitable.
-3. Au plus **un appel par parc et par an**, uniquement à partir de septembre (date mémorisée en base `ndvi_request_date`).
-4. Toute erreur (réseau, quota, timeout) est non bloquante : colonnes NDVI nulles + log WARN, le calcul OMS se termine quand même.
-5. Le quota mensuel est persisté en base (migration `v2.1.4_ndvi_api_quota.sql`) : réservation atomique avant l'appel, remboursée si la réponse n'est pas OK ; débit plafonné à 2 req/s avec reprise sur erreur 429.
+1. Le calcul OMS n'appelle plus Copernicus : une demande est déposée dans la file persistante `vegetation_job` (un job par objet). Les cibles sont le parc (`ParcEtJardin.contour`, clé `ParcEtJardin.id`), l'IRIS (`IrisShape.contour`, clé `IrisShape.fid`) et le cadastre (`Cadastre.geoShape`, clé `Cadastre.idInsee`).
+2. Les demandes viennent de `/mvc/park/new` (un parc, sans forcer si une mesure existe) ou de la page de lancement des batchs (`/mvc/management/compute/request`) pour un EPCI ou une ville, avec fan-out par ville pour un EPCI et relance forcée. Par nature : un job par parc, un job par IRIS, un job par cadastre.
+3. `VegetationBatchJobService` consomme la file par lots (10 jobs par type toutes les 5 min). Si `application.ndvi.enabled=true`, il interroge l'API statistique de Copernicus (Sentinel-2 L2A, mosaïque `leastCC`, nuages/ombres/eau masqués) sur une fenêtre glissante configurable (MM-dd, année précédente) avec deux fenêtres de secours. Aucune image n'est téléchargée.
+4. La mesure est enregistrée dans `vegetation_results`, une ligne par objet, sans notion d'année : quatre indices (NDVI, NDRE, GNDVI, SAVI) avec moyenne, min, max, écart-type, date d'acquisition et date de demande. Une mesure existante est conservée, sauf relance forcée.
+5. Toute erreur (réseau, quota, timeout) passe le job en `IN_ERROR` sans bloquer les calculs OMS ; les jobs bloqués en `IN_PROCESS` et les erreurs sont recyclés. Le quota mensuel est persisté (`ndvi_api_quota`) : réservation atomique avant l'appel, remboursée si la réponse n'est pas 2XX ; débit plafonné à 2 req/s avec reprise sur 429.
 
-Effets : colonnes NDVI de `ParkAreaComputed` alimentées ou nulles ; quota préservé. Désactivé par défaut (`ndvi.enabled: false`) tant que les identifiants CDSE ne sont pas configurés. Preuves : README du composant, [copernicus-ndvi-oauth.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/copernicus-ndvi-oauth.md), migrations `v2.1.3/4/5_ndvi_*.sql`.
+Effets : lignes `vegetation_results` créées ou mises à jour, `vegetation_job` avancé ; quota préservé. Désactivé par défaut (`application.ndvi.enabled: false`) tant que les identifiants CDSE ne sont pas configurés. Preuves : README du composant, [copernicus-ndvi-oauth.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/copernicus-ndvi-oauth.md), migration `v2.2.6_vegetation_results.sql`, script manuel `db/manual/drop_ndvi_from_park_area_computed.sql`.
 
 ### Propositions d'aménagement (auto ou manuelles)
 
@@ -134,7 +137,7 @@ Effets : fichiers sur disque + commit Git public. Échec : visible dans le statu
 ## Configuration and Dependencies
 
 - Runtime : Java 21, Spring Boot 4.1.1, Spring Security, Hibernate Spatial, Thymeleaf, Micrometer/Prometheus.
-- Clés de configuration importantes dans [application.yml](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/src/main/resources/application.yml) : `application.business.oms.*` (seuils OMS), `application.business.insee.densite` (1,2 = communes denses), `annees: 2015,2017,2019,2021` (population Filosofil), NDVI (`enabled: false`, quota 10 000/mois, fenêtre juin), sélecteurs d'implémentation (`isochrone-impl`, `carre200m-impl`).
+- Clés de configuration importantes dans [application.yml](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/src/main/resources/application.yml) : `application.business.oms.*` (seuils OMS), `application.business.insee.densite` (1,2 = communes denses), `annees: 2015,2017,2019,2021` (population Filosofil), végétation (`application.ndvi.enabled: false`, quota 10 000/mois, fenêtres juin et secours, batch 5 min), sélecteurs d'implémentation (`isochrone-impl`, `carre200m-impl`).
 - Secrets de dev : `application-dev.yml` contient encore des valeurs inline en clair (mot de passe DB, secret JWT, clé d'export, client-secret Git) — vérifiées présentes au commit validé ; à purger de l'historique Git. Aucune valeur reproduite ici.
 - Manifeste complet : [pom.xml](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/pom.xml).
 
@@ -162,7 +165,7 @@ Effets : fichiers sur disque + commit Git public. Échec : visible dans le statu
 - Produire les données INSEE/IGN/OSM sources (les portails restent la référence).
 - Héberger le site public et son contenu statique (dépôt GitHub Pages séparé).
 - Délivrabilité email, stockage analytics, hébergement de fond de carte : délégué à Matomo/Mailjet/fournisseurs de tuiles.
-- Temps réel : tout est calculé par campagne annuelle ; NDVI rafraîchi au maximum une fois par an par parc.
+- Temps réel : les calculs OMS sont menés par campagne annuelle ; les mesures de végétation sont rafraîchies à la demande via la file `vegetation_job`, sans année dans les données.
 
 ## Current and Planned Behavior
 
@@ -170,24 +173,23 @@ Effets : fichiers sur disque + commit Git public. Échec : visible dans le statu
 
 - Pipeline de calcul par carreau 200 m et IRIS : file de jobs, recyclage, limitation thermique CPU, arrêt gracieux ; moteur de calcul **V4** optimisé (batch population, cache surfaces, mutualisation result/OMS).
 - Client API isochrone IGN v2 (implémentation commutable), géocodage adresse.
-- **NDVI Copernicus par parc** : client API statistique, colonnes NDVI + quota persisté (migrations v2.1.3 à v2.1.5), déclenchement non bloquant, règle « un appel par parc et par an ». Feature flag `ndvi.enabled: false` par défaut.
+- **Végétation Copernicus** : client API statistique (NDVI, NDRE, GNDVI, SAVI), quota persisté, file `vegetation_job` et table `vegetation_results` (migration v2.2.6), cibles parc / IRIS / cadastre, restitution `/map/vegetation/summaries`, écrans `/vegetation` et `/mvc/vegetation`, suivi `/mvc/management/jobs/vegetation/progress`, exports statiques sans année. Feature flag `application.ndvi.enabled: false` par défaut.
 - **Publication Git intégrée** : production 100 % propre avant push, phases tracées (`PRODUCING`/`PRODUCED`/`PUBLISHING`/`PUBLISHED`/`PUSH_*`), SHA de commit exposé dans le statut.
+- **Restitution végétation côté front** : écran récapitulatif `/vegetation` (table + distribution, sans sélecteur d'année), API `GET /map/vegetation/summaries`, mode colorimétrique NDVI sur la couche Parcs, quatre indices et évaluation au clic dans le panneau de détail. Les framings `ndvi-parc-restitution-framing.md` et `ndvi-par-parc-park-area-computed-framing.md` conservent l'historique de la conception initiale.
 - Suite de solveurs : **10 algorithmes** (`ProposalComputationTypeAlgo`) + propositions manuelles (cercle/polygone) avec évaluation d'impact OMS.
 - Gestion des contributeurs : rôles, Argon2, limitation des tentatives de connexion.
 - Procédure de mise à jour INSEE/Overpass depuis le cadastre documentée ([maj_insee_overpass_depuis_cadastre.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/maj_insee_overpass_depuis_cadastre.md)).
 
 ### Planned (cadrages / framings, non livrés)
 
-- **Restitution NDVI côté front** ([ndvi-parc-restitution-framing.md](https://github.com/cunvoas/opendata-tools/blob/main/framing-documents/ndvi-parc-restitution-framing.md), T4 2026, cadrage en cours) : écran récapitulatif `/ndvi` (table + distribution), exposition REST `/map/ndvi/summaries`, mode colorimétrique NDVI sur la couche Parcs, NDVI au clic dans le panneau de détail, règle « un appel par parc sur l'année de référence seulement » (791 appels/an pour la MEL au lieu de 4 appels possibles par parc aujourd'hui). Faits mesurés au 2026-10-26 sur base de dév : 230 parcs avec NDVI sur 791 attendus (2021), NDVI moyen 0.403, forte hétérogénéité intra-parc (Parc de la Citadelle : moyenne 0.593, écart-type 0.300).
-- **WMS raster Sentinel-2 sur la carte** ([recuperation-ndvi-parc-framing.md](https://github.com/cunvoas/opendata-tools/blob/main/framing-documents/recuperation-ndvi-parc-framing.md)) : calque « Végétation réelle (NDVI Satellite) », front-only, désactivé par défaut ; explicitement reporté tant que la restitution par parc n'est pas livrée.
+- **WMS raster Sentinel-2 sur la carte** ([recuperation-ndvi-parc-framing.md](https://github.com/cunvoas/opendata-tools/blob/main/framing-documents/vegetalisation/recuperation-ndvi-parc-framing.md)) : calque « Végétation réelle (NDVI Satellite) », front-only, désactivé par défaut ; explicitement reporté tant que la restitution par parc n'est pas livrée.
 - **Intégration Overpass au calcul** : parseurs présents dans le code, mais le raccord REST des jobs reste un stub (marqueur `TODO OVERPASS` dans `ComputeJobRestControler`) — les parcs OSM ne sont pas encore calculés via ce chemin.
-- **Publication automatique GeoJSON des EPCI** ([publication-geojson-github-epci-framing.md](https://github.com/cunvoas/opendata-tools/blob/main/framing-documents/publication-geojson-github-epci-framing.md)) : le câblage Git ciblé par ce cadrage est désormais implémenté (phases `PUBLISHING`), mais le cadrage reste la référence d'intention et de garde-fous (publication volontaire, jamais déclenchée par les imports batch).
-- « Colonne seule » ParkAreaComputed NDVI ([ndvi-par-parc-park-area-computed-framing.md](https://github.com/cunvoas/opendata-tools/blob/main/framing-documents/ndvi-par-parc-park-area-computed-framing.md)) : les colonnes et le pipeline prévus par ce cadrage sont désormais implémentés.
+- **Publication automatique GeoJSON des EPCI** ([publication-geojson-github-epci-framing.md](https://github.com/cunvoas/opendata-tools/blob/main/framing-documents/admMgmnt/publication-geojson-github-epci-framing.md)) : le câblage Git ciblé par ce cadrage est désormais implémenté (phases `PUBLISHING`), mais le cadrage reste la référence d'intention et de garde-fous (publication volontaire, jamais déclenchée par les imports batch).
 
 ### Unknown or To Verify
 
 - Comportement du push Git JGit en production (identifiants `application.git.*`) : présent et tracé en code, non confirmé au-delà de la doc ; vérifier les statuts `PUSH_*` en cas de rotation de token GitHub.
-- NDVI désactivé en prod tant que les identifiants CDSE ne sont pas configurés : confirmer l'état réel du déploiement (le flag est `false` par défaut dans le dépôt).
+- Végétation désactivée en prod tant que les identifiants CDSE ne sont pas configurés : confirmer l'état réel du déploiement (le flag est `false` par défaut dans le dépôt).
 - Le raccord Overpass dans le pipeline de calcul reste en stub : la couverture des parcs français issue d'OpenStreetMap dépend de l'avancement de ce chantier.
 - Le suivi dans le temps des propositions (`ManualEvalWork`) : usage réel non attesté, à confirmer avec le mainteneur.
 
@@ -200,10 +202,10 @@ Effets : fichiers sur disque + commit Git public. Échec : visible dans le statu
 | [ComputeCarreServiceV4.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/ComputeCarreServiceV4.md) | Moteur de calcul | Contrat de calcul par carreau, versions v2/v3/v4 | Accepted |
 | [publication.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/publication.md) | Publication | Phases production → push Git, garde `canPublish` | Accepted |
 | docs `*-strategy.md` (carre-recherche, iterative2, least-squares-neighbour2, genetic1, proposal-computation, solver3-zones-ignorees-fix) | Solveurs | Détail algorithme par algorithme | Accepted |
-| [copernicus-ndvi-oauth.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/copernicus-ndvi-oauth.md) | NDVI | OAuth CDSE, configuration et dépannage | Accepted |
+| [copernicus-ndvi-oauth.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/copernicus-ndvi-oauth.md) | Végétation | OAuth CDSE, API Statistical, configuration et dépannage | Accepted |
 | [maj_insee_overpass_depuis_cadastre.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/docs/maj_insee_overpass_depuis_cadastre.md) (+ `maj_insee_overpass_update.sql`) | Mise à jour | Procédure de mise à jour depuis le cadastre | Accepted |
-| README.md du composant | Sources, NDVI, quotas CDSE, OMS | Vue d'ensemble opérationnelle | Accepted |
-| [framings](https://github.com/cunvoas/opendata-tools/tree/main/framing-documents) (×4) | Restitution NDVI, WMS, publication EPCI, colonne ParkAreaComputed | Cadrages produit (T4 2026) | Draft/proposal |
+| README.md du composant | Sources, végétation, quotas CDSE, OMS | Vue d'ensemble opérationnelle | Accepted |
+| [framings](https://github.com/cunvoas/opendata-tools/tree/main/framing-documents) | Restitution végétation, WMS, publication EPCI, colonne ParkAreaComputed | Cadrages produit (T4 2026) | Draft/proposal |
 | [TESTING_GUIDE.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/TESTING_GUIDE.md), [QUICK_START_TESTS.md](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/QUICK_START_TESTS.md) | Tests | Lancer les tests unitaires/intégration | Accepted |
 | [SECURITY.md](https://github.com/cunvoas/opendata-tools/blob/main/SECURITY.md) (racine) | Politique de sécurité | Versions supportées, signalement de vulnérabilité | Accepted |
 
@@ -214,7 +216,7 @@ Effets : fichiers sur disque + commit Git public. Échec : visible dans le statu
 - [README du composant](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/README.md)
 - [Index des règles par contrôleur](https://github.com/cunvoas/opendata-tools/tree/main/geoservice-isochrone-v2/docs/workflow-rules)
 - [Cadrages (framings)](https://github.com/cunvoas/opendata-tools/tree/main/framing-documents)
-- [Documentation technique](https://github.com/cunvoas/opendata-tools/tree/main/geoservice-isochrone-v2/docs) (BatchJobService, ComputeCarreServiceV4, publication, NDVI, solveurs)
+- [Documentation technique](https://github.com/cunvoas/opendata-tools/tree/main/geoservice-isochrone-v2/docs) (BatchJobService, ComputeCarreServiceV4, publication, végétation, solveurs)
 - [Configuration (application.yml)](https://github.com/cunvoas/opendata-tools/blob/main/geoservice-isochrone-v2/src/main/resources/application.yml)
 - [Migrations Flyway](https://github.com/cunvoas/opendata-tools/tree/main/geoservice-isochrone-v2/src/main/resources/db/migration)
 - [Politique de sécurité (SECURITY.md)](https://github.com/cunvoas/opendata-tools/blob/main/SECURITY.md)

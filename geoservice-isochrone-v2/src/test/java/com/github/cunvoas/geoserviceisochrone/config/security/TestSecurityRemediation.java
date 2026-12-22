@@ -19,7 +19,7 @@ import org.springframework.beans.factory.annotation.Value;
 
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.CityController;
 import com.github.cunvoas.geoserviceisochrone.extern.helper.EmailSender;
-import com.github.cunvoas.geoserviceisochrone.extern.vegetation.NdviClientCopernicus;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationClientCopernicus;
 import com.github.cunvoas.geoserviceisochrone.repo.GeometryQueryHelper;
 import com.github.cunvoas.geoserviceisochrone.service.admin.PasswordService;
 import com.github.cunvoas.geoserviceisochrone.service.export.dto.ParkExportCsv;
@@ -76,8 +76,8 @@ class TestSecurityRemediation {
 
 	@Test
 	void copernicusFallbackWindowValuesAreNotSwapped() throws Exception {
-		Field f1To = NdviClientCopernicus.class.getDeclaredField("fallback1WindowTo");
-		Field f2To = NdviClientCopernicus.class.getDeclaredField("fallback2WindowTo");
+		Field f1To = VegetationClientCopernicus.class.getDeclaredField("fallback1WindowTo");
+		Field f2To = VegetationClientCopernicus.class.getDeclaredField("fallback2WindowTo");
 		assertTrue(f1To.getAnnotation(Value.class).value().contains("fallback1.to"));
 		assertTrue(f2To.getAnnotation(Value.class).value().contains("fallback2.to"));
 	}

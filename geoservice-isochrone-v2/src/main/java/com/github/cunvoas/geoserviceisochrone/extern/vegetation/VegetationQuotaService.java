@@ -22,7 +22,7 @@ import org.springframework.stereotype.Service;
  * tests unitaires passent par un {@link JdbcTemplate} mocké.</p>
  */
 @Service
-public class NdviQuotaService {
+public class VegetationQuotaService {
 
     /**
      * Réserve une unité si le quota du mois n'est pas atteint.
@@ -53,7 +53,7 @@ public class NdviQuotaService {
      * @param jdbcTemplate accès à la table {@code ndvi_api_quota}
      * @param monthlyQuota plafond mensuel ({@code application.ndvi.monthly-quota})
      */
-    public NdviQuotaService(JdbcTemplate jdbcTemplate,
+    public VegetationQuotaService(JdbcTemplate jdbcTemplate,
             @Value("${application.ndvi.monthly-quota:10000}") int monthlyQuota) {
         this.jdbcTemplate = jdbcTemplate;
         this.monthlyQuota = monthlyQuota;

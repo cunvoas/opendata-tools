@@ -16,8 +16,8 @@ import org.springframework.http.client.ClientHttpRequestExecution;
 import org.springframework.http.client.ClientHttpResponse;
 
 import com.github.cunvoas.geoserviceisochrone.extern.vegetation.MonthlyQuotaInterceptor;
-import com.github.cunvoas.geoserviceisochrone.extern.vegetation.NdviQuotaExceededException;
-import com.github.cunvoas.geoserviceisochrone.extern.vegetation.NdviQuotaService;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationQuotaExceededException;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationQuotaService;
 
 class TestMonthlyQuotaInterceptor {
 
@@ -27,18 +27,18 @@ class TestMonthlyQuotaInterceptor {
 
     @Test
     void bloque_l_appel_si_le_quota_est_epuise() throws IOException {
-        NdviQuotaService quotaService = mock(NdviQuotaService.class);
+        VegetationQuotaService quotaService = mock(VegetationQuotaService.class);
         when(quotaService.tryAcquire()).thenReturn(false);
         when(quotaService.getMonthlyQuota()).thenReturn(10000);
 
-        assertThrows(NdviQuotaExceededException.class,
+        assertThrows(VegetationQuotaExceededException.class,
                 () -> new MonthlyQuotaInterceptor(quotaService).intercept(request, body, execution));
         verify(execution, never()).execute(request, body);
     }
 
     @Test
     void laisse_passer_l_appel_si_le_quota_le_permet() throws IOException {
-        NdviQuotaService quotaService = mock(NdviQuotaService.class);
+        VegetationQuotaService quotaService = mock(VegetationQuotaService.class);
         ClientHttpResponse response200 = mock(ClientHttpResponse.class);
         when(quotaService.tryAcquire()).thenReturn(true);
         when(response200.getStatusCode()).thenReturn(HttpStatus.OK);
@@ -53,7 +53,7 @@ class TestMonthlyQuotaInterceptor {
 
     @Test
     void rembourse_le_quota_si_la_reponse_n_est_pas_2xx() throws IOException {
-        NdviQuotaService quotaService = mock(NdviQuotaService.class);
+        VegetationQuotaService quotaService = mock(VegetationQuotaService.class);
         ClientHttpResponse response500 = mock(ClientHttpResponse.class);
         when(quotaService.tryAcquire()).thenReturn(true);
         when(response500.getStatusCode()).thenReturn(HttpStatus.INTERNAL_SERVER_ERROR);
@@ -67,7 +67,7 @@ class TestMonthlyQuotaInterceptor {
 
     @Test
     void rembourse_le_quota_si_l_appel_echoue() throws IOException {
-        NdviQuotaService quotaService = mock(NdviQuotaService.class);
+        VegetationQuotaService quotaService = mock(VegetationQuotaService.class);
         when(quotaService.tryAcquire()).thenReturn(true);
         when(execution.execute(request, body)).thenThrow(new IOException("timeout"));
 

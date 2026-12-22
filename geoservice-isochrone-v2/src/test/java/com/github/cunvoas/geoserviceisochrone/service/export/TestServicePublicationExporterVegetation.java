@@ -20,9 +20,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.github.cunvoas.geoserviceisochrone.config.property.ApplicationBusinessProperties;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.GeoJsonCadastreController;
-import com.github.cunvoas.geoserviceisochrone.controller.geojson.NdviController;
-import com.github.cunvoas.geoserviceisochrone.controller.geojson.NdviController.NdviSummaries;
-import com.github.cunvoas.geoserviceisochrone.controller.geojson.NdviController.NdviSummary;
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.VegetationController;
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.VegetationController.VegetationSummaries;
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.VegetationController.VegetationSummary;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.City;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.CommunauteCommune;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.CadastreRepository;
@@ -35,7 +35,7 @@ import tools.jackson.databind.ObjectMapper;
  * Répertoires et villes écrits par l'export NDVI (même principe que les dossiers des carrés de
  * {@link TestPublishService}) : un dossier par EPCI, un sous-dossier par ville ayant des mesures.
  */
-class TestServicePublicationExporterNdvi {
+class TestServicePublicationExporterVegetation {
 
 	private static final String LILLE = "59350";
 	private static final String ROUBAIX = "59512";
@@ -44,7 +44,7 @@ class TestServicePublicationExporterNdvi {
 	Path tempDir;
 
 	private final ObjectMapper objectMapper = new ObjectMapper();
-	private NdviController ndviController;
+	private VegetationController ndviController;
 	private ServicePublicationExporter tested;
 	private CommunauteCommune com2co;
 
@@ -52,7 +52,7 @@ class TestServicePublicationExporterNdvi {
 	void setUp() {
 		ApplicationBusinessProperties properties = mock(ApplicationBusinessProperties.class);
 		when(properties.getJsonFileFolder()).thenReturn(tempDir.toString());
-		ndviController = mock(NdviController.class);
+		ndviController = mock(VegetationController.class);
 		tested = new ServicePublicationExporter(objectMapper, properties, mock(ServiceReadReferences.class),
 				mock(CadastreRepository.class), mock(GeoJsonCadastreController.class), mock(GeoMapServiceV2.class),
 				ndviController);
@@ -66,20 +66,20 @@ class TestServicePublicationExporterNdvi {
 	void writesTheEpciFileAndTheFileOfEachCityWithMeasures() throws Exception {
 		stubLilleWithMeasuresRoubaixWithout();
 
-		List<File> written = tested.writeNdviJson(com2co, 2021);
+		List<File> written = tested.writeVegetationJson(com2co);
 
 		assertEquals(List.of(
-				tempDir.resolve("data/ndvi/1/ndvi_2021_1.json").toFile(),
-				tempDir.resolve("data/ndvi/1/59350/ndvi_2021_59350.json").toFile()), written);
-		assertTrue(Files.isRegularFile(tempDir.resolve("data/ndvi/1/ndvi_2021_1.json")));
-		assertTrue(Files.isRegularFile(tempDir.resolve("data/ndvi/1/59350/ndvi_2021_59350.json")));
+				tempDir.resolve("data/ndvi/1/ndvi_1.json").toFile(),
+				tempDir.resolve("data/ndvi/1/59350/ndvi_59350.json").toFile()), written);
+		assertTrue(Files.isRegularFile(tempDir.resolve("data/ndvi/1/ndvi_1.json")));
+		assertTrue(Files.isRegularFile(tempDir.resolve("data/ndvi/1/59350/ndvi_59350.json")));
 	}
 
 	@Test
 	void createsNoDirectoryForACityWithoutMeasures() throws Exception {
 		stubLilleWithMeasuresRoubaixWithout();
 
-		tested.writeNdviJson(com2co, 2021);
+		tested.writeVegetationJson(com2co);
 
 		assertFalse(Files.exists(tempDir.resolve("data/ndvi/1/59512")));
 	}
@@ -88,32 +88,32 @@ class TestServicePublicationExporterNdvi {
 	void cityFileHoldsOnlyTheParksOfThatCity() throws Exception {
 		stubLilleWithMeasuresRoubaixWithout();
 
-		tested.writeNdviJson(com2co, 2021);
+		tested.writeVegetationJson(com2co);
 
-		NdviSummaries lille = objectMapper.readValue(
-				tempDir.resolve("data/ndvi/1/59350/ndvi_2021_59350.json").toFile(), NdviSummaries.class);
+		VegetationSummaries lille = objectMapper.readValue(
+				tempDir.resolve("data/ndvi/1/59350/ndvi_59350.json").toFile(), VegetationSummaries.class);
 		assertEquals(230, lille.total());
-		assertEquals(List.of("Citadelle"), lille.parks().stream().map(NdviSummary::name).toList());
+		assertEquals(List.of("Citadelle"), lille.parks().stream().map(VegetationSummary::name).toList());
 	}
 
 	@Test
 	void writesTheEpciFileEvenWhenNoCityHasMeasures() throws Exception {
-		when(ndviController.summaries(2021, 1L)).thenReturn(summaries(5, 0));
-		when(ndviController.summaries(2021, null, LILLE)).thenReturn(summaries(3, 0));
-		when(ndviController.summaries(2021, null, ROUBAIX)).thenReturn(summaries(2, 0));
+		when(ndviController.summaries(1L)).thenReturn(summaries(5, 0));
+		when(ndviController.summaries(null, LILLE)).thenReturn(summaries(3, 0));
+		when(ndviController.summaries(null, ROUBAIX)).thenReturn(summaries(2, 0));
 
-		List<File> written = tested.writeNdviJson(com2co, 2021);
+		List<File> written = tested.writeVegetationJson(com2co);
 
 		assertEquals(1, written.size());
 		try (Stream<Path> children = Files.list(tempDir.resolve("data/ndvi/1"))) {
-			assertEquals(List.of("ndvi_2021_1.json"), children.map(p -> p.getFileName().toString()).toList());
+			assertEquals(List.of("ndvi_1.json"), children.map(p -> p.getFileName().toString()).toList());
 		}
 	}
 
 	private void stubLilleWithMeasuresRoubaixWithout() {
-		when(ndviController.summaries(2021, 1L)).thenReturn(summaries(788, 230, "Citadelle", "Parc A"));
-		when(ndviController.summaries(2021, null, LILLE)).thenReturn(summaries(230, 230, "Citadelle"));
-		when(ndviController.summaries(2021, null, ROUBAIX)).thenReturn(summaries(5, 0));
+		when(ndviController.summaries(1L)).thenReturn(summaries(788, 230, "Citadelle", "Parc A"));
+		when(ndviController.summaries(null, LILLE)).thenReturn(summaries(230, 230, "Citadelle"));
+		when(ndviController.summaries(null, ROUBAIX)).thenReturn(summaries(5, 0));
 	}
 
 	private City city(long id, String name, String insee) {
@@ -124,27 +124,27 @@ class TestServicePublicationExporterNdvi {
 		return city;
 	}
 
-	private NdviSummaries summaries(long total, long withNdvi, String... parkNames) {
-		List<NdviSummary> parks = Arrays.stream(parkNames)
-				.map(name -> new NdviSummary("1", name, new BigDecimal("1200"), new BigDecimal("0.5"),
+	private VegetationSummaries summaries(long total, long withNdvi, String... parkNames) {
+		List<VegetationSummary> parks = Arrays.stream(parkNames)
+				.map(name -> new VegetationSummary("1", name, new BigDecimal("1200"), new BigDecimal("0.5"),
 						new BigDecimal("0.1"), new BigDecimal("0.9"), new BigDecimal("0.2"),
 						null, null, null, null, null, null, null, null,
 						null, null, null, null,
 						new com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationEvaluator.VegetationEvaluation(
 								"Couvert dense / Strate arborée ou parc mature", 42.0, "Élevée",
 								"Normal", "Homogène", false),
-						"2025-06-16", 2021))
+						"2025-06-16"))
 				.toList();
-		return new NdviSummaries(2021, total, withNdvi, withNdvi == 0 ? null : "2025-06-16", parks);
+		return new VegetationSummaries(total, withNdvi, withNdvi == 0 ? null : "2025-06-16", parks);
 	}
 
 	@Test
 	void exportedFileCarriesTheFourIndicesAndTheirEvaluation() throws Exception {
 		stubLilleWithMeasuresRoubaixWithout();
 
-		tested.writeNdviJson(com2co, 2021);
+		tested.writeVegetationJson(com2co);
 
-		String json = Files.readString(tempDir.resolve("data/ndvi/1/59350/ndvi_2021_59350.json"));
+		String json = Files.readString(tempDir.resolve("data/ndvi/1/59350/ndvi_59350.json"));
 		assertTrue(json.contains("\"saviMean\""), "le SAVI doit être exporté");
 		assertTrue(json.contains("\"evaluation\""), "l'évaluation de végétation doit être exportée");
 		assertTrue(json.contains("\"confiance\""), "le niveau de confiance doit être exporté");

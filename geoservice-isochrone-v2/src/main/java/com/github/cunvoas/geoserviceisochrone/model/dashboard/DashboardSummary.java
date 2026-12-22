@@ -35,8 +35,8 @@ public class DashboardSummary {
         private Long nbComputeJobPending;
     /** Nombre de jobs IRIS en attente de calcul. */
     private Long nbIrisJobPending;
-    /** Nombre de jobs NDVI en attente de calcul. */
-    private Long nbNdviJobPending;
+    /** Nombre de jobs de végétation en attente de calcul. */
+    private Long nbVegetationJobPending;
     /** Date de mise à jour des données. */
     private java.util.Date updateDate;
 }

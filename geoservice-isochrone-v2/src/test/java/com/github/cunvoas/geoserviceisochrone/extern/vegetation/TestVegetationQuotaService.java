@@ -16,9 +16,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 
-import com.github.cunvoas.geoserviceisochrone.extern.vegetation.NdviQuotaService;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationQuotaService;
 
-class TestNdviQuotaService {
+class TestVegetationQuotaService {
 
     @Test
     void reserve_une_requete_si_le_quota_n_est_pas_atteint() {
@@ -26,7 +26,7 @@ class TestNdviQuotaService {
         when(jdbcTemplate.query(anyString(), any(RowMapper.class), anyString(), anyInt()))
                 .thenReturn(List.of(42));
 
-        NdviQuotaService service = new NdviQuotaService(jdbcTemplate, 10000);
+        VegetationQuotaService service = new VegetationQuotaService(jdbcTemplate, 10000);
 
         assertTrue(service.tryAcquire());
         assertEquals(10000, service.getMonthlyQuota());
@@ -38,14 +38,14 @@ class TestNdviQuotaService {
         when(jdbcTemplate.query(anyString(), any(RowMapper.class), anyString(), anyInt()))
                 .thenReturn(List.of());
 
-        assertFalse(new NdviQuotaService(jdbcTemplate, 10000).tryAcquire());
+        assertFalse(new VegetationQuotaService(jdbcTemplate, 10000).tryAcquire());
     }
 
     @Test
     void rembourse_une_reservation_non_facturee() {
         JdbcTemplate jdbcTemplate = mock(JdbcTemplate.class);
 
-        new NdviQuotaService(jdbcTemplate, 10000).release();
+        new VegetationQuotaService(jdbcTemplate, 10000).release();
 
         verify(jdbcTemplate).update(anyString(), anyString());
     }

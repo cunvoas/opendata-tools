@@ -16,6 +16,14 @@ Ce dossier contient les scripts d'analyse et de nettoyage des doublons
 Les scripts de détection sont en **lecture seule**. Les scripts de nettoyage
 sont destructifs et nécessitent une sauvegarde préalable.
 
+> **Note (2026-12-22)** — Les scripts de nettoyage `20_cleanup_park.sql`,
+> `30_cleanup_park_function.sql` et `pgadmin/20_cleanup_park_pgadmin.sql`
+> référencent encore les tables legacy `ndvi_result`, `ndvi_observation` et
+> `ndvi_job`, conservées en base jusqu'à leur suppression manuelle. Ils ne
+> suppriment pas encore les lignes de `vegetation_results` / `vegetation_job`
+> rattachées au parc supprimé (`parc_et_jardin_id`) : à traiter avant de les
+> utiliser si ces tables sont déjà alimentées.
+
 ## 1. Connexion
 
 Les scripts utilisent les variables standard `psql` :
@@ -147,7 +155,7 @@ Garanties :
 - `p_dry_run = true` par défaut : aucune suppression sans argument explicite ;
 - refus si zéro ou deux ids sont fournis (`ERRCODE 22023`) ;
 - `LOCK TABLE ... SHARE ROW EXCLUSIVE` sur les 8 tables touchées, pour bloquer
-  le batch NDVI/calcul concurrent ;
+  le batch végétation/calcul concurrent ;
 - pas de gestion de transaction interne : `COMMIT`/`ROLLBACK` à la charge de
   l'appelant ;
 - `SECURITY INVOKER` : droits de l'appelant ;

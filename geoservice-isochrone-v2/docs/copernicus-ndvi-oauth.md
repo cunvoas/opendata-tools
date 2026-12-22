@@ -1,7 +1,9 @@
-# Client Copernicus NDVI — OAuth et token
+# Client Copernicus végétation — OAuth et API Statistical
 
-Intégration CDSE pour `com.github.cunvoas.geoserviceisochrone.extern.ndvi.ClientCopernicusNdvi`
-(NDVI moyen d'un polygone de parc via l'API openEO synchrone).
+Intégration CDSE pour
+`com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationClientCopernicus`
+(statistiques NDVI, NDRE, GNDVI et SAVI d'un polygone de parc, d'IRIS ou de cadastre via
+l'API Statistical de Sentinel Hub).
 
 ## Références CDSE
 
@@ -9,7 +11,7 @@ Intégration CDSE pour `com.github.cunvoas.geoserviceisochrone.extern.ndvi.Clien
 |---|---|
 | Création / administration du compte | https://documentation.dataspace.copernicus.eu/Registration.html |
 | Génération du token (cURL) | https://documentation.dataspace.copernicus.eu/APIs/Token.html |
-| openEO Client Credentials | https://documentation.dataspace.copernicus.eu/APIs/openEO/authentication/client_credentials.html |
+| API Statistical | https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Statistical.html |
 | Rate limiting (contrat d'appel) | https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/RateLimiting.html |
 
 ## Endpoints
@@ -17,37 +19,64 @@ Intégration CDSE pour `com.github.cunvoas.geoserviceisochrone.extern.ndvi.Clien
 | Usage | URL |
 |---|---|
 | Token OIDC (Keycloak) | `https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token` |
-| API openEO (calcul NDVI) | `https://openeo.dataspace.copernicus.eu/openeo/1.1` (`POST /result` = calcul synchrone) |
-| Capabilities openEO | `GET https://openeo.dataspace.copernicus.eu/openeo/1.1/` |
+| API Statistical (calcul des indices) | `https://sh.dataspace.copernicus.eu/statistics/v1` |
 
 ## Flux implémenté
 
-`ClientCopernicusNdvi` (Spring `RestClient` + `@Value("${copernicus.openeo.client-id}")` / `client-secret`) :
+`VegetationClientCopernicus` (Spring `RestClient`, propriétés `application.ndvi.copernicus.*`) :
 
-1. `POST <idpDataSpace>/token` en `application/x-www-form-urlencoded` :
+1. `POST <token-url>` en `application/x-www-form-urlencoded` :
    `grant_type=client_credentials`, `client_id`, `client_secret`
 2. Réponse `CdsTokenResponse` : `access_token`, `expires_in`, `refresh_token`
    (Jackson 3 `tools.jackson.databind.ObjectMapper`, annotations `com.fasterxml.jackson.annotation`)
 3. Le token est mis en cache (`getAccessToken()`, `synchronized`) et **recyclé pour tous
    les appels jusqu'à expiration** ; renouvellement automatique 30 s avant l'échéance
    (`TOKEN_EXPIRY_MARGIN`)
-4. Chaque appel openEO porte `Authorization: Bearer <token>`
-5. Rate limiting via `RateLimitingInterceptor` (couture de test : constructeur
-   `RateLimitingInterceptor(RateLimiter)` ; no-arg par défaut 4 req/s)
+4. Chaque appel Statistical porte `Authorization: Bearer <token>`. Le corps demande la
+   collection `sentinel-2-l2a` (`mosaickingOrder: leastCC`), une fenêtre d'agrégation
+   unique et l'evalscript des quatre indices (B03/B04/B05/B08 + masque SCL).
+5. Le quota mensuel est vérifié par `MonthlyQuotaInterceptor` (une réservation par appel
+   logique, remboursée si la réponse n'est pas 2XX) ; le token OAuth n'est pas décompté.
+6. Le débit est limité par `RateLimitingInterceptor` (2 req/s, reprise sur `429` avec
+   `retry-after`). Les erreurs I/O sont retentées selon
+   `application.ndvi.retry-max-attempts` / `retry-delay-ms`.
 
-Tests : `TestOpenEOResponse` (désérialisation records), `TestRateLimitInterceptor` (retry 429).
+Les fenêtres `window.from/to`, `window.fallback1.*` et `window.fallback2.*` sont au format
+`MM-dd` (année précédente, bornes incluses) ; la première fenêtre qui renvoie des données
+exploitables est conservée.
+
+Tests : `TestClientCopernicusVegetationParse`, `TestClientCopernicusVegetationSize`,
+`TestClientCopernicusVegetationLive` (désactivé, consomme 1 requête), `TestMonthlyQuotaInterceptor`.
 
 ## Configuration
 
 ```yaml
-copernicus:
-  openeo:
-    client-id: ${CDSE_CLIENT_ID}      # via variables d'env, pas en clair dans le repo
-    client-secret: ${CDSE_CLIENT_SECRET}
+application:
+  ndvi:
+    enabled: false
+    monthly-quota: 10000
+    timeout-ms: 10000
+    retry-max-attempts: 3
+    retry-delay-ms: 2000
+    window:
+      from: "06-01"
+      to: "06-15"
+      fallback1:
+        from: "06-16"
+        to: "06-30"
+      fallback2:
+        from: "05-16"
+        to: "05-31"
+    copernicus:
+      client-id: ${CDSE_CLIENT_ID}      # via variables d'env, pas en clair dans le repo
+      client-secret: ${CDSE_CLIENT_SECRET}
+      token-url: https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token
+      statistics-url: https://sh.dataspace.copernicus.eu/statistics/v1
 ```
 
 `client_id` / `client_secret` = compte **OAuth client** créé sur le
 [Dashboard CDSE](https://dataspace.copernicus.eu/dashboard) → *OAuth Clients → Create*.
+`application.ndvi.enabled` doit valoir `true` pour que `isEnabled()` autorise les appels.
 
 ## Générer un token à la main (cURL)
 
@@ -94,4 +123,5 @@ Réponse attendue : JSON avec `access_token`, `expires_in`, `token_type: Bearer`
 | `{"error":"invalid_grant","error_description":"Invalid user credentials"}` | username/password faux (ou `totp` faux) | email du portail + password entre guillemets simples `'...'` (protège `$`, `!`, backtick) |
 | même erreur avec `grant_type=client_credentials` | le compte n'est pas un OAuth client | créer le client sur le Dashboard (voir ci-dessus), ou passer au flow mot de passe |
 | `unauthorized_client` | client_id inconnu du realm CDSE | vérifier le client_id exact |
-| 429 sur les appels openEO | quota dépassé | géré par `RateLimitingInterceptor` (retry après `retry-after`) |
+| 429 sur les appels Statistical | quota ou débit dépassé | géré par `RateLimitingInterceptor` (retry après `retry-after`) |
+| `Végétation non récupérée pour l'objet ... : configuration CDSE absente ou désactivée` | `application.ndvi.enabled=false` ou identifiants absents | renseigner `enabled` et les identifiants CDSE |

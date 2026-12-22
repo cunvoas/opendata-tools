@@ -47,21 +47,21 @@ import tools.jackson.databind.ObjectMapper;
  * dont ces indices ont besoin.</p>
  *
  * <p>Le résultat porte aussi la période d'agrégation et le nombre de pixels valides :
- * ces métadonnées sont conservées dans la table {@code ndvi_result}, car le
+ * ces métadonnées sont conservées dans la table {@code vegetation_results}, car le
  * satellite ne repasse pas tous les ans au même endroit.</p>
  *
  * <p>Une configuration absente ou une absence de donnée retourne {@link Optional#empty()}.
  * Les erreurs techniques (indisponibilité, quota, timeout) sont propagées à l'appelant :
- * {@link NdviBatchJobService} les marque {@code IN_ERROR} pour reprise ultérieure.</p>
+ * {@link VegetationBatchJobService} les marque {@code IN_ERROR} pour reprise ultérieure.</p>
  *
  * @see <a href="https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Statistical.html">CDSE - Statistical API</a>
  * @see <a href="https://documentation.dataspace.copernicus.eu/APIs/Token.html">CDSE - Access Token</a>
  */
 @Component
 @Slf4j
-public class NdviClientCopernicus {
+public class VegetationClientCopernicus {
 
-    private static final Logger log = LoggerFactory.getLogger(NdviClientCopernicus.class);
+    private static final Logger log = LoggerFactory.getLogger(VegetationClientCopernicus.class);
 
     private static final String CRS_WGS84 = "http://www.opengis.net/def/crs/EPSG/0/4326";
     /** Sentinel-2 Level-2A (surface reflectance) : bandes B03/B04/B05/B08 et masque SCL disponibles. */
@@ -162,9 +162,9 @@ public class NdviClientCopernicus {
      * @param restClientBuilder builder fourni par Spring Boot
      * @param timeoutMs délai max (connexion + lecture) d'un appel CDSE
      */
-    public NdviClientCopernicus(
+    public VegetationClientCopernicus(
     		RestClient.Builder restClientBuilder,
-            NdviQuotaService quotaService,
+            VegetationQuotaService quotaService,
             @Value("${application.ndvi.timeout-ms:10000}") int timeoutMs) {
     	
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(
@@ -227,43 +227,43 @@ public class NdviClientCopernicus {
     /**
      * Calcule les statistiques NDVI du polygone d'un parc.
      *
-     * @param parkId identifiant de l'objet (traçabilité des logs)
-     * @param parkGeometry géométrie JTS du parc ou de l'IRIS (EPSG:4326)
-     * @return les statistiques NDVI, ou vide si le fournisseur n'a aucune donnée
+     * @param objectId identifiant de l'objet ciblé (traçabilité des logs)
+     * @param parkGeometry géométrie JTS du parc, de l'IRIS ou du cadastre (EPSG:4326)
+     * @return les statistiques de végétation, ou vide si le fournisseur n'a aucune donnée
      * @throws RuntimeException en cas d'erreur technique (réseau, quota, HTTP)
      */
-    public Optional<VegetationStatistics> fetchNdviForPark(Long parkId, Geometry parkGeometry) {
+    public Optional<VegetationStatistics> fetchVegetation(Object objectId, Geometry parkGeometry) {
         if (!isEnabled()) {
-            log.warn("NDVI non récupéré pour le parc {} : configuration CDSE absente ou désactivée", parkId);
+            log.warn("Végétation non récupérée pour l'objet {} : configuration CDSE absente ou désactivée", objectId);
             return Optional.empty();
         }
-        Optional<VegetationStatistics> stats = fetchWindow(parkId, parkGeometry, windowFrom, windowTo);
+        Optional<VegetationStatistics> stats = fetchWindow(objectId, parkGeometry, windowFrom, windowTo);
         // first fallback
         if (stats.isEmpty() && StringUtils.hasText(fallback1WindowFrom) && StringUtils.hasText(fallback1WindowTo)) {
-            log.info("NDVI: aucune donnée sur la période principale pour le parc {}, essai de la période de secours 1", parkId);
-            stats = fetchWindow(parkId, parkGeometry, fallback1WindowFrom, fallback1WindowTo);
+            log.info("Végétation: aucune donnée sur la période principale pour l'objet {}, essai de la période de secours 1", objectId);
+            stats = fetchWindow(objectId, parkGeometry, fallback1WindowFrom, fallback1WindowTo);
         }
         // second fallback
         if (stats.isEmpty() && StringUtils.hasText(fallback2WindowFrom) && StringUtils.hasText(fallback2WindowTo)) {
-            log.info("NDVI: aucune donnée sur la période principale pour le parc {}, essai de la période de secours 2", parkId);
-            stats = fetchWindow(parkId, parkGeometry, fallback2WindowFrom, fallback2WindowTo);
+            log.info("Végétation: aucune donnée sur la période principale pour l'objet {}, essai de la période de secours 2", objectId);
+            stats = fetchWindow(objectId, parkGeometry, fallback2WindowFrom, fallback2WindowTo);
         }
         
         if (stats.isEmpty()) {
-            log.warn("NDVI: aucune donnée exploitable pour le parc {}", parkId);
+            log.warn("Végétation: aucune donnée exploitable pour l'objet {}", objectId);
         }
         return stats;
     }
 
     /**
      * Appelle l'API Statistical sur une fenêtre MM-dd donnée.
-     * @param parkId identifiant du parc (logs)
-     * @param parkGeometry géométrie WGS84 du parc
+     * @param objectId identifiant de l'objet ciblé (logs)
+     * @param parkGeometry géométrie WGS84 de l'objet
      * @param from premier jour de la fenêtre (MM-dd)
      * @param to dernier jour de la fenêtre (MM-dd)
      * @return statistiques, ou vide si aucune donnée
      */
-    private Optional<VegetationStatistics> fetchWindow(Long parkId, Geometry parkGeometry, String from, String to) {
+    private Optional<VegetationStatistics> fetchWindow(Object objectId, Geometry parkGeometry, String from, String to) {
         int attempt = 0;
         while (true) {
             attempt++;
@@ -279,7 +279,7 @@ public class NdviClientCopernicus {
 
                 Optional<VegetationStatistics> stats = parseResponse(response);
                 if (stats.isEmpty()) {
-                    log.debug("NDVI: pas de donnée pour le parc {} sur la fenêtre {} → {}", parkId, from, to);
+                    log.debug("Végétation: pas de donnée pour l'objet {} sur la fenêtre {} → {}", objectId, from, to);
                 }
                 return stats;
             } catch (ResourceAccessException e) {
@@ -287,8 +287,8 @@ public class NdviClientCopernicus {
                     throw e;
                 }
                 long delay = retryDelayMs * attempt;
-                log.warn("NDVI: erreur I/O pour le parc {} (tentative {}/{}) : {} ; nouvelle tentative dans {} ms",
-                        parkId, attempt, retryMaxAttempts, e.getCause() != null ? e.getCause().toString() : e.getMessage(), delay);
+                log.warn("Végétation: erreur I/O pour l'objet {} (tentative {}/{}) : {} ; nouvelle tentative dans {} ms",
+                        objectId, attempt, retryMaxAttempts, e.getCause() != null ? e.getCause().toString() : e.getMessage(), delay);
                 try {
                     Thread.sleep(delay);
                 } catch (InterruptedException ie) {

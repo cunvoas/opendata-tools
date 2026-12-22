@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/fragment-head :: head(#{ndvi.zones.title})}"></head>
+<head th:replace="~{fragments/fragment-head :: head(#{ndvi.territories.title})}"></head>
 
 <body class="sb-nav-fixed">
 	<div th:replace="~{fragments/fragment-navUp :: navUp}"></div>
@@ -12,24 +12,23 @@
 				<div class="container-fluid px-4">
 					<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
 						<div>
-							<h1 class="mb-1" th:text="#{ndvi.zones.title}">NDVI par territoire</h1>
-							<p class="text-muted mb-0" th:text="#{ndvi.zones.subtitle}">
+							<h1 class="mb-1" th:text="#{ndvi.territories.title}">Végétation par territoire</h1>
+							<p class="text-muted mb-0" th:text="#{ndvi.territories.subtitle}">
 								Restitution publique par région, intercommunalité ou commune.
 							</p>
 						</div>
-						<span class="badge bg-success fs-6" th:text="'Année ' + ${annee}">Année 2021</span>
 					</div>
 
 					<div class="card border-0 shadow-sm mb-4">
 						<div class="card-body">
 							<div class="row g-3">
 								<div class="col-md-4">
-									<form th:action="@{/mvc/ndvi}" method="get">
+									<form th:action="@{/mvc/vegetation}" method="get">
 										<div class="form-floating">
 											<select class="form-select" id="idRegion" name="idRegion"
 												onchange="this.form.submit()">
 												<option value="" th:selected="${selectedRegionId == null}"
-													th:text="#{ndvi.zones.allRegions}">Toutes les régions</option>
+													th:text="#{ndvi.territories.allRegions}">Toutes les régions</option>
 												<option th:each="region : ${regions}" th:value="${region.id}"
 													th:text="${region.name}"
 													th:selected="${selectedRegionId != null && selectedRegionId == region.id}"></option>
@@ -40,7 +39,7 @@
 									</form>
 								</div>
 								<div class="col-md-4">
-									<form th:action="@{/mvc/ndvi}" method="get">
+									<form th:action="@{/mvc/vegetation}" method="get">
 										<input type="hidden" name="idRegion" th:value="${selectedRegionId}" />
 										<fieldset th:disabled="${selectedRegionId == null}">
 											<div class="form-floating">
@@ -48,7 +47,7 @@
 													name="idCommunauteDeCommunes" onchange="this.form.submit()">
 													<option value=""
 														th:selected="${selectedCommunauteDeCommunesId == null}"
-														th:text="#{ndvi.zones.allEpci}">Toutes les intercommunalités</option>
+														th:text="#{ndvi.territories.allEpci}">Toutes les intercommunalités</option>
 													<option th:each="commDeCo : ${communautesDeCommunes}"
 														th:value="${commDeCo.id}" th:text="${commDeCo.name}"
 														th:selected="${selectedCommunauteDeCommunesId != null && selectedCommunauteDeCommunesId == commDeCo.id}"></option>
@@ -61,7 +60,7 @@
 									</form>
 								</div>
 								<div class="col-md-4">
-									<form id="formSelectCity" th:action="@{/mvc/ndvi}" method="get">
+									<form id="formSelectCity" th:action="@{/mvc/vegetation}" method="get">
 										<input type="hidden" name="idRegion" th:value="${selectedRegionId}" />
 										<input type="hidden" name="idCommunauteDeCommunes"
 											th:value="${selectedCommunauteDeCommunesId}" />
@@ -86,42 +85,42 @@
 					</div>
 
 					<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
-						<div class="col" th:each="zone : ${zones}">
+						<div class="col" th:each="territory : ${territories}">
 							<div class="card h-100 shadow-sm border-0 border-start border-4 border-success">
 								<div class="card-body d-flex flex-column">
 									<div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-										<h2 class="h5 mb-0" th:text="${zone.name}">EPCI</h2>
+										<h2 class="h5 mb-0" th:text="${territory.name}">EPCI</h2>
 										<span class="badge bg-light text-dark"
-											th:text="${zone.regionName != null ? zone.regionName : '—'}">Région</span>
+											th:text="${territory.regionName != null ? zone.regionName : '—'}">Région</span>
 									</div>
 
 									<dl class="row row-cols-2 g-0 small mb-3">
 										<dt class="col-8 fw-normal text-muted">Parcs calculés</dt>
-										<dd class="col-4 text-end fw-semibold mb-1" th:text="${zone.total}">0</dd>
-										<dt class="col-8 fw-normal text-muted">Parcs avec NDVI</dt>
-										<dd class="col-4 text-end fw-semibold mb-1" th:text="${zone.withNdvi}">0</dd>
+										<dd class="col-4 text-end fw-semibold mb-1" th:text="${territory.total}">0</dd>
+										<dt class="col-8 fw-normal text-muted">Parcs avec mesure</dt>
+										<dd class="col-4 text-end fw-semibold mb-1" th:text="${territory.withNdvi}">0</dd>
 										<dt class="col-8 fw-normal text-muted">Dernière acquisition</dt>
 										<dd class="col-4 text-end mb-0"
-											th:text="${zone.latestAcquisitionDate != null ? zone.latestAcquisitionDate : '—'}">—</dd>
+											th:text="${territory.latestAcquisitionDate != null ? zone.latestAcquisitionDate : '—'}">—</dd>
 									</dl>
 
 									<div class="mt-auto d-flex flex-wrap gap-2">
-										<a class="btn btn-success btn-sm" th:href="${zone.publicUrl}"
-											target="_blank" rel="noopener noreferrer" th:text="#{ndvi.zones.public}">
+										<a class="btn btn-success btn-sm" th:href="${territory.publicUrl}"
+											target="_blank" rel="noopener noreferrer" th:text="#{ndvi.territories.public}">
 											Restitution publique
 										</a>
-										<a class="btn btn-outline-secondary btn-sm" th:if="${zone.id != null}"
-											th:href="@{/mvc/management/comm2co/edit(id=${zone.id})}"
-											th:text="#{ndvi.zones.manage}">Gérer</a>
+										<a class="btn btn-outline-secondary btn-sm" th:if="${territory.id != null}"
+											th:href="@{/mvc/management/comm2co/edit(id=${territory.id})}"
+											th:text="#{ndvi.territories.manage}">Gérer</a>
 									</div>
 								</div>
 							</div>
 						</div>
 					</div>
 
-					<div class="alert alert-info" role="status" th:if="${#lists.isEmpty(zones)}"
-						th:text="#{ndvi.zones.empty}">
-						Aucune donnée NDVI disponible pour ce territoire.
+					<div class="alert alert-info" role="status" th:if="${#lists.isEmpty(territories)}"
+						th:text="#{ndvi.territories.empty}">
+						Aucune donnée de végétation disponible pour ce territoire.
 					</div>
 				</div>
 			</main>

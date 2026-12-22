@@ -15,6 +15,8 @@ public class ComputeJobRequest {
 	private String parkOverpass;
 	/** Lancement Copernicus sur les IRIS (EPCI ou ville) au lieu des parcs. */
 	private boolean iris;
+	/** Lancement Copernicus sur le cadastre (EPCI ou ville). */
+	private boolean cadastre;
 	private Integer requestedYear;
 
 }

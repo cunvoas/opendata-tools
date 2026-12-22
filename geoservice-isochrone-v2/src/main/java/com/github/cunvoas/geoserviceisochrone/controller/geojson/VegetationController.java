@@ -14,24 +14,21 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.github.cunvoas.geoserviceisochrone.config.property.ApplicationBusinessProperties;
 import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationStatistics;
 import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationEvaluator;
 import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationEvaluator.VegetationEvaluation;
-import com.github.cunvoas.geoserviceisochrone.repo.ParkAreaComputedRepository;
-import com.github.cunvoas.geoserviceisochrone.repo.vegetation.NdviResultRepository;
-import com.github.cunvoas.geoserviceisochrone.repo.vegetation.NdviResultRepository.NdviSummaryProjection;
+import com.github.cunvoas.geoserviceisochrone.repo.vegetation.VegetationResultsRepository;
+import com.github.cunvoas.geoserviceisochrone.repo.vegetation.VegetationResultsRepository.VegetationSummaryProjection;
 
 /**
- * Restitution des mesures NDVI par parc.
+ * Restitution des mesures de végétation par parc.
  */
 @RestController
-@RequestMapping("/map/ndvi")
-public class NdviController {
+@RequestMapping("/map/vegetation")
+public class VegetationController {
 
-	/** Une mesure NDVI de parc. */
 	/**
-	 * Résumé NDVI d'un parc : les quatre indices avec leur moyenne, min, max et écart-type,
+	 * Résumé de végétation d'un parc : les quatre indices avec leur moyenne, min, max et écart-type,
 	 * et l'évaluation de végétation qui en découle.
 	 *
 	 * @param parkId          identifiant du parc
@@ -55,104 +52,83 @@ public class NdviController {
 	 * @param saviStddev      écart-type du SAVI
 	 * @param evaluation      évaluation de végétation (recouvrement, score, confiance, ...)
 	 * @param acquisitionDate date d'acquisition de la mesure
-	 * @param annee           année de calcul
 	 */
-	public record NdviSummary(String parkId, String name, BigDecimal surface,
+	public record VegetationSummary(String parkId, String name, BigDecimal surface,
 			BigDecimal ndviMean, BigDecimal ndviMin, BigDecimal ndviMax, BigDecimal ndviStddev,
 			BigDecimal ndreMean, BigDecimal ndreMin, BigDecimal ndreMax, BigDecimal ndreStddev,
 			BigDecimal gndviMean, BigDecimal gndviMin, BigDecimal gndviMax, BigDecimal gndviStddev,
 			BigDecimal saviMean, BigDecimal saviMin, BigDecimal saviMax, BigDecimal saviStddev,
 			VegetationEvaluation evaluation,
-			String acquisitionDate, Integer annee) {
+			String acquisitionDate) {
 	}
 
 	/** Réponse de l'écran récapitulatif. */
-	public record NdviSummaries(Integer annee, long total, long withNdvi, String latestAcquisitionDate,
-			List<NdviSummary> parks) {
+	public record VegetationSummaries(long total, long withNdvi, String latestAcquisitionDate,
+			List<VegetationSummary> parks) {
 	}
 
-	private final ParkAreaComputedRepository parkAreaComputedRepository;
-	private final NdviResultRepository ndviResultRepository;
-	private final ApplicationBusinessProperties applicationBusinessProperties;
+	private final VegetationResultsRepository vegetationResultsRepository;
 
 	/**
-	 * Constructeur d'injection du contrôleur NDVI.
-	 * @param parkAreaComputedRepository dépôt des zones de parc calculées
-	 * @param ndviResultRepository dépôt des résultats NDVI
-	 * @param applicationBusinessProperties propriétés métier (année de référence)
+	 * Constructeur d'injection du contrôleur de végétation.
+	 * @param vegetationResultsRepository dépôt des mesures de végétation
 	 */
 	@Autowired
-	public NdviController(ParkAreaComputedRepository parkAreaComputedRepository,
-			NdviResultRepository ndviResultRepository,
-			ApplicationBusinessProperties applicationBusinessProperties) {
-		this.parkAreaComputedRepository = parkAreaComputedRepository;
-		this.ndviResultRepository = ndviResultRepository;
-		this.applicationBusinessProperties = applicationBusinessProperties;
+	public VegetationController(VegetationResultsRepository vegetationResultsRepository) {
+		this.vegetationResultsRepository = vegetationResultsRepository;
 	}
 
 	/**
-	 * Mesures NDVI des parcs pour une année (année de référence par défaut).
-	 * @param annee année demandée, facultative
-	 * @return summaries
-	 */
-	public NdviSummaries summaries(Integer annee) {
-		return summaries(annee, null);
-	}
-
-	/**
-	 * Mesures NDVI des parcs pour une année et, facultativement, un EPCI.
-	 * @param annee année demandée, facultative
+	 * Mesures de végétation des parcs et, facultativement, d'un EPCI.
 	 * @param com2co identifiant de la communauté de communes, facultatif
 	 * @return summaries
 	 */
-	public NdviSummaries summaries(Integer annee, Long com2co) {
-		return summaries(annee, com2co, null);
+	public VegetationSummaries summaries(Long com2co) {
+		return summaries(com2co, null);
 	}
 
 	/**
-	 * Mesures NDVI des parcs pour une année et, facultativement, un EPCI ou une commune
+	 * Mesures de végétation des parcs et, facultativement, d'un EPCI ou d'une commune
 	 * (la commune prime sur l'EPCI).
-	 * @param annee année demandée, facultative
 	 * @param com2co identifiant de la communauté de communes, facultatif
 	 * @param city code INSEE de la commune, facultatif
 	 * @return summaries
 	 */
 	@CrossOrigin(origins = "${web.cors.allowed-origins}")
 	@GetMapping("/summaries")
-	public NdviSummaries summaries(@RequestParam(required = false) Integer annee,
+	public VegetationSummaries summaries(
 			@RequestParam(required = false) Long com2co,
 			@RequestParam(required = false) String city) {
-		Integer target = annee != null ? annee : applicationBusinessProperties.getDerniereAnnee();
-		List<NdviSummaryProjection> projections;
+		List<VegetationSummaryProjection> projections;
 		long total;
 		if (city != null) {
-			projections = ndviResultRepository.findNdviSummariesByAnneeAndCity(target, city);
-			total = parkAreaComputedRepository.countByAnneeAndCity(target, city);
+			projections = vegetationResultsRepository.findSummariesByCity(city);
+			total = vegetationResultsRepository.countParksByCity(city);
 		} else if (com2co != null) {
-			projections = ndviResultRepository.findNdviSummariesByAnneeAndCom2co(target, com2co);
-			total = parkAreaComputedRepository.countByAnneeAndCom2co(target, com2co);
+			projections = vegetationResultsRepository.findSummariesByCom2co(com2co);
+			total = vegetationResultsRepository.countParksByCom2co(com2co);
 		} else {
-			projections = ndviResultRepository.findNdviSummariesByAnnee(target);
-			total = parkAreaComputedRepository.countByAnnee(target);
+			projections = vegetationResultsRepository.findSummaries();
+			total = vegetationResultsRepository.countParks();
 		}
-		List<NdviSummary> parks = projections.stream()
-				.map(NdviController::toSummary)
+		List<VegetationSummary> parks = projections.stream()
+				.map(VegetationController::toSummary)
 				.toList();
 		String latest = parks.stream()
-				.map(NdviSummary::acquisitionDate)
+				.map(VegetationSummary::acquisitionDate)
 				.filter(Objects::nonNull)
 				.max(String::compareTo)
 				.orElse(null);
-		return new NdviSummaries(target, total, parks.size(), latest, parks);
+		return new VegetationSummaries(total, parks.size(), latest, parks);
 	}
 
 	/**
-	 * Construit la synthèse d'une ligne NDVI à partir de la projection de la base.
+	 * Construit la synthèse d'une ligne de végétation à partir de la projection de la base.
 	 * @param projection résultat agrégé du parc
-	 * @return synthèse NDVI avec son évaluation de végétation
+	 * @return synthèse avec son évaluation de végétation
 	 */
-	static NdviSummary toSummary(NdviSummaryProjection projection) {
-		return new NdviSummary(
+	static VegetationSummary toSummary(VegetationSummaryProjection projection) {
+		return new VegetationSummary(
 				String.valueOf(projection.getParkId()),
 				projection.getName(),
 				projection.getSurface(),
@@ -173,8 +149,7 @@ public class NdviController {
 				projection.getSaviMax(),
 				projection.getSaviStddev(),
 				VegetationEvaluator.evaluate(toStatistics(projection)),
-				formatDate(projection.getAcquisitionDate()),
-				projection.getAnnee());
+				formatDate(projection.getAcquisitionDate()));
 	}
 
 	/**
@@ -182,15 +157,15 @@ public class NdviController {
 	 * @param projection résultat agrégé du parc
 	 * @return statistiques pour l'évaluation de végétation
 	 */
-	private static VegetationStatistics toStatistics(NdviSummaryProjection projection) {
+	private static VegetationStatistics toStatistics(VegetationSummaryProjection projection) {
 		return new VegetationStatistics(
 				index(projection.getNdviMean(), projection.getNdviMin(), projection.getNdviMax(), projection.getNdviStddev()),
 				index(projection.getNdreMean(), projection.getNdreMin(), projection.getNdreMax(), projection.getNdreStddev()),
 				index(projection.getGndviMean(), projection.getGndviMin(), projection.getGndviMax(), projection.getGndviStddev()),
 				index(projection.getSaviMean(), projection.getSaviMin(), projection.getSaviMax(), projection.getSaviStddev()),
+				projection.getAcquisitionDate(),
 				null,
-				null,
-				projection.getSampleCount());
+				null);
 	}
 
 	/**

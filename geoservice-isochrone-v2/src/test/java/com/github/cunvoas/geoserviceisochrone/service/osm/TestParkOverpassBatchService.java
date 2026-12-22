@@ -91,7 +91,7 @@ class TestParkOverpassBatchService {
         assertEquals(15, service.getStatus().getProcessedCities());
         assertEquals(1, service.getStatus().getParksCreated());
         assertEquals(2, service.getStatus().getParksMatched());
-        assertEquals(3, service.getStatus().getNdviQueued());
+        assertEquals(3, service.getStatus().getVegetationQueued());
     }
 
     @Test

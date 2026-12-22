@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount, flushPromises, config } from '@vue/test-utils';
-import AppNdvi from '../AppNdvi.vue';
+import AppVegetation from '../AppVegetation.vue';
 import SearchLocation from '../../components/SearchLocation.vue';
 import { NDVI_CATEGORIES } from '../../utils/ndvi.js';
 import { hexToRgba } from '../../utils/color.js';
@@ -9,7 +9,6 @@ import { hexToRgba } from '../../utils/color.js';
 config.global.stubs = { SearchLocation: true };
 
 const payload = {
-  annee: 2021,
   total: 10,
   withNdvi: 4,
   latestAcquisitionDate: '2025-06-10',
@@ -51,12 +50,12 @@ const filterBy = (wrapper, text) => wrapper.find('#ndviFiltreParc').setValue(tex
 
 async function mountWith(parks = payload.parks) {
   mockFetch({ ok: true, json: () => Promise.resolve({ ...payload, parks }) });
-  const wrapper = mount(AppNdvi);
+  const wrapper = mount(AppVegetation);
   await flushPromises();
   return wrapper;
 }
 
-describe('AppNdvi', () => {
+describe('AppVegetation', () => {
   beforeEach(() => {
     window.history.replaceState({}, '', '/');
     localStorage.clear();
@@ -70,7 +69,7 @@ describe('AppNdvi', () => {
 
   it('affiche la couverture, les parcs sans NDVI et la date de fraîcheur', async () => {
     mockFetch({ ok: true, json: () => Promise.resolve(payload) });
-    const wrapper = mount(AppNdvi);
+    const wrapper = mount(AppVegetation);
     await flushPromises();
 
     expect(wrapper.text()).toContain('Parcs avec mesure');
@@ -82,7 +81,7 @@ describe('AppNdvi', () => {
 
   it('affiche la répartition sous forme de graphique lisible par les lecteurs d’écran', async () => {
     mockFetch({ ok: true, json: () => Promise.resolve(payload) });
-    const wrapper = mount(AppNdvi);
+    const wrapper = mount(AppVegetation);
     await flushPromises();
     const chart = wrapper.find('div[role="group"]');
 
@@ -91,21 +90,21 @@ describe('AppNdvi', () => {
     expect(chartRows(wrapper)).toHaveLength(5);
   });
 
-  it('affiche un message explicite pour une année sans NDVI', async () => {
+  it('affiche un message explicite quand le territoire n’a pas de mesure', async () => {
     mockFetch({
       ok: true,
-      json: () => Promise.resolve({ annee: 2015, total: 800, withNdvi: 0, latestAcquisitionDate: null, parks: [] })
+      json: () => Promise.resolve({ total: 800, withNdvi: 0, latestAcquisitionDate: null, parks: [] })
     });
-    const wrapper = mount(AppNdvi);
+    const wrapper = mount(AppVegetation);
     await flushPromises();
 
-    expect(wrapper.text()).toContain('Mesures de végétation non disponibles pour ce territoire et cette année');
+    expect(wrapper.text()).toContain('Mesures de végétation non disponibles pour ce territoire');
     expect(wrapper.text()).not.toContain('NDVI moyen');
   });
 
   it('affiche une erreur accessible quand l’API échoue', async () => {
     mockFetch({ ok: false, status: 500 });
-    const wrapper = mount(AppNdvi);
+    const wrapper = mount(AppVegetation);
     await flushPromises();
 
     expect(wrapper.find('[role="alert"]').exists()).toBe(true);
@@ -114,7 +113,7 @@ describe('AppNdvi', () => {
 
   it('refuse une réponse vide au lieu d’afficher des données trompeuses', async () => {
     mockFetch({ ok: true, json: () => Promise.resolve({}) });
-    const wrapper = mount(AppNdvi);
+    const wrapper = mount(AppVegetation);
     await flushPromises();
 
     expect(wrapper.find('[role="alert"]').exists()).toBe(true);
@@ -123,16 +122,16 @@ describe('AppNdvi', () => {
   it('charge la restitution de l’EPCI courant', async () => {
     window.history.replaceState({}, '', '/?com2co=42');
     mockFetch({ ok: true, json: () => Promise.resolve(payload) });
-    mount(AppNdvi);
+    mount(AppVegetation);
     await flushPromises();
 
-    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/map/ndvi/summaries?annee=2021&com2co=42'));
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/map/vegetation/summaries?com2co=42'));
   });
 
   it('reprend l’EPCI mémorisé par le sélecteur de localisation', async () => {
     localStorage.setItem('location-selected', JSON.stringify({ regionId: 11, com2coId: 21 }));
     mockFetch({ ok: true, json: () => Promise.resolve(payload) });
-    mount(AppNdvi);
+    mount(AppVegetation);
     await flushPromises();
 
     expect(fetch).toHaveBeenCalledWith(expect.stringContaining('com2co=21'));
@@ -141,10 +140,10 @@ describe('AppNdvi', () => {
   it('reprend la commune mémorisée quand elle appartient à l’EPCI affiché', async () => {
     localStorage.setItem('location-selected', JSON.stringify({ com2coId: 1, cityInsee: '59350', cityName: 'LILLE (59350)' }));
     mockFetch({ ok: true, json: () => Promise.resolve(payload) });
-    const wrapper = mount(AppNdvi);
+    const wrapper = mount(AppVegetation);
     await flushPromises();
 
-    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/map/ndvi/summaries?annee=2021&com2co=1&city=59350'));
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/map/vegetation/summaries?com2co=1&city=59350'));
     expect(wrapper.text()).toContain('Commune : LILLE (59350)');
   });
 
@@ -152,7 +151,7 @@ describe('AppNdvi', () => {
     localStorage.setItem('location-selected', JSON.stringify({ com2coId: 1, cityInsee: '59350', cityName: 'LILLE (59350)' }));
     window.history.replaceState({}, '', '/?com2co=2');
     mockFetch({ ok: true, json: () => Promise.resolve(payload) });
-    const wrapper = mount(AppNdvi);
+    const wrapper = mount(AppVegetation);
     await flushPromises();
 
     expect(fetch).toHaveBeenCalledWith(expect.stringContaining('com2co=2'));
@@ -162,11 +161,11 @@ describe('AppNdvi', () => {
 
   it('affiche « mesures de végétation non disponibles », et non une erreur, quand aucun fichier n’est publié pour l’EPCI', async () => {
     mockFetch({ ok: false, status: 404 });
-    const wrapper = mount(AppNdvi);
+    const wrapper = mount(AppVegetation);
     await flushPromises();
 
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
-    expect(wrapper.text()).toContain('Mesures de végétation non disponibles pour ce territoire et cette année');
+    expect(wrapper.text()).toContain('Mesures de végétation non disponibles pour ce territoire');
   });
 
   describe('sélecteur de localisation', () => {
@@ -188,7 +187,7 @@ describe('AppNdvi', () => {
       await flushPromises();
 
       expect(fetch).toHaveBeenCalledTimes(2);
-      expect(fetch).toHaveBeenLastCalledWith(expect.stringContaining('/map/ndvi/summaries?annee=2021&com2co=809'));
+      expect(fetch).toHaveBeenLastCalledWith(expect.stringContaining('/map/vegetation/summaries?com2co=809'));
     });
 
     it('rappelle le service avec la commune choisie et l’indique au-dessus de la liste', async () => {
@@ -198,7 +197,7 @@ describe('AppNdvi', () => {
       await flushPromises();
 
       expect(fetch).toHaveBeenCalledTimes(2);
-      expect(fetch).toHaveBeenLastCalledWith(expect.stringContaining('/map/ndvi/summaries?annee=2021&com2co=1&city=59350'));
+      expect(fetch).toHaveBeenLastCalledWith(expect.stringContaining('/map/vegetation/summaries?com2co=1&city=59350'));
       expect(wrapper.text()).toContain('Commune : LILLE (59350)');
     });
 
@@ -230,17 +229,6 @@ describe('AppNdvi', () => {
 
       expect(fetch).toHaveBeenLastCalledWith(expect.stringContaining('com2co=1&city=59512'));
       expect(wrapper.text()).toContain('Commune : ROUBAIX (59512)');
-    });
-
-    it('conserve la commune quand on change d’année', async () => {
-      const wrapper = await mountWith();
-      emitFrom(wrapper, 'city-selected', { com2coId: 1, cityInsee: '59350', cityName: 'LILLE (59350)' });
-      await flushPromises();
-
-      await wrapper.find('#ndviAnnee').setValue('2019');
-      await flushPromises();
-
-      expect(fetch).toHaveBeenLastCalledWith(expect.stringContaining('annee=2019&com2co=1&city=59350'));
     });
 
     it('un nouvel EPCI efface la commune', async () => {
@@ -314,17 +302,17 @@ describe('AppNdvi', () => {
     it('lit le fichier de l’EPCI, puis celui de la commune choisie', async () => {
       vi.stubEnv('VITE_DATA_MODE', 'static');
       vi.resetModules();
-      const { default: StaticAppNdvi } = await import('../AppNdvi.vue');
+      const { default: StaticAppVegetation } = await import('../AppVegetation.vue');
       mockFetch({ ok: true, json: () => Promise.resolve(payload) });
-      const wrapper = mount(StaticAppNdvi);
+      const wrapper = mount(StaticAppVegetation);
       await flushPromises();
 
-      expect(fetch).toHaveBeenLastCalledWith(`${RAW}/1/ndvi_2021_1.json`);
+      expect(fetch).toHaveBeenLastCalledWith(`${RAW}/1/ndvi_1.json`);
 
       wrapper.findComponent({ name: 'SearchLocation' }).vm.$emit('city-selected', { com2coId: 1, cityInsee: '59350', cityName: 'LILLE (59350)' });
       await flushPromises();
 
-      expect(fetch).toHaveBeenLastCalledWith(`${RAW}/1/59350/ndvi_2021_59350.json`);
+      expect(fetch).toHaveBeenLastCalledWith(`${RAW}/1/59350/ndvi_59350.json`);
     });
   });
 
@@ -627,17 +615,6 @@ describe('AppNdvi', () => {
 
       await filterBy(wrapper, '');
       expect(parkNames(wrapper)).toEqual(['Parc C', 'Parc B', 'Parc A', 'Citadelle']);
-    });
-
-    it('garde le filtre quand on change d’année', async () => {
-      const wrapper = await mountWith();
-      await filterBy(wrapper, 'parc');
-
-      await wrapper.find('#ndviAnnee').setValue('2019');
-      await flushPromises();
-
-      expect(wrapper.find('#ndviFiltreParc').element.value).toBe('parc');
-      expect(parkNames(wrapper)).toEqual(['Parc A', 'Parc B', 'Parc C']);
     });
   });
 

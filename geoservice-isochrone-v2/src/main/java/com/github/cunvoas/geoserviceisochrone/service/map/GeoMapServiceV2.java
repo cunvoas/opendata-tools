@@ -39,7 +39,7 @@ import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ParkPropos
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ParkView;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ProjetSimulView;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ProjetSimulWorkView;
-import com.github.cunvoas.geoserviceisochrone.extern.vegetation.NdviClientCopernicus;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationClientCopernicus;
 import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationStatistics;
 import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationEvaluator;
 import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationEvaluator.VegetationEvaluation;
@@ -70,7 +70,7 @@ import com.github.cunvoas.geoserviceisochrone.model.proposal.ProjectSimulator;
 import com.github.cunvoas.geoserviceisochrone.model.proposal.ProjectSimulatorWork;
 import com.github.cunvoas.geoserviceisochrone.model.proposal.manual.ManualParkProposal;
 import com.github.cunvoas.geoserviceisochrone.model.proposal.manual.ManualParkProposalMeta;
-import com.github.cunvoas.geoserviceisochrone.model.vegetation.VegetationResult;
+import com.github.cunvoas.geoserviceisochrone.model.vegetation.VegetationResults;
 import com.github.cunvoas.geoserviceisochrone.model.vegetation.VegetationResultObjectType;
 import com.github.cunvoas.geoserviceisochrone.repo.GeometryQueryHelper;
 import com.github.cunvoas.geoserviceisochrone.repo.InseeCarre200mComputedV2Repository;
@@ -94,7 +94,7 @@ import com.github.cunvoas.geoserviceisochrone.repo.reference.IrisDataRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.IrisShapeRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.ParcPrefectureRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.ParkJardinRepository;
-import com.github.cunvoas.geoserviceisochrone.repo.vegetation.NdviResultRepository;
+import com.github.cunvoas.geoserviceisochrone.repo.vegetation.VegetationResultsRepository;
 import com.github.cunvoas.geoserviceisochrone.service.osm.ParkOverpassService;
 import com.github.cunvoas.geoserviceisochrone.service.park.ParkTypeService;
 import com.github.cunvoas.geoserviceisochrone.service.solver.helper.ProposalComputationTypeAlgo;
@@ -186,9 +186,9 @@ public class GeoMapServiceV2 {
     @Autowired
     private ParkAreaComputedRepository parkAreaComputedRepository;
     @Autowired
-    private NdviResultRepository ndviResultRepository;
+    private VegetationResultsRepository vegetationResultsRepository;
     @Autowired
-    private NdviClientCopernicus clientCopernicusNdvi;
+    private VegetationClientCopernicus clientCopernicusVegetation;
     @Autowired
     private ParkJardinRepository parkJardinRepository;
 	@Autowired 
@@ -566,19 +566,8 @@ public class GeoMapServiceV2 {
 						pv.setOms(park.getOmsCustom());
 					}
 					pv.setActif(getActif(park));
-					ParkArea pa = parkAreaRepository.findByIdParcEtJardin(park.getId());
-					pv.setNdviEnabled(clientCopernicusNdvi.isEnabled());
-					if (pa != null) {
-						parkAreaComputedRepository.findByIdAndAnnee(pa.getId(), annee)
-								.ifPresent(pac -> {
-									pv.setNdviMean(pac.getNdviMean());
-									pv.setNdviMin(pac.getNdviMin());
-									pv.setNdviMax(pac.getNdviMax());
-									pv.setNdviStddev(pac.getNdviStddev());
-									pv.setNdviAcquisitionDate(pac.getNdviAcquisitionDate());
-								});
-					}
-					applyVegetation(pv, pa);
+					pv.setNdviEnabled(clientCopernicusVegetation.isEnabled());
+					applyVegetation(pv, park.getId());
 					
 					
     			}
@@ -631,26 +620,8 @@ public class GeoMapServiceV2 {
 					
 					ParkArea pa =parkAreaRepository.findByIdParcEtJardin(park.getId());
 					pv.setEntry(pa!=null && pa.getPolygon()!=null);
-					pv.setNdviEnabled(clientCopernicusNdvi.isEnabled());
-					if (pa!=null) {
-						parkAreaComputedRepository.findByIdAndAnnee(pa.getId(), applicationBusinessProperties.getDerniereAnnee())
-								.ifPresent(pac -> {
-									pv.setNdviMean(pac.getNdviMean());
-									pv.setNdviMin(pac.getNdviMin());
-									pv.setNdviMax(pac.getNdviMax());
-									pv.setNdviStddev(pac.getNdviStddev());
-									pv.setNdreMean(pac.getNdreMean());
-									pv.setNdreMin(pac.getNdreMin());
-									pv.setNdreMax(pac.getNdreMax());
-									pv.setNdreStddev(pac.getNdreStddev());
-									pv.setGndviMean(pac.getGndviMean());
-									pv.setGndviMin(pac.getGndviMin());
-									pv.setGndviMax(pac.getGndviMax());
-									pv.setGndviStddev(pac.getGndviStddev());
-									pv.setNdviAcquisitionDate(pac.getNdviAcquisitionDate());
-								});
-					}
-					applyVegetation(pv, pa);
+					pv.setNdviEnabled(clientCopernicusVegetation.isEnabled());
+					applyVegetation(pv, park.getId());
 //					if (pa!=null && pa.getPolygon()!=null) {
 //						pv.setEntry(true);
 //					}
@@ -698,12 +669,13 @@ public class GeoMapServiceV2 {
 					pv.setId(String.valueOf(parkArea.getId()));
 					pv.setName(parkArea.getName());
 					pv.setQuartier(parkArea.getBlock());
-					pv.setNdviEnabled(clientCopernicusNdvi.isEnabled());
+					pv.setNdviEnabled(clientCopernicusVegetation.isEnabled());
 
 					Optional<ParkAreaComputed> cpu = parkAreaComputedRepository.findByIdAndAnnee(parkArea.getId(), annee);
 					if (cpu.isPresent()) {
 						extraFeature(pv, cpu.get());
 					}
+					applyVegetation(pv, parkArea.getIdParcEtJardin());
 					
 					feature.setProperties(pv);
 					
@@ -1131,13 +1103,13 @@ public class GeoMapServiceV2 {
 	
 	/**
 	 * Complète une vue de parc avec les quatre indices et l'évaluation de végétation,
-	 * à partir de la dernière mesure Copernicus persistée (source de vérité : ndvi_result).
+	 * à partir de la mesure Copernicus persistée (source de vérité : vegetation_results).
 	 *
 	 * @param pv vue du parc
-	 * @param parkArea zone de parc
+	 * @param parcEtJardinId identifiant du parc
 	 */
-	private void applyVegetation(ParkGardenView pv, ParkArea parkArea) {
-		VegetationResult latest = latestNdvi(parkArea == null ? null : parkArea.getId());
+	private void applyVegetation(ParkGardenView pv, Long parcEtJardinId) {
+		VegetationResults latest = latestVegetation(parcEtJardinId);
 		if (latest == null) {
 			return;
 		}
@@ -1157,7 +1129,7 @@ public class GeoMapServiceV2 {
 		pv.setSaviMin(latest.getSaviMin());
 		pv.setSaviMax(latest.getSaviMax());
 		pv.setSaviStddev(latest.getSaviStddev());
-		pv.setNdviAcquisitionDate(latest.getPeriodEnd());
+		pv.setNdviAcquisitionDate(latest.getNdviAcquisitionDate());
 
 		VegetationEvaluation evaluation = VegetationEvaluator.evaluate(statistics(latest));
 		pv.setVegetationRecouvrement(evaluation.recouvrement());
@@ -1172,10 +1144,10 @@ public class GeoMapServiceV2 {
 	 * Même complément pour les vues de type ParkView.
 	 *
 	 * @param pv vue du parc
-	 * @param parkAreaId identifiant de la zone de parc
+	 * @param parcEtJardinId identifiant du parc
 	 */
-	private void applyVegetation(ParkView pv, Long parkAreaId) {
-		VegetationResult latest = latestNdvi(parkAreaId);
+	private void applyVegetation(ParkView pv, Long parcEtJardinId) {
+		VegetationResults latest = latestVegetation(parcEtJardinId);
 		if (latest == null) {
 			return;
 		}
@@ -1195,7 +1167,7 @@ public class GeoMapServiceV2 {
 		pv.setSaviMin(latest.getSaviMin());
 		pv.setSaviMax(latest.getSaviMax());
 		pv.setSaviStddev(latest.getSaviStddev());
-		pv.setNdviAcquisitionDate(latest.getPeriodEnd());
+		pv.setNdviAcquisitionDate(latest.getNdviAcquisitionDate());
 
 		VegetationEvaluation evaluation = VegetationEvaluator.evaluate(statistics(latest));
 		pv.setVegetationRecouvrement(evaluation.recouvrement());
@@ -1207,34 +1179,33 @@ public class GeoMapServiceV2 {
 	}
 
 	/**
-	 * Dernière mesure NDVI persistée pour une zone de parc.
-	 * @param parkAreaId identifiant de la zone de parc
-	 * @return dernière mesure, null si aucune
+	 * Mesure de végétation persistée pour un parc.
+	 * @param parcEtJardinId identifiant du parc
+	 * @return mesure, null si aucune
 	 */
-	private VegetationResult latestNdvi(Long parkAreaId) {
-		if (parkAreaId == null) {
+	private VegetationResults latestVegetation(Long parcEtJardinId) {
+		if (parcEtJardinId == null) {
 			return null;
 		}
-		List<VegetationResult> results = ndviResultRepository
-				.findByObjectTypeAndParkAreaComputedIdOrderByPeriodEndAsc(
-						VegetationResultObjectType.PARK_AREA_COMPUTED, parkAreaId);
-		return results == null || results.isEmpty() ? null : results.get(results.size() - 1);
+		return vegetationResultsRepository
+				.findByTypeObjetAndParcEtJardinId(VegetationResultObjectType.PARC_ET_JARDIN, parcEtJardinId)
+				.orElse(null);
 	}
 
 	/**
-	 * Convertit une mesure NDVI persistée en statistiques des quatre indices.
-	 * @param result mesure NDVI persistée
+	 * Convertit une mesure de végétation persistée en statistiques des quatre indices.
+	 * @param result mesure de végétation persistée
 	 * @return statistiques des indices et de la période
 	 */
-	private static VegetationStatistics statistics(VegetationResult result) {
+	private static VegetationStatistics statistics(VegetationResults result) {
 		return new VegetationStatistics(
 				index(result.getNdviMean(), result.getNdviMin(), result.getNdviMax(), result.getNdviStddev()),
 				index(result.getNdreMean(), result.getNdreMin(), result.getNdreMax(), result.getNdreStddev()),
 				index(result.getGndviMean(), result.getGndviMin(), result.getGndviMax(), result.getGndviStddev()),
 				index(result.getSaviMean(), result.getSaviMin(), result.getSaviMax(), result.getSaviStddev()),
-				result.getPeriodEnd(),
-				result.getPeriodStart(),
-				result.getSampleCount());
+				result.getNdviAcquisitionDate(),
+				null,
+				null);
 	}
 
 	/**
@@ -1265,21 +1236,6 @@ public class GeoMapServiceV2 {
 			pv.setArea(nf.format(pac.getSurface()));
 			pv.setOms(pac.getOms());
 			pv.setDense(pac.getIsDense());
-			pv.setNdviMean(pac.getNdviMean());
-			pv.setNdviMin(pac.getNdviMin());
-			pv.setNdviMax(pac.getNdviMax());
-			pv.setNdviStddev(pac.getNdviStddev());
-			pv.setNdreMean(pac.getNdreMean());
-			pv.setNdreMin(pac.getNdreMin());
-			pv.setNdreMax(pac.getNdreMax());
-			pv.setNdreStddev(pac.getNdreStddev());
-			pv.setGndviMean(pac.getGndviMean());
-			pv.setGndviMin(pac.getGndviMin());
-			pv.setGndviMax(pac.getGndviMax());
-			pv.setGndviStddev(pac.getGndviStddev());
-			pv.setNdviAcquisitionDate(pac.getNdviAcquisitionDate());
-			applyVegetation(pv, pac.getId());
-			
 			//pv.setFillColor(this.getFillColorPark(pv, pac));
 		}
 	}

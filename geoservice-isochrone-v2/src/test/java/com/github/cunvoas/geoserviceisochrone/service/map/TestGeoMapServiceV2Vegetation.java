@@ -7,7 +7,7 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.Date;
-import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,33 +20,30 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ParkGardenView;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ParkView;
-import com.github.cunvoas.geoserviceisochrone.model.isochrone.ParkArea;
-import com.github.cunvoas.geoserviceisochrone.model.vegetation.VegetationResult;
 import com.github.cunvoas.geoserviceisochrone.model.vegetation.VegetationResultObjectType;
-import com.github.cunvoas.geoserviceisochrone.repo.vegetation.NdviResultRepository;
+import com.github.cunvoas.geoserviceisochrone.model.vegetation.VegetationResults;
+import com.github.cunvoas.geoserviceisochrone.repo.vegetation.VegetationResultsRepository;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class TestGeoMapServiceV2Vegetation {
 
 	@Mock
-	private NdviResultRepository ndviResultRepository;
+	private VegetationResultsRepository vegetationResultsRepository;
 
 	private GeoMapServiceV2 tested;
 
 	@BeforeEach
 	void setUp() {
 		tested = new GeoMapServiceV2();
-		ReflectionTestUtils.setField(tested, "ndviResultRepository", ndviResultRepository);
+		ReflectionTestUtils.setField(tested, "vegetationResultsRepository", vegetationResultsRepository);
 	}
 
-	private static VegetationResult result() {
-		VegetationResult r = new VegetationResult();
-		r.setObjectType(VegetationResultObjectType.PARK_AREA_COMPUTED);
-		r.setParkAreaComputedId(7L);
-		r.setSampleCount(120);
-		r.setPeriodStart(new Date(1000L));
-		r.setPeriodEnd(new Date(3000L));
+	private static VegetationResults result() {
+		VegetationResults r = new VegetationResults();
+		r.setTypeObjet(VegetationResultObjectType.PARC_ET_JARDIN);
+		r.setParcEtJardinId(7L);
+		r.setNdviAcquisitionDate(new Date(3000L));
 		r.setNdviMean(new BigDecimal("0.50"));
 		r.setNdviMin(new BigDecimal("0.20"));
 		r.setNdviMax(new BigDecimal("0.80"));
@@ -66,19 +63,13 @@ class TestGeoMapServiceV2Vegetation {
 		return r;
 	}
 
-	private static ParkArea parkArea() {
-		ParkArea pa = new ParkArea();
-		pa.setId(7L);
-		return pa;
-	}
-
 	@Test
 	void la_vue_de_parc_expose_les_quatre_indices_et_l_evaluation() {
-		when(ndviResultRepository.findByObjectTypeAndParkAreaComputedIdOrderByPeriodEndAsc(
-				VegetationResultObjectType.PARK_AREA_COMPUTED, 7L)).thenReturn(List.of(result()));
+		when(vegetationResultsRepository.findByTypeObjetAndParcEtJardinId(
+				VegetationResultObjectType.PARC_ET_JARDIN, 7L)).thenReturn(Optional.of(result()));
 		ParkGardenView pv = new ParkGardenView();
 
-		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, parkArea());
+		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, 7L);
 
 		assertEquals(new BigDecimal("0.50"), pv.getNdviMean());
 		assertEquals(new BigDecimal("0.30"), pv.getSaviMean());
@@ -94,13 +85,11 @@ class TestGeoMapServiceV2Vegetation {
 	}
 
 	@Test
-	void la_vue_parc_utilise_la_derniere_mesure() {
-		VegetationResult ancien = result();
-		ancien.setSaviMean(new BigDecimal("0.10"));
-		VegetationResult recent = result();
-		recent.setSaviMean(new BigDecimal("0.60"));
-		when(ndviResultRepository.findByObjectTypeAndParkAreaComputedIdOrderByPeriodEndAsc(
-				VegetationResultObjectType.PARK_AREA_COMPUTED, 7L)).thenReturn(List.of(ancien, recent));
+	void la_vue_parc_expose_la_mesure() {
+		VegetationResults result = result();
+		result.setSaviMean(new BigDecimal("0.60"));
+		when(vegetationResultsRepository.findByTypeObjetAndParcEtJardinId(
+				VegetationResultObjectType.PARC_ET_JARDIN, 7L)).thenReturn(Optional.of(result));
 		ParkView pv = new ParkView();
 
 		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, 7L);
@@ -111,21 +100,21 @@ class TestGeoMapServiceV2Vegetation {
 
 	@Test
 	void sans_mesure_la_vue_reste_vide() {
-		when(ndviResultRepository.findByObjectTypeAndParkAreaComputedIdOrderByPeriodEndAsc(
-				VegetationResultObjectType.PARK_AREA_COMPUTED, 7L)).thenReturn(List.of());
+		when(vegetationResultsRepository.findByTypeObjetAndParcEtJardinId(
+				VegetationResultObjectType.PARC_ET_JARDIN, 7L)).thenReturn(Optional.empty());
 		ParkGardenView pv = new ParkGardenView();
 
-		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, parkArea());
+		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, 7L);
 
 		assertNull(pv.getSaviMean());
 		assertNull(pv.getVegetationScore());
 	}
 
 	@Test
-	void zone_nulle_ne_declenche_aucune_requete() {
+	void identifiant_nul_ne_declenche_aucune_requete() {
 		ParkGardenView pv = new ParkGardenView();
 
-		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, (ParkArea) null);
+		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, (Long) null);
 
 		assertNull(pv.getVegetationScore());
 	}

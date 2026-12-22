@@ -10,37 +10,18 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Index;
-import jakarta.persistence.Table;
 import lombok.Data;
 
 /**
- * Mesure de végétation retournée par Copernicus.
+ * Mesure de végétation (NDVI, NDRE, GNDVI, SAVI) d'un objet.
  *
- * <p>Une mesure correspond à une période d'observation (mois/jour), pas à une
- * année de calcul. Elle porte les identifiants des objets auxquels elle se
- * rattache ainsi que le type d'objet : parc calculé, parc brut, IRIS, cadastre
- * ou carreau 200 m.</p>
- *
- * <p>Les identifiants sont stockés sans association Hibernate : les lectures
- * sont fréquentes et ne doivent pas déclencher de jointures implicites.</p>
- * <ul>
- * 	<li>NDVI (Normalized Difference Vegetation Index) mesure la vigueur de la végétation.<li>
- *  <li>NDRE (Normalized Difference Red Edge) : pénètre mieux le feuillage : l'indice reste sensible à la teneur en chlorophylle même quand le couvert est dense, là où le NDVI sature</li>
- *  <li>GNDVI (Green Normalized Difference Vegetation Index) suit la concentration en chlorophylle et discrimine mieux les stades de croissance que le NDVI</li>
- *  <li>SAVI (Soil-Adjusted Vegetation Index) corrige le NDVI de la réflectance du sol, il réduit l'effet du sol nu et du bâti sur les parcs peu denses ou minéralisé </li>
- * </ul>
- * 
- * <p>Pour chaque valeur, sont stokés Moyenne, Mini, Maxi et Ecart-Type.</p>
+ * <p>La clé métier est composite : {@code typeObjet} non nul et l'identifiant
+ * correspondant ({@code parcEtJardinId}, {@code irisFid} ou {@code cadastreId})
+ * non nul, porté par un index unique partiel en base.</p>
  */
 @Data
-@Entity(name = "ndvi_result")
-@Table(indexes = {
-		@Index(name = "idx_ndvi_result_park_period",
-				columnList = "object_type, park_area_computed_id, period_end"),
-		@Index(name = "idx_ndvi_result_parc", columnList = "parc_et_jardin_id")
-})
-public class VegetationResult {
+@Entity(name = "vegetation_results")
+public class VegetationResults {
 
 	/** Identifiant technique de la mesure. */
 	@Id
@@ -50,44 +31,20 @@ public class VegetationResult {
 
 	/** Type d'objet portant la mesure. */
 	@Enumerated(EnumType.STRING)
-	@Column(name = "object_type", nullable = false, length = 30)
-	private VegetationResultObjectType objectType;
+	@Column(name = "type_objet", nullable = false, length = 30)
+	private VegetationResultObjectType typeObjet;
 
-	/** Identifiant de la ligne {@code park_area_computed.id}. */
-	@Column(name = "park_area_computed_id")
-	private Long parkAreaComputedId;
-
-	/** Identifiant du parc ou jardin d'origine ({@code parc_jardin.identifiant}). */
+	/** Identifiant du parc ou jardin ({@code parc_jardin.identifiant}). */
 	@Column(name = "parc_et_jardin_id")
 	private Long parcEtJardinId;
 
-	/** Code IRIS de contexte ({@code iris_shape.code_iris}). */
-	@Column(name = "iris_id", length = 9)
-	private String irisId;
+	/** Identifiant IRIS ({@code iris_shape.fid}). */
+	@Column(name = "iris_fid")
+	private Integer irisFid;
 
-	/** Code INSEE du cadastre de contexte ({@code cadastre.id_insee}). */
+	/** Code INSEE du cadastre ({@code cadastre.id_insee}). */
 	@Column(name = "cadastre_id", length = 5)
 	private String cadastreId;
-
-	/** Identifiant Inspire du carreau 200m de contexte. */
-	@Column(name = "carre200m_id", length = 30)
-	private String carre200mId;
-
-	/** Date de l'appel Copernicus. */
-	@Column(name = "requested_at", nullable = false)
-	private Date requestedAt;
-
-	/** Début de la fenêtre d'agrégation retournée par Copernicus. */
-	@Column(name = "period_start")
-	private Date periodStart;
-
-	/** Fin de la fenêtre d'agrégation retournée par Copernicus. */
-	@Column(name = "period_end")
-	private Date periodEnd;
-
-	/** Nombre de pixels valides utilisés par Copernicus. */
-	@Column(name = "sample_count")
-	private Integer sampleCount;
 
 	/** NDVI moyen observé. */
 	@Column(name = "ndvi_mean", precision = 6, scale = 4)
@@ -152,4 +109,37 @@ public class VegetationResult {
 	/** Écart-type du SAVI observé. */
 	@Column(name = "savi_stddev", precision = 6, scale = 4)
 	private BigDecimal saviStddev;
+
+	/** Fin de la fenêtre d'observation fournie par Copernicus. */
+	@Column(name = "ndvi_acquisition_date")
+	private Date ndviAcquisitionDate;
+
+	/** Date de la dernière demande Copernicus. */
+	@Column(name = "ndvi_request_date")
+	private Date ndviRequestDate;
+
+	/**
+	 * Recopie les mesures d'une réponse dans cette entité, sans toucher à sa clé.
+	 * @param source mesure source
+	 */
+	public void copyMeasurementFrom(VegetationResults source) {
+		this.ndviMean = source.getNdviMean();
+		this.ndviMin = source.getNdviMin();
+		this.ndviMax = source.getNdviMax();
+		this.ndviStddev = source.getNdviStddev();
+		this.ndreMean = source.getNdreMean();
+		this.ndreMin = source.getNdreMin();
+		this.ndreMax = source.getNdreMax();
+		this.ndreStddev = source.getNdreStddev();
+		this.gndviMean = source.getGndviMean();
+		this.gndviMin = source.getGndviMin();
+		this.gndviMax = source.getGndviMax();
+		this.gndviStddev = source.getGndviStddev();
+		this.saviMean = source.getSaviMean();
+		this.saviMin = source.getSaviMin();
+		this.saviMax = source.getSaviMax();
+		this.saviStddev = source.getSaviStddev();
+		this.ndviAcquisitionDate = source.getNdviAcquisitionDate();
+		this.ndviRequestDate = source.getNdviRequestDate();
+	}
 }

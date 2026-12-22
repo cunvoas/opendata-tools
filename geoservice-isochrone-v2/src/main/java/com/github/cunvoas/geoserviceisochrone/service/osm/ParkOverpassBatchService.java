@@ -118,7 +118,7 @@ public class ParkOverpassBatchService {
                     ParkOverpassService.IntegrationStats stats =
                             parkOverpassService.integrateByInsee(target.inseeCode());
                     if (stats != null) {
-                        status.addParks(stats.created(), stats.matched(), stats.ndviQueued());
+                        status.addParks(stats.created(), stats.matched(), stats.vegetationQueued());
                     }
                 } catch (RuntimeException e) {
                     log.error("Échec de l'intégration Overpass pour le code INSEE {}",

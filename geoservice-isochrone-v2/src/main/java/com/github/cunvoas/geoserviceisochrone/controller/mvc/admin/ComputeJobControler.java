@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.github.cunvoas.geoserviceisochrone.config.property.ApplicationBusinessProperties;
 import com.github.cunvoas.geoserviceisochrone.controller.form.FormComputeProgress;
-import com.github.cunvoas.geoserviceisochrone.extern.vegetation.NdviBatchJobService;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationBatchJobService;
 import com.github.cunvoas.geoserviceisochrone.model.admin.Association;
 import com.github.cunvoas.geoserviceisochrone.model.admin.ComputeJobProgressStat;
 import com.github.cunvoas.geoserviceisochrone.service.compute.BatchJobService;
@@ -32,30 +32,30 @@ import lombok.extern.slf4j.Slf4j;
 public class ComputeJobControler {
 
 	private static final String VIEW_PROGRESS = "computeProgress";
-	private static final String VIEW_NDVI_PROGRESS = "ndviProgress";
+	private static final String VIEW_VEGETATION_PROGRESS = "vegetationProgress";
 	private static final String FORM_KEY = "progressForm";
 
 	private String formName = "manageJobs";
 
 	private final BatchJobService batchJobService;
-	private final NdviBatchJobService ndviBatchJobService;
+	private final VegetationBatchJobService vegetationBatchJobService;
 	private final ServiceReadReferences serviceReadReferences;
 	private final ApplicationBusinessProperties applicationBusinessProperties;
 
 	/**
 	 * Constructeur d'injection du contrôleur de gestion des calculs.
 	 * @param batchJobService service des calculs de parcs
-	 * @param ndviBatchJobService service des calculs NDVI
+	 * @param vegetationBatchJobService service des calculs de végétation
 	 * @param serviceReadReferences service des référentiels
 	 * @param applicationBusinessProperties propriétés métier (millésimes)
 	 */
 	@Autowired
 	public ComputeJobControler(BatchJobService batchJobService,
-	                           NdviBatchJobService ndviBatchJobService,
+	                           VegetationBatchJobService vegetationBatchJobService,
 	                           ServiceReadReferences serviceReadReferences,
 	                           ApplicationBusinessProperties applicationBusinessProperties) {
 		this.batchJobService = batchJobService;
-		this.ndviBatchJobService = ndviBatchJobService;
+		this.vegetationBatchJobService = vegetationBatchJobService;
 		this.serviceReadReferences = serviceReadReferences;
 		this.applicationBusinessProperties = applicationBusinessProperties;
 	}
@@ -73,17 +73,17 @@ public class ComputeJobControler {
 	}
 
 	/**
-	 * Synthèse de l'avancement des calculs NDVI.
+	 * Synthèse de l'avancement des calculs de végétation.
 	 * @param form filtres région / EPCI / commune / année
 	 * @param model modèle de la vue
-	 * @return page de progression NDVI
+	 * @return page de progression de la végétation
 	 */
-	@GetMapping("/ndvi/progress")
+	@GetMapping("/vegetation/progress")
 	@PreAuthorize("hasAuthority('ADMINISTRATOR')")
-	public String getNdviProgress(@ModelAttribute(FORM_KEY) FormComputeProgress form, Model model) {
-		populateNdvi(form);
+	public String getVegetationProgress(@ModelAttribute(FORM_KEY) FormComputeProgress form, Model model) {
+		populateVegetation(form);
 		model.addAttribute(FORM_KEY, form);
-		return VIEW_NDVI_PROGRESS;
+		return VIEW_VEGETATION_PROGRESS;
 	}
 
 	// -------------------------------------------------------------------------
@@ -154,20 +154,20 @@ public class ComputeJobControler {
 	}
 
 	/**
-	 * Synthèse NDVI : mêmes filtres territoriaux, statistiques issues de ndvi_job.
+	 * Synthèse végétation : mêmes filtres territoriaux, statistiques issues de vegetation_job.
 	 * @param form formulaire à peupler
 	 */
-	private void populateNdvi(FormComputeProgress form) {
+	private void populateVegetation(FormComputeProgress form) {
 		populateLists(form);
 
 		List<ComputeJobProgressStat> stats;
 		if (form.getIdCommunauteDeCommunes() == null) {
 			stats = new ArrayList<>();
 		} else if (form.getIdCommune() != null) {
-			stats = ndviBatchJobService.getProgressStatsCityLevel(
+			stats = vegetationBatchJobService.getProgressStatsCityLevel(
 				form.getIdCommune(), null, null, form.getType());
 		} else {
-			stats = ndviBatchJobService.getProgressStatsEpciLevel(
+			stats = vegetationBatchJobService.getProgressStatsEpciLevel(
 				form.getIdCommunauteDeCommunes(), null, form.getType());
 		}
 		form.setStats(stats);

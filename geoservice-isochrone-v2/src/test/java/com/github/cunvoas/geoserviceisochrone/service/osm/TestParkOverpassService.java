@@ -23,7 +23,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
 import com.github.cunvoas.geoserviceisochrone.TestBaseUnit;
-import com.github.cunvoas.geoserviceisochrone.extern.vegetation.NdviBatchJobService;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationBatchJobService;
 import com.github.cunvoas.geoserviceisochrone.model.isochrone.ParkArea;
 import com.github.cunvoas.geoserviceisochrone.model.isochrone.ParkType;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.City;
@@ -49,7 +49,7 @@ class TestParkOverpassService extends TestBaseUnit {
     @Mock private InseeCarre200mOnlyShapeRepository surfaceRepo;
     @Mock private ParkAreaRepository parkAreaRepository;
     @Mock private ParkTypeRepository parkTypeRepository;
-    @Mock private NdviBatchJobService ndviBatchJobService;
+    @Mock private VegetationBatchJobService vegetationBatchJobService;
 
     @InjectMocks private ParkOverpassService service;
 
@@ -90,7 +90,7 @@ class TestParkOverpassService extends TestBaseUnit {
     }
 
     @Test
-    void integrateByInsee_createsParkAreaAndEnqueuesNdvi() {
+    void integrateByInsee_createsParkAreaAndEnqueuesVegetation() {
         Polygon shape = square(1.0, 1.0, 0.1);
         when(cityRepository.findByInseeCode(INSEE)).thenReturn(city());
         when(parkOverpassRepository.findByInsee(INSEE)).thenReturn(List.of(overpass(shape)));
@@ -108,7 +108,7 @@ class TestParkOverpassService extends TestBaseUnit {
         assertEquals("Jardin", area.getName());
         assertNotNull(area.getPolygon());
         assertEquals(shape.getArea(), area.getPolygon().getArea(), 0.000001);
-        verify(ndviBatchJobService).requestForParc(100L);
+        verify(vegetationBatchJobService).requestForParc(100L);
     }
 
     @Test
@@ -156,11 +156,11 @@ class TestParkOverpassService extends TestBaseUnit {
 
         verify(parkJardinRepository, never()).saveAndFlush(any(ParcEtJardin.class));
         verify(parkAreaRepository, never()).saveAndFlush(any(ParkArea.class));
-        verify(ndviBatchJobService).requestForParc(42L);
+        verify(vegetationBatchJobService).requestForParc(42L);
     }
 
     @Test
-    void integrateByInsee_skipsParkAreaAndNdviWhenNoGeometry() {
+    void integrateByInsee_skipsParkAreaAndVegetationWhenNoGeometry() {
         ParkOverpass overpass = overpass(null);
         when(cityRepository.findByInseeCode(INSEE)).thenReturn(city());
         when(parkOverpassRepository.findByInsee(INSEE)).thenReturn(List.of(overpass));
@@ -175,6 +175,6 @@ class TestParkOverpassService extends TestBaseUnit {
         service.integrateByInsee(INSEE);
 
         verify(parkAreaRepository, never()).saveAndFlush(any(ParkArea.class));
-        verify(ndviBatchJobService, never()).requestForParc(anyLong());
+        verify(vegetationBatchJobService, never()).requestForParc(anyLong());
     }
 }

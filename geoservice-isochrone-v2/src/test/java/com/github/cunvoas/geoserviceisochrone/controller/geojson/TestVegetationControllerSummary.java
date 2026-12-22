@@ -9,19 +9,13 @@ import java.util.Date;
 
 import org.junit.jupiter.api.Test;
 
-import com.github.cunvoas.geoserviceisochrone.controller.geojson.NdviController.NdviSummary;
-import com.github.cunvoas.geoserviceisochrone.repo.vegetation.NdviResultRepository.NdviSummaryProjection;
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.VegetationController.VegetationSummary;
+import com.github.cunvoas.geoserviceisochrone.repo.vegetation.VegetationResultsRepository.VegetationSummaryProjection;
 
-class TestNdviControllerSummary {
+class TestVegetationControllerSummary {
 
 	/** Projection factice : un parc urbain au couvert clairsemé. */
-	private static class FakeProjection implements NdviSummaryProjection {
-		private final Integer sampleCount;
-
-		FakeProjection(Integer sampleCount) {
-			this.sampleCount = sampleCount;
-		}
-
+	private static class FakeProjection implements VegetationSummaryProjection {
 		@Override public Long getParkId() { return 7L; }
 		@Override public String getName() { return "Square"; }
 		@Override public BigDecimal getSurface() { return new BigDecimal("1200"); }
@@ -41,14 +35,12 @@ class TestNdviControllerSummary {
 		@Override public BigDecimal getSaviMin() { return new BigDecimal("0.10"); }
 		@Override public BigDecimal getSaviMax() { return new BigDecimal("0.50"); }
 		@Override public BigDecimal getSaviStddev() { return new BigDecimal("0.02"); }
-		@Override public Integer getSampleCount() { return sampleCount; }
 		@Override public Date getAcquisitionDate() { return new Date(3000L); }
-		@Override public Integer getAnnee() { return 2021; }
 	}
 
 	@Test
 	void le_resume_expose_les_quatre_indices_et_leur_evaluation() {
-		NdviSummary summary = NdviController.toSummary(new FakeProjection(120));
+		VegetationSummary summary = VegetationController.toSummary(new FakeProjection());
 
 		assertEquals(new BigDecimal("0.50"), summary.ndviMean());
 		assertEquals(new BigDecimal("0.30"), summary.ndreMean());
@@ -64,7 +56,7 @@ class TestNdviControllerSummary {
 
 	@Test
 	void l_evaluation_ne_plante_pas_sans_indices() {
-		NdviSummary summary = NdviController.toSummary(new FakeProjection(null) {
+		VegetationSummary summary = VegetationController.toSummary(new FakeProjection() {
 			@Override public BigDecimal getNdviMean() { return null; }
 			@Override public BigDecimal getNdviMin() { return null; }
 			@Override public BigDecimal getNdviMax() { return null; }

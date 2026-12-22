@@ -24,7 +24,7 @@ public class OverpassBatchStatus {
     private String currentCity;
     private long parksCreated;
     private long parksMatched;
-    private long ndviQueued;
+    private long vegetationQueued;
     private String message;
     private String lastError;
 
@@ -44,7 +44,7 @@ public class OverpassBatchStatus {
         currentCity = null;
         parksCreated = 0;
         parksMatched = 0;
-        ndviQueued = 0;
+        vegetationQueued = 0;
         lastError = null;
         message = "Préparation…";
     }
@@ -88,12 +88,12 @@ public class OverpassBatchStatus {
      * Cumule les compteurs d'une commune.
      * @param created parcs créés
      * @param matched parcs existants repris
-     * @param ndvi demandes NDVI déposées
+     * @param vegetation demandes de végétation déposées
      */
-    public synchronized void addParks(long created, long matched, long ndvi) {
+    public synchronized void addParks(long created, long matched, long vegetation) {
         parksCreated += created;
         parksMatched += matched;
-        ndviQueued += ndvi;
+        vegetationQueued += vegetation;
         updatedAt = LocalDateTime.now();
     }
 
@@ -154,7 +154,7 @@ public class OverpassBatchStatus {
         copy.currentCity = currentCity;
         copy.parksCreated = parksCreated;
         copy.parksMatched = parksMatched;
-        copy.ndviQueued = ndviQueued;
+        copy.vegetationQueued = vegetationQueued;
         copy.message = message;
         copy.lastError = lastError;
         return copy;

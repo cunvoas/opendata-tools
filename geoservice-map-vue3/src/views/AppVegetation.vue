@@ -17,16 +17,6 @@
         <SearchLocation class="mb-4" @com2co-selected="selectEpci" @city-selected="selectCity"
             :displaySearchAddress="false" />
 
-        <div class="mb-4">
-            <label for="ndviAnnee" class="font-medium mr-2">Année</label>
-            <select id="ndviAnnee" v-model="annee" class="compact-select border rounded px-2 py-1">
-                <option value="2021">2021</option>
-                <option value="2019">2019</option>
-                <option value="2017">2017</option>
-                <option value="2015">2015</option>
-            </select>
-        </div>
-
         <p v-if="cityInsee" class="mb-4">
             Commune : <strong>{{ cityName || cityInsee }}</strong>
             <button type="button" class="ml-2 underline cursor-pointer" @click="showWholeEpci">Voir toute l'intercommunalité</button>
@@ -39,12 +29,12 @@
         </div>
 
         <div v-else-if="!data || data.withNdvi === 0" role="status" class="border p-3 rounded">
-            Mesures de végétation non disponibles pour ce territoire et cette année.
+            Mesures de végétation non disponibles pour ce territoire.
         </div>
 
         <template v-else>
             <table class="mb-6">
-                <caption class="sr-only">Couverture des mesures de végétation pour l'année {{ data.annee }}</caption>
+                <caption class="sr-only">Couverture des mesures de végétation</caption>
                 <tbody>
                     <tr>
                         <th scope="row" class="text-left pr-2 font-normal">Parcs calculés</th>
@@ -90,7 +80,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full border-collapse">
                     <caption class="sr-only">
-                        Mesures NDVI des parcs pour l'année {{ data.annee }}, triées par {{ sortDescription }}
+                        Mesures NDVI des parcs, triées par {{ sortDescription }}
                     </caption>
                     <thead>
                         <tr>
@@ -219,11 +209,10 @@ function sortValue(park, column) {
 }
 
 export default {
-    name: 'AppNdvi',
+    name: 'AppVegetation',
     components: { SearchLocation },
     data() {
         return {
-            annee: '2021',
             // Même préférence que la carte : le mode daltonien est mémorisé dans localStorage.
             daltonien: localStorage.getItem('colorblindMode') === 'true',
             loading: false,
@@ -293,9 +282,6 @@ export default {
         }
     },
     watch: {
-        annee() {
-            this.load();
-        },
         filterText() {
             if (!this.data) return;
             const count = this.filteredParks.length;
@@ -363,12 +349,12 @@ export default {
             const epci = encodeURIComponent(this.epciId);
             const city = this.cityInsee === null ? null : encodeURIComponent(this.cityInsee);
             if (DATA_MODE === 'dynamic') {
-                return `${DYNAMIC_ON_LOCAL}/map/ndvi/summaries?annee=${this.annee}&com2co=${epci}${city ? `&city=${city}` : ''}`;
+                return `${DYNAMIC_ON_LOCAL}/map/vegetation/summaries?com2co=${epci}${city ? `&city=${city}` : ''}`;
             }
             if (city) {
-                return `${STATIC_ON_GIT}/data/ndvi/${epci}/${city}/ndvi_${this.annee}_${city}.json`;
+                return `${STATIC_ON_GIT}/data/ndvi/${epci}/${city}/ndvi_${city}.json`;
             }
-            return `${STATIC_ON_GIT}/data/ndvi/${epci}/ndvi_${this.annee}_${epci}.json`;
+            return `${STATIC_ON_GIT}/data/ndvi/${epci}/ndvi_${epci}.json`;
         },
         async load() {
             this.loading = true;

@@ -1,6 +1,5 @@
 package com.github.cunvoas.geoserviceisochrone.controller.mvc.vegetation;
 
-import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Controller;
@@ -11,63 +10,53 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.github.cunvoas.geoserviceisochrone.config.property.ApplicationBusinessProperties;
 import com.github.cunvoas.geoserviceisochrone.controller.form.FormParkNew;
-import com.github.cunvoas.geoserviceisochrone.controller.geojson.NdviController;
-import com.github.cunvoas.geoserviceisochrone.controller.geojson.NdviController.NdviSummaries;
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.VegetationController;
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.VegetationController.VegetationSummaries;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.City;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.CommunauteCommune;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.Region;
-import com.github.cunvoas.geoserviceisochrone.repo.ParkAreaComputedRepository;
-import com.github.cunvoas.geoserviceisochrone.repo.reference.CommunauteCommuneRepository;
 import com.github.cunvoas.geoserviceisochrone.service.entrance.ServiceReadReferences;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * Liste des restitutions NDVI par territoire (région, EPCI ou commune).
+ * Liste des restitutions de végétation par EPCI ou commune.
  */
 @Controller
-@RequestMapping("/mvc/ndvi")
-public class MvcNdviControler {
+@RequestMapping("/mvc/vegetation")
+public class MvcVegetationControler {
 
-	/** Une zone géographique disposant de données NDVI. */
-	public record NdviZone(Long id, String name, String regionName, long total, long withNdvi,
+	/** Synthèse de végétation d'un territoire (EPCI ou commune). */
+	public record VegetationTerritorySummary(Long id, String name, String regionName, long total, long withNdvi,
 			String latestAcquisitionDate, String publicUrl, boolean city) {
 	}
 
-	private final ParkAreaComputedRepository parkAreaComputedRepository;
-	private final CommunauteCommuneRepository communauteCommuneRepository;
-	private final NdviController ndviController;
+	private final VegetationController vegetationController;
 	private final ApplicationBusinessProperties applicationBusinessProperties;
 	private final ServiceReadReferences serviceReadReferences;
 
 	/**
-	 * Constructeur d'injection du contrôleur de restitution NDVI par territoire.
-	 * @param parkAreaComputedRepository dépôt des zones de parc calculées
-	 * @param communauteCommuneRepository dépôt des EPCI
-	 * @param ndviController contrôleur REST des mesures NDVI
-	 * @param applicationBusinessProperties propriétés métier (année de référence)
+	 * Constructeur d'injection du contrôleur de restitution de végétation par territoire.
+	 * @param vegetationController contrôleur REST des mesures de végétation
+	 * @param applicationBusinessProperties propriétés métier (site public)
 	 * @param serviceReadReferences service des référentiels
 	 */
-	public MvcNdviControler(ParkAreaComputedRepository parkAreaComputedRepository,
-			CommunauteCommuneRepository communauteCommuneRepository,
-			NdviController ndviController,
+	public MvcVegetationControler(VegetationController vegetationController,
 			ApplicationBusinessProperties applicationBusinessProperties,
 			ServiceReadReferences serviceReadReferences) {
-		this.parkAreaComputedRepository = parkAreaComputedRepository;
-		this.communauteCommuneRepository = communauteCommuneRepository;
-		this.ndviController = ndviController;
+		this.vegetationController = vegetationController;
 		this.applicationBusinessProperties = applicationBusinessProperties;
 		this.serviceReadReferences = serviceReadReferences;
 	}
 
 	/**
-	 * Affiche les cartes NDVI du territoire sélectionné.
+	 * Affiche les cartes de végétation du territoire sélectionné.
 	 * @param idRegion région sélectionnée, facultative
 	 * @param idCommunauteDeCommunes EPCI sélectionné, facultatif
 	 * @param idCommune commune sélectionnée, facultative
 	 * @param request requête HTTP, pour distinguer premier affichage et choix explicite
 	 * @param model modèle de la vue
-	 * @return page des zones NDVI
+	 * @return page des synthèses de végétation
 	 */
 	@GetMapping
 	public String list(@RequestParam(name = "idRegion", required = false) Long idRegion,
@@ -89,7 +78,6 @@ public class MvcNdviControler {
 		final Long regionId = idRegion;
 		final Long com2coId = idCommunauteDeCommunes;
 		final Long communeId = idCommune;
-		Integer annee = applicationBusinessProperties.getDerniereAnnee();
 		String publicBase = publicBase();
 
 		List<Region> regions = serviceReadReferences.getRegion();
@@ -110,19 +98,19 @@ public class MvcNdviControler {
 		Long selectedCity = communeId != null && communes.stream()
 				.anyMatch(city -> city.getId().equals(communeId)) ? communeId : null;
 
-		List<NdviZone> zones;
+		List<VegetationTerritorySummary> territories;
 		if (selectedCity != null) {
-			zones = List.of(toCityZone(serviceReadReferences.getCityById(selectedCity), annee, publicBase));
+			territories = List.of(toTerritoryOfCity(serviceReadReferences.getCityById(selectedCity), publicBase));
 		} else if (selectedCom2co != null) {
-			zones = List.of(toZone(serviceReadReferences.getCommunauteCommuneById(selectedCom2co),
-					annee, publicBase));
+			territories = List.of(toTerritoryOfEpci(serviceReadReferences.getCommunauteCommuneById(selectedCom2co),
+					publicBase));
 		} else {
-			zones = zonesOfRegion(regionId, annee, publicBase);
+			// La région ne déclenche aucun calcul : elle filtre seulement les EPCI et les villes.
+			territories = List.of();
 		}
 
 		City city = selectedCity == null ? null : serviceReadReferences.getCityById(selectedCity);
-		model.addAttribute("zones", zones);
-		model.addAttribute("annee", annee);
+		model.addAttribute("territories", territories);
 		model.addAttribute("regions", regions);
 		model.addAttribute("communautesDeCommunes", communautes);
 		model.addAttribute("communes", communes);
@@ -130,58 +118,37 @@ public class MvcNdviControler {
 		model.addAttribute("selectedCommunauteDeCommunesId", selectedCom2co);
 		model.addAttribute("selectedCommuneId", selectedCity);
 		model.addAttribute("selectedCommuneName", city == null ? "" : city.getName());
-		return "listNdviZones";
+		return "listVegetationTerritories";
 	}
 
 	/**
-	 * Liste les zones NDVI des EPCI ayant des parcs calculés, filtrées par région.
-	 * @param idRegion région filtrante, null pour toutes
-	 * @param annee année de référence
-	 * @param publicBase adresse du site public, sans slash final
-	 * @return zones triées par région puis par nom
-	 */
-	private List<NdviZone> zonesOfRegion(Long idRegion, Integer annee, String publicBase) {
-		List<Long> ids = parkAreaComputedRepository.findCom2coIdsWithComputedParks();
-		return communauteCommuneRepository.findAllById(ids).stream()
-				.filter(com2co -> idRegion == null
-						|| (com2co.getRegion() != null && idRegion.equals(com2co.getRegion().getId())))
-				.sorted(Comparator
-						.comparing((CommunauteCommune c) -> c.getRegion() == null ? "" : c.getRegion().getName())
-						.thenComparing(CommunauteCommune::getName))
-				.map(com2co -> toZone(com2co, annee, publicBase))
-				.toList();
-	}
-
-	/**
-	 * Construit la zone NDVI d'un EPCI avec son lien vers la page publique.
+	 * Construit la synthèse de végétation d'un EPCI avec son lien vers la page publique.
 	 * @param com2co communauté de communes
-	 * @param annee année de référence
 	 * @param publicBase adresse du site public, sans slash final
-	 * @return zone NDVI de l'EPCI
+	 * @return synthèse de végétation de l'EPCI
 	 */
-	private NdviZone toZone(CommunauteCommune com2co, Integer annee, String publicBase) {
-		NdviSummaries summaries = ndviController.summaries(annee, com2co.getId());
+	private VegetationTerritorySummary toTerritoryOfEpci(CommunauteCommune com2co, String publicBase) {
+		VegetationSummaries summaries = vegetationController.summaries(com2co.getId());
 		Region region = com2co.getRegion();
 		// La région permet au sélecteur de localisation de la page publique d'afficher l'EPCI.
 		String regionParam = region == null ? "" : "region=" + region.getId() + "&";
-		String publicUrl = publicBase + "/ndvi?" + regionParam + "com2co=" + com2co.getId();
+		String publicUrl = publicBase + "/vegetation?" + regionParam + "com2co=" + com2co.getId();
 		String regionName = region == null ? null : region.getName();
-		return new NdviZone(com2co.getId(), com2co.getName(), regionName,
+		return new VegetationTerritorySummary(com2co.getId(), com2co.getName(), regionName,
 				summaries.total(), summaries.withNdvi(), summaries.latestAcquisitionDate(), publicUrl, false);
 	}
 
 	/**
-	 * Construit la zone NDVI d'une commune avec son lien vers la page publique.
+	 * Construit la synthèse de végétation d'une commune avec son lien vers la page publique.
 	 * @param city commune
-	 * @param annee année de référence
 	 * @param publicBase adresse du site public, sans slash final
-	 * @return zone NDVI de la commune
+	 * @return synthèse de végétation de la commune
 	 */
-	private NdviZone toCityZone(City city, Integer annee, String publicBase) {
-		NdviSummaries summaries = ndviController.summaries(annee, null, city.getInseeCode());
+	private VegetationTerritorySummary toTerritoryOfCity(City city, String publicBase) {
+		VegetationSummaries summaries = vegetationController.summaries(null, city.getInseeCode());
 		CommunauteCommune com2co = city.getCommunauteCommune();
 		Region region = city.getRegion() != null ? city.getRegion() : (com2co == null ? null : com2co.getRegion());
-		StringBuilder url = new StringBuilder(publicBase).append("/ndvi?");
+		StringBuilder url = new StringBuilder(publicBase).append("/vegetation?");
 		if (region != null) {
 			url.append("region=").append(region.getId()).append("&");
 		}
@@ -189,7 +156,7 @@ public class MvcNdviControler {
 			url.append("com2co=").append(com2co.getId()).append("&");
 		}
 		url.append("city=").append(city.getInseeCode());
-		return new NdviZone(com2co == null ? null : com2co.getId(), city.getName(),
+		return new VegetationTerritorySummary(com2co == null ? null : com2co.getId(), city.getName(),
 				region == null ? null : region.getName(), summaries.total(), summaries.withNdvi(),
 				summaries.latestAcquisitionDate(), url.toString(), true);
 	}

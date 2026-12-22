@@ -10,13 +10,13 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
-import com.github.cunvoas.geoserviceisochrone.extern.vegetation.NdviClientCopernicus;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationClientCopernicus;
 import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationStatistics;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-class TestClientCopernicusNdviParse {
+class TestClientCopernicusVegetationParse {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -34,7 +34,7 @@ class TestClientCopernicusNdviParse {
                 }]}
                 """;
 
-        Optional<VegetationStatistics> result = NdviClientCopernicus.parseResponse(MAPPER.readTree(json));
+        Optional<VegetationStatistics> result = VegetationClientCopernicus.parseResponse(MAPPER.readTree(json));
 
         assertTrue(result.isPresent());
         VegetationStatistics stats = result.get();
@@ -54,7 +54,7 @@ class TestClientCopernicusNdviParse {
                 {"data":[{"outputs":{"ndvi":{"bands":{"B0":{"stats":{"mean":null,"sampleCount":0}}}}}}]}
                 """;
 
-        assertTrue(NdviClientCopernicus.parseResponse(MAPPER.readTree(json)).isEmpty());
+        assertTrue(VegetationClientCopernicus.parseResponse(MAPPER.readTree(json)).isEmpty());
     }
 
     @Test
@@ -66,7 +66,7 @@ class TestClientCopernicusNdviParse {
                   }}]}
                 """;
 
-        Optional<VegetationStatistics> result = NdviClientCopernicus.parseResponse(MAPPER.readTree(json));
+        Optional<VegetationStatistics> result = VegetationClientCopernicus.parseResponse(MAPPER.readTree(json));
 
         assertTrue(result.isPresent());
         assertNull(result.get().ndvi());

@@ -10,7 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.github.cunvoas.geoserviceisochrone.extern.vegetation.NdviBatchJobService;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationBatchJobService;
 import com.github.cunvoas.geoserviceisochrone.model.isochrone.ParkArea;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.City;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.ParcEtJardin;
@@ -59,8 +59,8 @@ public class ParkOverpassService {
     /** Accès aux types de parc. */
     private final ParkTypeRepository parkTypeRepository;
 
-    /** File NDVI Copernicus. */
-    private final NdviBatchJobService ndviBatchJobService;
+    /** File de végétation Copernicus. */
+    private final VegetationBatchJobService vegetationBatchJobService;
 
     /**
      * Constructeur avec injection des dépendances.
@@ -70,7 +70,7 @@ public class ParkOverpassService {
      * @param surfaceRepo             repository de calcul de surface
      * @param parkAreaRepository      repository des zones de parc
      * @param parkTypeRepository      repository des types de parc
-     * @param ndviBatchJobService     service de file NDVI
+     * @param vegetationBatchJobService service de file de végétation
      */
     @Autowired
     public ParkOverpassService(ParkOverpassRepository parkOverpassRepository,
@@ -79,14 +79,14 @@ public class ParkOverpassService {
                                InseeCarre200mOnlyShapeRepository surfaceRepo,
                                ParkAreaRepository parkAreaRepository,
                                ParkTypeRepository parkTypeRepository,
-                               NdviBatchJobService ndviBatchJobService) {
+                               VegetationBatchJobService vegetationBatchJobService) {
         this.parkOverpassRepository = parkOverpassRepository;
         this.parkJardinRepository = parkJardinRepository;
         this.cityRepository = cityRepository;
         this.surfaceRepo = surfaceRepo;
         this.parkAreaRepository = parkAreaRepository;
         this.parkTypeRepository = parkTypeRepository;
-        this.ndviBatchJobService = ndviBatchJobService;
+        this.vegetationBatchJobService = vegetationBatchJobService;
     }
 
     /**
@@ -139,7 +139,7 @@ public class ParkOverpassService {
 
         int created = 0;
         int matchedCount = 0;
-        int ndvi = 0;
+        int vegetationQueued = 0;
         for (ParkOverpass overpass : overpassList) {
             ParcEtJardin matched = findMatching(overpass.getShape());
             ParcEtJardin pj;
@@ -151,19 +151,19 @@ public class ParkOverpassService {
                 created++;
             }
             if (ensureParkAreaAndEnqueue(pj)) {
-                ndvi++;
+                vegetationQueued++;
             }
         }
-        return new IntegrationStats(created, matchedCount, ndvi);
+        return new IntegrationStats(created, matchedCount, vegetationQueued);
     }
 
     /**
      * Compteurs d'une intégration de commune.
      * @param created parcs créés
      * @param matched parcs existants repris
-     * @param ndviQueued demandes NDVI déposées
+     * @param vegetationQueued demandes de végétation déposées
      */
-    public record IntegrationStats(int created, int matched, int ndviQueued) {
+    public record IntegrationStats(int created, int matched, int vegetationQueued) {
         public static final IntegrationStats EMPTY = new IntegrationStats(0, 0, 0);
     }
 
@@ -304,10 +304,10 @@ public class ParkOverpassService {
     }
 
     /**
-     * Crée la zone de parc manquante à partir du contour du parc puis met le NDVI en file.
+     * Crée la zone de parc manquante à partir du contour du parc puis met la végétation en file.
      * Ne remplace jamais un polygone existant.
      * @param pj parc intégré
-     * @return vrai si une demande NDVI a été déposée
+     * @return vrai si une demande de végétation a été déposée
      */
     private boolean ensureParkAreaAndEnqueue(ParcEtJardin pj) {
         Polygon polygon = toParkPolygon(pj.getContour());
@@ -337,8 +337,8 @@ public class ParkOverpassService {
             area = parkAreaRepository.saveAndFlush(area);
         }
 
-        if (area.getPolygon() != null) {
-            return ndviBatchJobService.requestForParc(pj.getId());
+        if (pj.getContour() != null) {
+            return vegetationBatchJobService.requestForParc(pj.getId());
         }
         return false;
     }

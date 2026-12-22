@@ -5,7 +5,7 @@
 ## V2.1.10 - 2026-12-23
 
  - Enrichissement des informations de méthodologie
- - revue de version des dépendances
+ - Revue de version des dépendances
  
  
 ## V2.1.9 - 2026-12-18

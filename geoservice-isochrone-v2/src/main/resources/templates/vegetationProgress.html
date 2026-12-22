@@ -10,7 +10,7 @@
         <div id="layoutSidenav_content">
             <main>
                 <div class="container-fluid px-4">
-                    <h1 class="mt-4" th:text="#{ndvi.progress.title}">Progression des Calculs</h1>
+                    <h1 class="mt-4" th:text="#{ndvi.progress.title}">Progression des calculs de végétation</h1>
                     
                     <ol class="breadcrumb mb-4">
                         <li class="breadcrumb-item"><a th:href="@{/mvc/dashboard}" th:text="#{menu.abstract.dashboard}">Dashboard</a></li>
@@ -24,7 +24,7 @@
 
                                 <!-- Région -->
                                 <div class="col-md-3">
-                                    <form th:action="@{/mvc/management/jobs/ndvi/progress}" method="get"
+                                    <form th:action="@{/mvc/management/jobs/vegetation/progress}" method="get"
                                           th:object="${progressForm}" onchange="this.submit();" class="w-100">
                                         <div class="form-floating">
                                             <select class="form-select" id="idRegion" name="idRegion">
@@ -44,7 +44,7 @@
 
                                 <!-- EPCI -->
                                 <div class="col-md-3">
-                                    <form th:action="@{/mvc/management/jobs/ndvi/progress}" method="get"
+                                    <form th:action="@{/mvc/management/jobs/vegetation/progress}" method="get"
                                           th:object="${progressForm}" onchange="this.submit();" class="w-100">
                                         <fieldset th:disabled="${progressForm.idRegion == null}">
                                             <div class="form-floating">
@@ -67,7 +67,7 @@
 
                                 <!-- Ville (uniquement si EPCI sélectionné) -->
                                 <div class="col-md-3">
-                                    <form th:action="@{/mvc/management/jobs/ndvi/progress}" method="get"
+                                    <form th:action="@{/mvc/management/jobs/vegetation/progress}" method="get"
                                           th:object="${progressForm}" class="w-100">
                                         <fieldset th:disabled="${progressForm.idCommunauteDeCommunes == null}">
                                             <div class="form-floating">
@@ -98,7 +98,7 @@
 
                                 <!-- Type NDVI -->
                                 <div class="col-md-3">
-                                    <form th:action="@{/mvc/management/jobs/ndvi/progress}" method="get"
+                                    <form th:action="@{/mvc/management/jobs/vegetation/progress}" method="get"
                                           th:object="${progressForm}" onchange="this.submit();" class="w-100">
                                         <div class="form-floating">
                                             <select class="form-select" id="type" name="type">
@@ -109,8 +109,6 @@
                                                         th:selected="${progressForm.type == 'IRIS'}"></option>
                                                 <option value="CADASTRE" th:text="#{ndvi.type.cadastre}"
                                                         th:selected="${progressForm.type == 'CADASTRE'}"></option>
-                                                <option value="CARRE" th:text="#{ndvi.type.carre}"
-                                                        th:selected="${progressForm.type == 'CARRE'}"></option>
                                             </select>
                                             <label for="type"><i class="fas fa-layer-group me-2"></i>
                                                 <span th:text="#{ndvi.progress.filter.type}">Type</span>
