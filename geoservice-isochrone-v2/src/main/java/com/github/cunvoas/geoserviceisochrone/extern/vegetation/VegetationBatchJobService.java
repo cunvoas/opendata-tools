@@ -47,7 +47,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class VegetationBatchJobService {
 
-	private static final int PAGE_SIZE = 10;
+	private static final int PAGE_SIZE = 250;
 
 	private final VegetationJobRepository vegetationJobRepository;
 	private final VegetationResultsRepository vegetationResultsRepository;
@@ -366,8 +366,8 @@ public class VegetationBatchJobService {
 	/**
 	 * Consomme la file par lot de {@value #PAGE_SIZE}, pour les trois types d'objets.
 	 */
-	@Scheduled(fixedDelayString = "${application.ndvi.batch.delay-seconds:300}",
-			initialDelayString = "${application.ndvi.batch.initial-delay-seconds:60}",
+	@Scheduled(fixedDelayString = "${application.ndvi.batch.delay-seconds:60}",
+			initialDelayString = "${application.ndvi.batch.initial-delay-seconds:3}",
 			timeUnit = TimeUnit.SECONDS)
 	public void processJobs() {
 		if (!isEnabled() || !running.compareAndSet(false, true)) {

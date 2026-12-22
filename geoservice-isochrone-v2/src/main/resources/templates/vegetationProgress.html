@@ -102,7 +102,8 @@
                                           th:object="${progressForm}" onchange="this.submit();" class="w-100">
                                         <div class="form-floating">
                                             <select class="form-select" id="type" name="type">
-                                                <option value="" th:selected="${progressForm.type == null}">Type...</option>
+                                                <option value="" th:selected="${progressForm.type == null}"
+                                                        th:text="#{ndvi.progress.filter.alltypes}">Tous les types</option>
                                                 <option value="PARC" th:text="#{ndvi.type.parc}"
                                                         th:selected="${progressForm.type == 'PARC'}"></option>
                                                 <option value="IRIS" th:text="#{ndvi.type.iris}"
@@ -181,7 +182,7 @@
 
     <script>
         // Synchronisation du champ texte commune → champ hidden idCommune
-        document.getElementById('idCommune-filter') && document.getElementById('idCommune-filter').addEventListener('change', function () {
+        document.getElementById('idCommune-filter') && document.getElementById('idCommune-filter').addEventListener('input', function () {
             var input = this;
             var list  = document.getElementById('communesList');
             if (!list) return;

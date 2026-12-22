@@ -23,6 +23,6 @@ ALTER TABLE public.park_area_computed
 
 -- Optionnel : anciennes tables de l'ancien modele, a supprimer manuellement
 -- apres verification (les donnees ne sont pas reprises).
--- DROP TABLE IF EXISTS public.ndvi_result;
--- DROP TABLE IF EXISTS public.ndvi_job;
--- DROP TABLE IF EXISTS public.ndvi_observation;
+ DROP TABLE IF EXISTS public.ndvi_result;
+ DROP TABLE IF EXISTS public.ndvi_job;
+ DROP TABLE IF EXISTS public.ndvi_observation;

@@ -17,6 +17,7 @@ import com.github.cunvoas.geoserviceisochrone.controller.form.FormComputeProgres
 import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationBatchJobService;
 import com.github.cunvoas.geoserviceisochrone.model.admin.Association;
 import com.github.cunvoas.geoserviceisochrone.model.admin.ComputeJobProgressStat;
+import com.github.cunvoas.geoserviceisochrone.model.opendata.City;
 import com.github.cunvoas.geoserviceisochrone.service.compute.BatchJobService;
 import com.github.cunvoas.geoserviceisochrone.service.entrance.ServiceReadReferences;
 
@@ -160,15 +161,22 @@ public class ComputeJobControler {
 	private void populateVegetation(FormComputeProgress form) {
 		populateLists(form);
 
+		// Le formulaire envoie type="" quand aucun type n'est choisi : le convertir en null sinon le filtre SQL exclut tout.
+		String type = form.getType();
+		if (type != null && type.isBlank()) {
+			type = null;
+			form.setType(null);
+		}
+
 		List<ComputeJobProgressStat> stats;
 		if (form.getIdCommunauteDeCommunes() == null) {
 			stats = new ArrayList<>();
 		} else if (form.getIdCommune() != null) {
 			stats = vegetationBatchJobService.getProgressStatsCityLevel(
-				form.getIdCommune(), null, null, form.getType());
+				form.getIdCommune(), null, null, type);
 		} else {
 			stats = vegetationBatchJobService.getProgressStatsEpciLevel(
-				form.getIdCommunauteDeCommunes(), null, form.getType());
+				form.getIdCommunauteDeCommunes(), null, type);
 		}
 		form.setStats(stats);
 	}
@@ -201,6 +209,13 @@ public class ComputeJobControler {
 		} else {
 			form.setCommunautesDeCommunes(new ArrayList<>());
 			form.setCommunes(new ArrayList<>());
+		}
+
+		if (form.getIdCommune() != null) {
+			City city = serviceReadReferences.getCityById(form.getIdCommune());
+			form.setNameCommune(city != null ? city.getName() : null);
+		} else {
+			form.setNameCommune(null);
 		}
 
 		// années disponibles
