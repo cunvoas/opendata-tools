@@ -5,6 +5,11 @@ Ces scripts servent à **détecter** puis **nettoyer** les doublons de parcs
 parent sont écrits pour `psql` : pgAdmin ne comprend pas les méta-commandes
 `\echo`, `\pset`, `\set`, `\if` ni les variables `:park_area_id`.
 
+> **Note (2026-12-22)** — Les scripts de nettoyage référencent encore les tables
+> legacy `ndvi_result`, `ndvi_observation` et `ndvi_job` et ne suppriment pas les
+> lignes de `vegetation_results` / `vegetation_job` rattachées au parc
+> (`parc_et_jardin_id`). Voir `../README.md`.
+
 ## 1. Prérequis
 
 - pgAdmin 4 connecté à la base (Query Tool).
@@ -77,7 +82,7 @@ Ordre des suppressions (une seule transaction, tout ou rien) :
 7. `parc_prefecture`, `parc_photo`, `parc_jardin` (seulement en mode `parc_jardin_id`)
 
 Un `LOCK TABLE ... IN SHARE ROW EXCLUSIVE MODE` bloque les écritures du batch
-NDVI/calcul pendant l'opération. En cas d'erreur, la transaction est annulée
+végétation/calcul pendant l'opération. En cas d'erreur, la transaction est annulée
 automatiquement : rien n'est supprimé.
 
 ## 3bis. Variante fonction stockée (recommandée)

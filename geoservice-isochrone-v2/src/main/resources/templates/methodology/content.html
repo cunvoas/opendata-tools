@@ -291,13 +291,17 @@
 				</div>
 				<div class="col-md-6">
 					<ul>
-						<li>l'année de référence : 2015, 2017, 2019, 2021 ;</li>
+						<li>l'année de référence : 2015, 2017, 2019, 2021, <del>2023</del><sup><a href="#filosofi-2023" aria-label="Note sur l'année 2023">*</a></sup> ;</li>
 						<li>le carreau de 1 km parent ;</li>
 						<li>le code officiel géographique ;</li>
 						<li>l'indicateur d'imputation de la valeur.</li>
 					</ul>
 				</div>
 			</div>
+			<p class="small text-muted mb-2" id="filosofi-2023">
+				<sup>*</sup> Pas de donnée en 2023 : voir la
+				<a href="https://www.insee.fr/fr/metadonnees/source/fichier/Note_accompagnement_Filosofi_2023.pdf" target="_blank" rel="noopener noreferrer">note d'accompagnement Filosofi 2023 (INSEE)</a>.
+			</p>
 			<p class="mb-0">
 				Le calcul V4 charge la population Filosofi en une seule fois sur l'union du carreau courant
 				et des parcs qui l'intersectent. Il évite ainsi un chargement par carreau.
@@ -410,7 +414,11 @@
 				<li>si le carreau est entièrement couvert par la zone accessible, toute sa population est comptée ;</li>
 				<li>si le carreau est partiellement couvert, la population est estimée au prorata de la surface d'intersection.</li>
 			</ul>
-			<pre class="bg-light border rounded p-3 mb-0"><code>population_contribuée = population_carreau × (surface_intersection / 40 000 m²)</code></pre>
+			<div class="bg-light border rounded p-3 text-center">
+			\[
+			\text{population contribuée} = \text{population carreau} \times \frac{\text{surface intersection}}{40\,000\ \text{m}^2}
+			\]
+			</div>
 		</div>
 	</div>
 
@@ -434,18 +442,22 @@
 	<p class="lead">
 		Le NDVI (Normalized Difference Vegetation Index) mesure la vigueur de la végétation à partir d'images satellite.
 		Il ne remplace pas la surface OMS : il apporte une lecture de la végétation réelle à l'intérieur du parc.
-		Deux indices complémentaires, le NDRE et le GNDVI, sont calculés dans le même appel pour préciser l'état du couvert.
+		Trois indices complémentaires, le NDRE, le GNDVI et le SAVI, sont calculés dans le même appel pour préciser l'état du couvert.
 	</p>
 
 	<div class="row g-4 mb-4">
-		<div class="col-lg-7">
+		<div class="col-lg-6">
 			<div class="card shadow-sm h-100">
 				<div class="card-header bg-success text-white">
 					<h5 class="mb-0"><i class="fas fa-leaf me-2"></i>Ce que mesure le NDVI</h5>
 				</div>
 				<div class="card-body">
-					<pre class="bg-light border rounded p-3"><code>NDVI = (proche infrarouge − rouge) / (proche infrarouge + rouge)
-     = (B08 − B04) / (B08 + B04)</code></pre>
+					<div class="bg-light border rounded p-3 text-center">
+					\[
+					\mathrm{NDVI} = \frac{\text{proche infrarouge} - \text{rouge}}{\text{proche infrarouge} + \text{rouge}}
+					= \frac{B08 - B04}{B08 + B04}
+					\]
+					</div>
 					<p>Le résultat est compris entre -1 et 1 :</p>
 					<ul>
 						<li>valeurs élevées : végétation dense, active ;</li>
@@ -459,18 +471,27 @@
 				</div>
 			</div>
 		</div>
-		<div class="col-lg-5">
+		<div class="col-lg-6">
 			<div class="card shadow-sm h-100">
-				<div class="card-header bg-primary text-white">
-					<h5 class="mb-0"><i class="fas fa-satellite me-2"></i>Source</h5>
+				<div class="card-header bg-success text-white">
+					<h5 class="mb-0"><i class="fas fa-leaf me-2"></i>GNDVI — green</h5>
 				</div>
 				<div class="card-body">
+					<div class="bg-light border rounded p-3 text-center">
+					\[
+					\mathrm{GNDVI} = \frac{\text{proche infrarouge} - \text{vert}}{\text{proche infrarouge} + \text{vert}}
+					= \frac{B08 - B03}{B08 + B03}
+					\]
+					</div>
+					<p>
+						Le GNDVI (Green Normalized Difference Vegetation Index) remplace la bande rouge par la bande
+						verte (B03, ≈ 560 nm). Il suit la concentration en chlorophylle et discrimine mieux les stades
+						de croissance que le NDVI.
+					</p>
 					<ul class="mb-0">
-						<li><strong>Sentinel-2 L2A</strong> (réflectance de surface) ;</li>
-						<li><strong>Copernicus Data Space Ecosystem</strong> (CDSE) ;</li>
-						<li>mosaïque : l'image la moins nuageuse ;</li>
-						<li>masque de qualité : nuages, ombres, eau et pixels saturés exclus ;</li>
-						<li>calcul statistique côté fournisseur : aucune image n'est téléchargée.</li>
+						<li>valeurs élevées : forte teneur en chlorophylle, végétation en croissance ;</li>
+						<li>valeurs faibles : végétation peu active, stress hydrique ou azoté ;</li>
+						<li>moins sensible que le NDVI à la structure du couvert et aux effets d'ombre.</li>
 					</ul>
 				</div>
 			</div>
@@ -484,8 +505,12 @@
 					<h5 class="mb-0"><i class="fas fa-seedling me-2"></i>NDRE — red-edge</h5>
 				</div>
 				<div class="card-body">
-					<pre class="bg-light border rounded p-3"><code>NDRE = (proche infrarouge − red-edge) / (proche infrarouge + red-edge)
-     = (B08 − B05) / (B08 + B05)</code></pre>
+					<div class="bg-light border rounded p-3 text-center">
+					\[
+					\mathrm{NDRE} = \frac{\text{proche infrarouge} - \text{red-edge}}{\text{proche infrarouge} + \text{red-edge}}
+					= \frac{B08 - B05}{B08 + B05}
+					\]
+					</div>
 					<p>
 						Le NDRE (Normalized Difference Red Edge) utilise la bande red-edge (B05, ≈ 705 nm).
 						Cette longueur d'onde pénètre mieux le feuillage : l'indice reste sensible à la teneur
@@ -502,23 +527,78 @@
 		<div class="col-lg-6">
 			<div class="card shadow-sm h-100">
 				<div class="card-header bg-success text-white">
-					<h5 class="mb-0"><i class="fas fa-leaf me-2"></i>GNDVI — green</h5>
+					<h5 class="mb-0"><i class="fas fa-mountain-sun me-2"></i>SAVI — sol</h5>
 				</div>
 				<div class="card-body">
-					<pre class="bg-light border rounded p-3"><code>GNDVI = (proche infrarouge − vert) / (proche infrarouge + vert)
-      = (B08 − B03) / (B08 + B03)</code></pre>
+					<div class="bg-light border rounded p-3 text-center">
+					\[
+					\mathrm{SAVI} = \frac{\text{proche infrarouge} - \text{rouge}}{\text{proche infrarouge} + \text{rouge} + L} \times (1 + L)
+					= \frac{B08 - B04}{B08 + B04 + 0{,}5} \times 1{,}5
+					\]
+					</div>
 					<p>
-						Le GNDVI (Green Normalized Difference Vegetation Index) remplace la bande rouge par la bande
-						verte (B03, ≈ 560 nm). Il suit la concentration en chlorophylle et discrimine mieux les stades
-						de croissance que le NDVI.
+						Le SAVI (Soil-Adjusted Vegetation Index) corrige le NDVI de la réflectance du sol avec le
+						facteur L = 0,5. Il réduit l'effet du sol nu et du bâti sur les parcs peu denses ou minéralisés.
 					</p>
 					<ul class="mb-0">
-						<li>valeurs élevées : forte teneur en chlorophylle, végétation en croissance ;</li>
-						<li>valeurs faibles : végétation peu active, stress hydrique ou azoté ;</li>
-						<li>moins sensible que le NDVI à la structure du couvert et aux effets d'ombre.</li>
+						<li>valeurs élevées : végétation dense, couvert actif ;</li>
+						<li>valeurs faibles : sol nu, minéral ou couvert clairsemé ;</li>
+						<li>utilisé en priorité pour le recouvrement du sol, le NDVI servant de repli.</li>
 					</ul>
 				</div>
 			</div>
+		</div>
+	</div>
+
+	<div class="row g-4 mb-4">
+		<div class="col-lg-6">
+			<div class="card shadow-sm h-100">
+				<div class="card-header bg-primary text-white">
+					<h5 class="mb-0"><i class="fas fa-satellite me-2"></i>Sources</h5>
+				</div>
+				<div class="card-body">
+					<ul class="mb-0">
+						<li><strong>Sentinel-2 L2A</strong> (réflectance de surface) ;</li>
+						<li><strong>Copernicus Data Space Ecosystem</strong> (CDSE) ;</li>
+						<li>mosaïque : l'image la moins nuageuse ;</li>
+						<li>masque de qualité : nuages, ombres, eau et pixels saturés exclus ;</li>
+						<li>calcul statistique côté fournisseur : aucune image n'est téléchargée.</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-6">
+			<div class="card shadow-sm h-100">
+				<div class="card-header bg-info text-white">
+					<h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Usages</h5>
+				</div>
+				<div class="card-body">
+					<ul class="mb-0">
+						<li>repérer les parcs minéralisés ou peu végétalisés ;</li>
+						<li>comparer la végétation entre quartiers ;</li>
+						<li>suivre l'effet de travaux de végétalisation ;</li>
+						<li>compléter l'analyse OMS par une lecture écologique du parc.</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="card shadow-sm mb-4">
+		<div class="card-header bg-warning text-dark">
+			<h5 class="mb-0"><i class="fas fa-triangle-exclamation me-2"></i>Limites</h5>
+		</div>
+		<div class="card-body">
+			<ul class="mb-0">
+				<li>Les indicateurs de végétation ne sont pas des critères de surface OMS : ils ne remplacent ni les m²/habitant ni l'accessibilité.</li>
+				<li>Indicateur de télédétection, pas un diagnostic phytosanitaire : il ne remplace pas une expertise terrain.</li>
+				<li>Seuils et pondérations sont des valeurs de travail à calibrer sur la MEL avec vérité terrain (relevés, LAI, inspections).</li>
+				<li>Le score est relatif à une zone, pas une mesure absolue de santé : il agrège des réflectances, pas des processus physiologiques.</li>
+				<li>Les pixels mixtes restent la principale incertitude : le masque SCL écarte nuages, ombres et eau, mais pas le bâti dans un pixel de canopée.</li>
+				<li>Le masque de nuages peut retirer une partie du parc et fausser la moyenne.</li>
+				<li>L'agrégation fournisseur masque la distribution des pixels et les scènes retenues ; un min/max aberrant peut venir d'un pixel isolé.</li>
+				<li>Pas de série annuelle ni d'imputation : une seule mesure par parc dans <code>vegetation_results</code>, et une fenêtre sans image donne « aucune donnée » ; 2015/2017/2019/2021 sont des années INSEE, pas des campagnes satellite.</li>
+			</ul>
 		</div>
 	</div>
 
@@ -535,40 +615,6 @@
 				<li class="mb-2"><strong>Historique</strong> : chaque réponse contenant des statistiques est conservée avec la période, le nombre de pixels valides et les valeurs. Cet historique n'est pas dédoublonné : il garde la trace de chaque observation.</li>
 				<li><strong>Non bloquant</strong> : une erreur réseau, un quota dépassé ou un timeout laisse les colonnes NDVI vides et n'empêche pas le calcul OMS de se terminer.</li>
 			</ol>
-		</div>
-	</div>
-
-	<div class="row g-4 mb-4">
-		<div class="col-lg-6">
-			<div class="card shadow-sm h-100">
-				<div class="card-header bg-info text-white">
-					<h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Usages</h5>
-				</div>
-				<div class="card-body">
-					<ul class="mb-0">
-						<li>repérer les parcs minéralisés ou peu végétalisés ;</li>
-						<li>comparer la végétation entre quartiers ou entre années ;</li>
-						<li>suivre l'effet de travaux de végétalisation ;</li>
-						<li>compléter l'analyse OMS par une lecture écologique du parc.</li>
-					</ul>
-				</div>
-			</div>
-		</div>
-		<div class="col-lg-6">
-			<div class="card shadow-sm h-100">
-				<div class="card-header bg-warning text-dark">
-					<h5 class="mb-0"><i class="fas fa-triangle-exclamation me-2"></i>Limites</h5>
-				</div>
-				<div class="card-body">
-					<ul class="mb-0">
-						<li>Le NDVI n'est pas un critère de surface OMS : il ne remplace ni les m²/habitant ni l'accessibilité.</li>
-						<li>Une même valeur est recopiée sur toutes les années du parc tant que la reventilation par période n'est pas faite.</li>
-						<li>Le satellite ne repasse pas tous les ans au même endroit ; certaines fenêtres restent sans donnée exploitable.</li>
-						<li>Le masque de nuages peut retirer une partie du parc et fausser la moyenne.</li>
-						<li>La fonctionnalité est désactivée par défaut tant que les identifiants CDSE ne sont pas configurés.</li>
-					</ul>
-				</div>
-			</div>
 		</div>
 	</div>
 </div>
@@ -613,15 +659,20 @@
 					<h5 class="mb-0"><i class="fas fa-square-root-variable me-2"></i>Formules</h5>
 				</div>
 				<div class="card-body">
-					<pre class="bg-light border rounded p-3 mb-3"><code>population_contribuée =
-  population_carreau × (surface_intersection / 40 000)
-
-surface_par_habitant =
-  surface_totale_des_parcs_accessibles / population_dans_l_isochrone
-
-surface_manquante =
-  MAX(0, seuil_OMS × population_dans_l_isochrone
-           − surface_totale_des_parcs_OMS)</code></pre>
+					<div class="bg-light border rounded p-3 mb-3 text-center">
+					\[
+					\text{population contribuée} = \text{population carreau} \times \frac{\text{surface intersection}}{40\,000}
+					\]
+					\[
+					\text{surface par habitant} = \frac{\text{surface totale des parcs accessibles}}{\text{population dans l'isochrone}}
+					\]
+					\[
+					\text{surface manquante} = \max(0,\ \text{seuil OMS} \times
+					\]
+					\[
+					\qquad \text{population dans l'isochrone} - \text{surface totale des parcs OMS})
+					\]
+					</div>
 					<p class="mb-0">
 						Le calcul est appliqué deux fois : sur le périmètre « tous parcs » et sur le périmètre
 						« parcs OMS ». Les parcs non OMS restent visibles dans les détails, mais ne comptent pas

@@ -1,5 +1,7 @@
 # Framing v2 — NDVI par parc : restitution (écran + carte)
 
+> **Mise à jour (2026-12-22)** — Ce cadrage est conservé comme historique. La restitution est livrée sous le nom végétation : route publique `/vegetation` (`AppVegetation.vue`), API `GET /map/vegetation/summaries?com2co=&city=` sans paramètre d'année, exports statiques `data/ndvi/<com2coId>/ndvi_<com2coId>.json` et `data/ndvi/<com2coId>/<insee>/ndvi_<insee>.json`. Les mesures sont lues dans `vegetation_results`.
+>
 **Epic :** NDVI par parc — restitution des mesures (slug : `ndvi-parc-restitution`)
 **Product Owner :** cunvoas · **Trimestre cible :** T4 2026 · **Statut :** cadrage en cours
 **Complémente :** [`recuperation-ndvi-parc-framing.md`](recuperation-ndvi-parc-framing.md) (v1, conservée sans modification — y décrit le WMS raster Sentinel-2, solution « D » reportée)

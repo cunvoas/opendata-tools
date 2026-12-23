@@ -11,9 +11,9 @@ Dernière mise à jour : 2026-11-21.
 
 | Point | Fichier | Correction |
 |---|---|---|
-| Légende carte désynchronisée du mode daltonien | `geoservice-map-vue3/src/views/AppCarte.vue` | `colorblindMode` initialisé depuis `localStorage.getItem('colorblindMode') === 'true'`, comme `Isochrone.vue` et `AppNdvi.vue`. La légende sous la carte démarre donc avec les bonnes couleurs. Test ajouté dans `src/views/__tests__/AppCarte.test.js`. |
+| Légende carte désynchronisée du mode daltonien | `geoservice-map-vue3/src/views/AppCarte.vue` | `colorblindMode` initialisé depuis `localStorage.getItem('colorblindMode') === 'true'`, comme `Isochrone.vue` et `AppVegetation.vue`. La légende sous la carte démarre donc avec les bonnes couleurs. Test ajouté dans `src/views/__tests__/AppCarte.test.js`. |
 | Miniature absente avant le premier clic sur une vidéo | `geoservice-map-vue3/src/views/AppVideoAdmin.vue` | Attribut `:poster="poster"` ajouté sur `<video>`. Video.js lit l'attribut à l'initialisation. |
-| Mode daltonien | `Isochrone.vue`, `StatsGraph.vue`, `AppNdvi.vue` | Déjà lu depuis `localStorage` à la création. `AppNdvi.vue` écoute aussi les événements `storage` et `colorblind-mode-changed` pour actualiser ses couleurs sans rechargement. |
+| Mode daltonien | `Isochrone.vue`, `StatsGraph.vue`, `AppVegetation.vue` | Déjà lu depuis `localStorage` à la création. `AppVegetation.vue` écoute aussi les événements `storage` et `colorblind-mode-changed` pour actualiser ses couleurs sans rechargement. |
 
 ---
 

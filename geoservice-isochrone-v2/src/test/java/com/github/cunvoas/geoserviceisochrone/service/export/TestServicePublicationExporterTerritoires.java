@@ -15,7 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.github.cunvoas.geoserviceisochrone.config.property.ApplicationBusinessProperties;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.GeoJsonCadastreController;
-import com.github.cunvoas.geoserviceisochrone.controller.geojson.NdviController;
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.VegetationController;
 import com.github.cunvoas.geoserviceisochrone.controller.rest.analytics.Stat;
 import com.github.cunvoas.geoserviceisochrone.controller.rest.analytics.StatsSurfaceJson;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.City;
@@ -52,7 +52,7 @@ class TestServicePublicationExporterTerritoires {
 
 		tested = new ServicePublicationExporter(objectMapper, properties, serviceReadReferences,
 				mock(CadastreRepository.class), mock(GeoJsonCadastreController.class),
-				mock(GeoMapServiceV2.class), mock(NdviController.class));
+				mock(GeoMapServiceV2.class), mock(VegetationController.class));
 
 		lille = city(42L, "59350", "LILLE");
 	}

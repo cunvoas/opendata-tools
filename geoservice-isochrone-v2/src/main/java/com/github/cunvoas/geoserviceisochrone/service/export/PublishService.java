@@ -171,8 +171,8 @@ public class PublishService {
                     carrePath(c2cId, requestedYear));
             produce(status, "iris", () -> servicePublicationExporter.writeGeoJsonIris(com2co, requestedYear),
                     irisPath(c2cId, requestedYear));
-            produce(status, "ndvi", () -> servicePublicationExporter.writeNdviJson(com2co, requestedYear),
-                    ndviPath(c2cId, requestedYear));
+            produce(status, "ndvi", () -> servicePublicationExporter.writeVegetationJson(com2co),
+                    ndviPath(c2cId));
 
             // 1d. index des territoires publiés, consommé par le front (routes, sitemap, pré-rendu)
             produce(status, "territoires", () -> servicePublicationExporter.writeTerritoires(),
@@ -373,12 +373,11 @@ public class PublishService {
     /**
      * Chemin du fichier NDVI de l'EPCI.
      * @param c2cId identifiant de l'EPCI
-     * @param year année de référence
      * @return chemin du fichier JSON
      */
-    private String ndviPath(Long c2cId, Integer year) {
+    private String ndviPath(Long c2cId) {
         return applicationBusinessProperties.getJsonFileFolder()
-                + "/data/ndvi/" + c2cId + "/ndvi_" + year + "_" + c2cId + ".json";
+                + "/data/ndvi/" + c2cId + "/ndvi_" + c2cId + ".json";
     }
 
     /**

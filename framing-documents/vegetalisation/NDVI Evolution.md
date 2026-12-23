@@ -9,21 +9,19 @@ le nouvel objet aura les données et des IDs de ParkAreaComputed, de ParcsEtJard
 
 seul les service  ParkAreaComputed, rest  ParkAreaComputed doivent évoluer. le reste sera réalisé ultérieurment
 
-## Réalisé
+## Réalisé (état actuel)
 
-- Objet `NdviResult` / table `ndvi_result` : `objectType`, `parkAreaComputedId`, `parcEtJardinId`, `irisId`, `cadastreId`, `carre200mId`, période et statistiques NDVI/NDRE/GNDVI.
-- `NdviResultObjectType` : `PARK_AREA_COMPUTED`, `PARC_ET_JARDIN`, `IRIS`, `CADASTRE`, `CARRE_200M`.
-- `NdviBatchJobService` écrit uniquement dans `ndvi_result`.
-- `ComputeParkAreaV2` utilise `ndvi_result` et le dernier job traité.
-- `NdviController` lit les résumés depuis `ndvi_result`.
-- Migration `v2.2.0_ndvi_result.sql` + script de drop manuel.
-- Présélection utilisateur sur `/mvc/ndvi`.
-- Synthèse NDVI `/mvc/management/jobs/ndvi/progress` + template `ndviProgress.html`, sans année.
-- Lien depuis la pastille NDVI du dashboard.
-- Distinction par type : filtre et colonne `Type` (PARC, IRIS, CADASTRE, CARRE) dans la synthèse, dérivée de `ndvi_result.object_type`.
-- Tests OK : `TestNdviBatchJobService` 11/11, `TestMvcNdviControler` 4/4.
-
-
+- Objet `VegetationResults` / table `vegetation_results` : `typeObjet` (`PARC_ET_JARDIN`, `IRIS`, `CADASTRE`), `parcEtJardinId`, `irisFid`, `cadastreId`, les 4 indices (NDVI, NDRE, GNDVI, SAVI) × moyenne/min/max/écart-type, `ndviAcquisitionDate`, `ndviRequestDate`. Pas de colonne année.
+- `VegetationJob` / table `vegetation_job` : file d'attente par objet, clé métier `(type_objet, identifiant)`, statuts et relance forcée.
+- `VegetationResultObjectType` : `PARC_ET_JARDIN`, `IRIS`, `CADASTRE`.
+- Cibles : `ParcEtJardin.contour` (clé `ParcEtJardin.id`), `IrisShape.contour` (clé `IrisShape.fid`), `Cadastre.geoShape` (clé `Cadastre.idInsee`).
+- `VegetationBatchJobService` écrit dans `vegetation_results` ; les mesures de végétation ne sont plus portées par `ParkAreaComputed`.
+- `VegetationController` expose `GET /map/vegetation/summaries?com2co=&city=` depuis `vegetation_results`, sans année.
+- Demandes : page de lancement des batchs `/mvc/management/compute/request` (EPCI ou ville, fan-out par ville pour un EPCI, relance forcée, par nature parcs / IRIS / cadastre) et `/mvc/park/new` (un parc, sans forcer).
+- Écran public `/vegetation` (composant `AppVegetation.vue`), écran admin `/mvc/vegetation` (EPCI ou commune, la région ne déclenche rien), suivi `/mvc/management/jobs/vegetation/progress` + template `vegetationProgress.html`.
+- Migration `v2.2.6_vegetation_results.sql` + script manuel `db/manual/drop_ndvi_from_park_area_computed.sql` (aucune reprise de données).
+- Exports statiques sans année : `data/ndvi/<com2coId>/ndvi_<com2coId>.json` et `data/ndvi/<com2coId>/<insee>/ndvi_<insee>.json`.
+- Tests OK : `TestVegetationBatchJobService`, `TestMvcVegetationControler`, `TestVegetationControllerSummary`, `TestServicePublicationExporterVegetation`, front `AppVegetation.test.js`.
 
 Indice  Nom complet Ce qu'il mesure spécifiquement  Utilité pour notre étude
 NDVI    Normalized Difference Vegetation Index  La densité globale de la végétation et la présence de chlorophylle active (via le spectre Rouge).   Détecter la fracture verte : Distinguer instantanément les zones purement minérales/bétonnées des zones végétalisées dans les quartiers.

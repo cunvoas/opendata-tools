@@ -205,10 +205,10 @@ public class ExportDashboardService {
 				state.setIsochrone(exists(root, geoPath("isochrones", com2co.getId(), year, "isochrone")));
 				state.setCarres(exists(root, geoPath("carres", com2co.getId(), year, "carre")));
 				state.setIris(exists(root, geoPath("iris", com2co.getId(), year, "iris")));
-				state.setNdvi(exists(root, ndviPath(com2co.getId(), year, null)));
+				state.setNdvi(exists(root, ndviPath(com2co.getId(), null)));
 				state.setCitiesTotal(cities.size());
 				state.setCitiesWithStats(countCityStats(root, com2co, cities, year));
-				state.setCitiesWithNdvi(countCityNdvi(root, com2co, cities, year));
+				state.setCitiesWithNdvi(countCityNdvi(root, com2co, cities));
 				state.computeStatus();
 				if ("PARTIEL".equals(state.getStatus())) {
 					dashboard.getWarnings().add("Export partiel : EPCI " + com2co.getName() + " / " + year);
@@ -371,17 +371,16 @@ public class ExportDashboardService {
 	}
 
 	/**
-	 * Compte les communes ayant un fichier NDVI pour une année.
+	 * Compte les communes ayant un fichier NDVI.
 	 * @param root racine du dépôt
 	 * @param com2co communauté de communes
 	 * @param cities communes de l'EPCI
-	 * @param year année de référence
 	 * @return nombre de communes avec NDVI
 	 */
-	private int countCityNdvi(String root, CommunauteCommune com2co, List<City> cities, Integer year) {
+	private int countCityNdvi(String root, CommunauteCommune com2co, List<City> cities) {
 		int count = 0;
 		for (City city : cities) {
-			if (city.getInseeCode() != null && exists(root, ndviPath(com2co.getId(), year, city.getInseeCode()))) {
+			if (city.getInseeCode() != null && exists(root, ndviPath(com2co.getId(), city.getInseeCode()))) {
 				count++;
 			}
 		}
@@ -424,14 +423,13 @@ public class ExportDashboardService {
 	/**
 	 * Chemin relatif du fichier NDVI d'un EPCI, ou d'une commune si un code INSEE est fourni.
 	 * @param c2cId identifiant de l'EPCI
-	 * @param year année de référence
 	 * @param insee code INSEE de la commune, null pour l'EPCI
 	 * @return chemin relatif du fichier NDVI
 	 */
-	private String ndviPath(Long c2cId, Integer year, String insee) {
+	private String ndviPath(Long c2cId, String insee) {
 		if (insee == null) {
-			return "data/ndvi/" + c2cId + "/ndvi_" + year + "_" + c2cId + ".json";
+			return "data/ndvi/" + c2cId + "/ndvi_" + c2cId + ".json";
 		}
-		return "data/ndvi/" + c2cId + "/" + insee + "/ndvi_" + year + "_" + insee + ".json";
+		return "data/ndvi/" + c2cId + "/" + insee + "/ndvi_" + insee + ".json";
 	}
 }

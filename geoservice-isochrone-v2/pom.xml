@@ -7,13 +7,13 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.2.0</version>
+    <version>4.2.1</version>
     <relativePath />
   </parent>
   
   <groupId>com.github.cunvoas</groupId>
   <artifactId>geoservice-isochrone</artifactId>
-  <version>2.1.9</version>
+  <version>2.1.10</version>
   <name>geoservice-isochrone-v2</name>
 
   <licenses>
@@ -40,7 +40,7 @@
       <dependency>
         <groupId>org.json</groupId>
         <artifactId>json</artifactId>
-        <version>20260814</version>
+        <version>20261213</version>
       </dependency>
       <dependency>
         <groupId>org.apache.tomcat.embed</groupId>
@@ -50,7 +50,7 @@
     <dependency>
         <groupId>org.flywaydb</groupId>
         <artifactId>flyway-core</artifactId>
-        <version>13.14.0</version>
+        <version>13.15.0</version>
     </dependency>
     
     </dependencies>
@@ -217,7 +217,7 @@
     <dependency>
       <groupId>org.choco-solver</groupId>
       <artifactId>choco-solver</artifactId>
-      <version>6.0.4</version>
+      <version>6.0.5</version>
     </dependency>
 
 
@@ -303,9 +303,26 @@
   
   <build>
     <resources>
+      <!-- filtering des yml uniquement : @project.version@ + évite de filtrer les binaires -->
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>true</filtering>
+        <includes>
+          <include>**/application*.yml</include>
+        </includes>
+        <excludes>
+          <exclude>**/application-dev.yml</exclude>
+          <exclude>**/application-pi*.yml</exclude>
+          <exclude>**/application-nuc.yml</exclude>
+          <exclude>**/application-rep.yml</exclude>
+          <exclude>**/application-secret.yml</exclude>
+          <exclude>**/*.secret*</exclude>
+        </excludes>
+      </resource>
       <resource>
         <directory>src/main/resources</directory>
         <excludes>
+          <exclude>**/application*.yml</exclude>
           <exclude>**/application-dev.yml</exclude>
           <exclude>**/application-pi*.yml</exclude>
           <exclude>**/application-nuc.yml</exclude>
@@ -357,7 +374,7 @@
       <plugin>
         <groupId>org.flywaydb</groupId>
         <artifactId>flyway-maven-plugin</artifactId>
-        <version>13.14.0</version>
+        <version>13.15.0</version>
         <configuration>
           <url>${FLYWAY_URL}</url>
           <user>${FLYWAY_USER}</user>

@@ -17,7 +17,6 @@ import "leaflet-fullscreen/dist/Leaflet.fullscreen.js";
 import { ref } from 'vue';
 import { hexToRgba } from "../utils/color.js";
 import { getNdviCategory, getNdviColor, NDVI_CONTOUR_DALTONIEN } from "../utils/ndvi.js";
-import { interpreterStatistiquesNdvi } from "../utils/ndviInterpretation.js";
 import { availableIndices, vegetationEvaluation, anomalieLabel } from "../utils/vegetation.js";
 import { features, DATA_MODE, STATIC_ON_GIT, DYNAMIC_ON_LOCAL } from "../utils/config.js";
 import axios from 'axios';
@@ -166,8 +165,8 @@ function getColorLegend(legendeDense, colorblindMode = false) {
   }
 
 
-// Sélection des calques mémorisée à l'activation du mode NDVI, restaurée à sa sortie.
-const CALQUES_AVANT_NDVI = 'layers-avant-ndvi';
+// Sélection des calques mémorisée à l'activation du mode végétation, restaurée à sa sortie.
+const CALQUES_AVANT_VEGETATION = 'layers-avant-vegetation';
 
 export default {
   name: "Isochrone",
@@ -210,8 +209,8 @@ export default {
       showParcs: false,
       showCadastre: false,
       colorblindMode,
-      ndviMode: false,
-      ndviEnabled: features.ndvi,
+      vegetationMode: false,
+      vegetationEnabled: features.ndvi,
       refreshKey: 0,
       legendeDense: true,
       zoom: 14,
@@ -382,10 +381,10 @@ export default {
       this.colorblindMode = !this.colorblindMode;
       this.onColorModeChange();
     },
-    toggleNdviMode() {
-      this.ndviMode = !this.ndviMode;
-      if (this.ndviMode) {
-        localStorage.setItem(CALQUES_AVANT_NDVI, JSON.stringify({
+    toggleVegetationMode() {
+      this.vegetationMode = !this.vegetationMode;
+      if (this.vegetationMode) {
+        localStorage.setItem(CALQUES_AVANT_VEGETATION, JSON.stringify({
           showParcs: this.showParcs,
           showIsochrones: this.showIsochrones,
           showCarre: this.showCarre,
@@ -393,13 +392,13 @@ export default {
         }));
         Object.assign(this, { showParcs: true, showIsochrones: false, showCarre: false, showCadastre: false });
       } else {
-        const memoire = JSON.parse(localStorage.getItem(CALQUES_AVANT_NDVI) || 'null');
-        localStorage.removeItem(CALQUES_AVANT_NDVI);
+        const memoire = JSON.parse(localStorage.getItem(CALQUES_AVANT_VEGETATION) || 'null');
+        localStorage.removeItem(CALQUES_AVANT_VEGETATION);
         if (memoire) Object.assign(this, memoire);
       }
       this.updateParcLayerStyle();
-      // La légende NDVI de la page parente suit le mode.
-      this.$emit('ndvi-mode-changed', this.ndviMode);
+      // La légende de végétation de la page parente suit le mode.
+      this.$emit('vegetation-mode-changed', this.vegetationMode);
     },
     updateParcLayerStyle() {
       const parcsLayer = this.$refs.parcsLayer?.leafletObject;
@@ -421,7 +420,7 @@ export default {
       window.dispatchEvent(new CustomEvent('colorblind-mode-changed', { detail: this.colorblindMode }));
     },
     computeParcStyle(feature) {
-      if (this.ndviMode && feature?.properties?.ndviEnabled) {
+      if (this.vegetationMode && feature?.properties?.ndviEnabled) {
         const ndviColor = getNdviColor(feature?.properties?.ndviMean, this.colorblindMode);
         // En mode daltonien, le contour sombre délimite chaque parc sur le fond de carte.
         const contour = this.colorblindMode
@@ -766,23 +765,23 @@ export default {
       });
     },
 
-    formatNdviValue(value) {
+    formatIndiceValue(value) {
       if (value === null || value === undefined || value === '') return 'N/A';
       const numeric = Number.parseFloat(String(value).replace(',', '.'));
       if (Number.isNaN(numeric)) return 'N/A';
       return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(numeric);
     },
     buildNdviHtml(properties) {
-      if (!this.ndviEnabled || !properties?.ndviEnabled) return '';
+      if (!this.vegetationEnabled || !properties?.ndviEnabled) return '';
       const mean = Number(properties.ndviMean);
       if (properties.ndviMean === null || properties.ndviMean === undefined || !Number.isFinite(mean)) {
         return '<span style="display:block">NDVI : pas encore calculé</span>';
       }
       const category = getNdviCategory(properties.ndviMean);
       const color = getNdviColor(properties.ndviMean, this.colorblindMode);
-      let html = `<span style="display:block;margin-top:.3em"><b>NDVI moyen : ${this.formatNdviValue(mean)}</b>`;
+      let html = `<span style="display:block;margin-top:.3em"><b>NDVI moyen : ${this.formatIndiceValue(mean)}</b>`;
       if (properties.ndviMin != null && properties.ndviMax != null) {
-        html += ` (min ${this.formatNdviValue(properties.ndviMin)}, max ${this.formatNdviValue(properties.ndviMax)})`;
+        html += ` (min ${this.formatIndiceValue(properties.ndviMin)}, max ${this.formatIndiceValue(properties.ndviMax)})`;
       }
       html += '</span>';
       html += `<span style="display:block"><span style="display:inline-block;width:.8em;height:.8em;margin-right:.3em;border:1px solid #555;background:${color}"></span><i>${category.range} :</i> ${category.description}</span>`;
@@ -790,7 +789,7 @@ export default {
     },
     buildParkDetailHtml(properties) {
       const name = escapeHtml(properties?.name || 'Parc sans nom');
-      if (!this.ndviEnabled || !properties?.ndviEnabled) {
+      if (!this.vegetationEnabled || !properties?.ndviEnabled) {
         return `<div style="text-align:left"><b>${name}</b></div>`;
       }
       let html = `<div style="text-align:left"><div><b>${name}</b></div>`;
@@ -798,23 +797,14 @@ export default {
        if (Number.isFinite(mean)) {
          let paren = '';
          if (properties?.ndviMin != null && properties?.ndviMax != null) {
-           paren = ` (min ${this.formatNdviValue(properties.ndviMin)}, max ${this.formatNdviValue(properties.ndviMax)}`;
+           paren = ` (min ${this.formatIndiceValue(properties.ndviMin)}, max ${this.formatIndiceValue(properties.ndviMax)}`;
            const std = Number(properties?.ndviStddev);
-           if (Number.isFinite(std)) paren += `, écart-type ${this.formatNdviValue(std)}`;
+           if (Number.isFinite(std)) paren += `, écart-type ${this.formatIndiceValue(std)}`;
            paren += ')';
          }
-         html += `<span style="display:block;margin-top:.3em"><b>NDVI moyen : ${this.formatNdviValue(mean)}</b>${paren}</span>`;
+         html += `<span style="display:block;margin-top:.3em"><b>NDVI moyen : ${this.formatIndiceValue(mean)}</b>${paren}</span>`;
        } else {
          html += '<span style="display:block;margin-top:.3em">NDVI : pas encore calculé</span>';
-       }
-       const diagnostic = interpreterStatistiquesNdvi({
-         moyenne: properties?.ndviMean,
-         minimum: properties?.ndviMin,
-         maximum: properties?.ndviMax,
-         ecartType: properties?.ndviStddev,
-       });
-       if (diagnostic) {
-         html += `<span style="display:block;margin-top:.3em">${diagnostic.replace(/\n/g, '<br>').replace('Diagnostic :', '<b>Diagnostic :</b>').replace('Structure spatiale :', '<b>Structure spatiale :</b>')}</span>`;
        }
        html += this.buildVegetationHtml(properties);
        html += '</div>';
@@ -829,12 +819,12 @@ export default {
       availableIndices(properties)
         .filter((stats) => stats.label !== 'NDVI')
         .forEach((stats) => {
-          html += `<span style="display:block;margin-top:.3em"><b>${stats.label} moyen : ${this.formatNdviValue(stats.mean)}</b>`;
+          html += `<span style="display:block;margin-top:.3em"><b>${stats.label} moyen : ${this.formatIndiceValue(stats.mean)}</b>`;
           const bounds = [];
           if (stats.min !== null && stats.max !== null) {
-            bounds.push(`min ${this.formatNdviValue(stats.min)}, max ${this.formatNdviValue(stats.max)}`);
+            bounds.push(`min ${this.formatIndiceValue(stats.min)}, max ${this.formatIndiceValue(stats.max)}`);
           }
-          if (stats.std !== null) bounds.push(`écart-type ${this.formatNdviValue(stats.std)}`);
+          if (stats.std !== null) bounds.push(`écart-type ${this.formatIndiceValue(stats.std)}`);
           if (bounds.length) html += ` (${bounds.join(', ')})`;
           html += '</span>';
         });
@@ -844,7 +834,7 @@ export default {
         html += '<span style="display:block;margin-top:.3em">';
         if (evaluation.recouvrement) html += `Recouvrement : <b>${escapeHtml(evaluation.recouvrement)}</b><br>`;
         if (evaluation.score !== null) {
-          let score = `Score santé : <b>${this.formatNdviValue(evaluation.score)} / 100</b>`;
+          let score = `Score santé : <b>${this.formatIndiceValue(evaluation.score)} / 100</b>`;
           if (evaluation.confiance) score += ` (confiance ${escapeHtml(evaluation.confiance)})`;
           html += `${score}<br>`;
         }
@@ -937,7 +927,7 @@ export default {
           layer.on('click', () => this.showParkDetail(feature.properties));
         }
 
-        // Appliquer la couleur du mode courant (daltonien ou NDVI)
+        // Appliquer la couleur du mode courant (daltonien ou végétation)
         const style = this.computeParcStyle(feature);
         
         // setStyle only works on paths (Polygon, Polyline), not on Point markers or FeatureGroup
@@ -981,8 +971,8 @@ export default {
    * Used here to add custom HTML content to the Leaflet control element.
    */
   mounted() {
-      // Chaque arrivée sur la carte est une nouvelle consultation : sélection nominale, mémoire NDVI effacée.
-      localStorage.removeItem(CALQUES_AVANT_NDVI);
+      // Chaque arrivée sur la carte est une nouvelle consultation : sélection nominale, mémoire végétation effacée.
+      localStorage.removeItem(CALQUES_AVANT_VEGETATION);
       // Émettre le mode daltonien initial au parent (depuis localStorage)
       this.$emit('colorblind-mode-changed', this.colorblindMode);
   },
@@ -1244,14 +1234,14 @@ export default {
         </button>
       </l-control>
 
-      <l-control v-if="ndviEnabled" position="topright">
+      <l-control v-if="vegetationEnabled" position="topright">
         <button
           type="button"
-          class="ndvi-toggle"
-          :class="{ 'ndvi-toggle--active': ndviMode }"
-          :aria-pressed="ndviMode ? 'true' : 'false'"
+          class="vegetation-toggle"
+          :class="{ 'vegetation-toggle--active': vegetationMode }"
+          :aria-pressed="vegetationMode ? 'true' : 'false'"
           title="Colorie les parcs selon leur végétation."
-          @click="toggleNdviMode"
+          @click="toggleVegetationMode"
         >
           <span aria-hidden="true">🌿</span>
           Végétation
@@ -1378,7 +1368,7 @@ export default {
 
 /* Bouton accessibilité (mode daltonien) - haut droit de la carte */
 .a11y-toggle,
-.ndvi-toggle {
+.vegetation-toggle {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1394,24 +1384,24 @@ export default {
 }
 
 .a11y-toggle:hover,
-.ndvi-toggle:hover {
+.vegetation-toggle:hover {
   background: #f3f4f6;
 }
 
 .a11y-toggle:focus-visible,
-.ndvi-toggle:focus-visible {
+.vegetation-toggle:focus-visible {
   outline: 3px solid #1d4ed8;
   outline-offset: 2px;
 }
 
 .a11y-toggle--active,
-.ndvi-toggle--active {
+.vegetation-toggle--active {
   background: #1f2937;
   color: #ffffff;
 }
 
 .a11y-toggle--active:hover,
-.ndvi-toggle--active:hover {
+.vegetation-toggle--active:hover {
   background: #374151;
 }
 

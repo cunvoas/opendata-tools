@@ -67,7 +67,7 @@ describe('Isochrone - bouton accessibilité (mode daltonien)', () => {
   });
 });
 
-describe('Isochrone - mode et détail NDVI', () => {
+describe('Isochrone - mode et détail végétation', () => {
   beforeEach(() => {
     localStorage.clear();
     const detail = document.createElement('div');
@@ -88,13 +88,19 @@ describe('Isochrone - mode et détail NDVI', () => {
       ndviMin: 0.1,
       ndviMax: 0.9,
       ndviStddev: 0.3,
-      ndviAcquisitionDate: '2025-06-10'
+      ndviAcquisitionDate: '2025-06-10',
+      vegetationRecouvrement: 'Couvert faible / Pelouse ouverte ou arbustif jeune',
+      vegetationScore: 42.5,
+      vegetationConfiance: 'Moyenne',
+      vegetationDiagnostic: 'Normal',
+      vegetationHomogeneite: 'Homogène',
+      vegetationAnomalie: false
     }
   };
 
-  it('active le bouton NDVI sans ajouter d’entrée de calque', async () => {
+  it('active le bouton Végétation sans ajouter d’entrée de calque', async () => {
     const wrapper = mountIsochrone();
-    const button = wrapper.find('button.ndvi-toggle');
+    const button = wrapper.find('button.vegetation-toggle');
 
     expect(button.exists()).toBe(true);
     expect(button.attributes('aria-pressed')).toBe('false');
@@ -105,7 +111,7 @@ describe('Isochrone - mode et détail NDVI', () => {
 
   it('colore les parcs selon le NDVI et laisse les parcs sans mesure en neutre', () => {
     const wrapper = mountIsochrone();
-    wrapper.vm.ndviMode = true;
+    wrapper.vm.vegetationMode = true;
 
     expect(wrapper.vm.computeParcStyle(feature).fillColor).toBe(NDVI_CATEGORIES[3].color);
     expect(wrapper.vm.computeParcStyle({ properties: { ndviEnabled: true } }).fillColor).toBe('#959595');
@@ -113,7 +119,7 @@ describe('Isochrone - mode et détail NDVI', () => {
 
   it('colore chaque parc avec la couleur de sa catégorie de la grille NDVI', () => {
     const wrapper = mountIsochrone();
-    wrapper.vm.ndviMode = true;
+    wrapper.vm.vegetationMode = true;
 
     NDVI_CATEGORIES.forEach((category) => {
       const ndviMean = Number.isFinite(category.min) ? category.min : -0.2;
@@ -124,19 +130,19 @@ describe('Isochrone - mode et détail NDVI', () => {
 
   it('prévient la page quand le mode NDVI change, pour sa légende', async () => {
     const wrapper = mountIsochrone();
-    const button = wrapper.find('button.ndvi-toggle');
+    const button = wrapper.find('button.vegetation-toggle');
 
     await button.trigger('click');
     await button.trigger('click');
 
-    expect(wrapper.emitted('ndvi-mode-changed')).toEqual([[true], [false]]);
+    expect(wrapper.emitted('vegetation-mode-changed')).toEqual([[true], [false]]);
   });
 
   it('restyle le calque des parcs à chaque changement de mode NDVI', async () => {
     const setStyle = vi.fn();
     const geoJsonStub = { template: '<div />', data: () => ({ leafletObject: { setStyle } }) };
     const wrapper = mount(Isochrone, { global: { stubs: { ...stubs, 'l-geo-json': geoJsonStub } } });
-    const button = wrapper.find('button.ndvi-toggle');
+    const button = wrapper.find('button.vegetation-toggle');
     const dense = NDVI_CATEGORIES[3].color;
 
     await button.trigger('click');
@@ -148,11 +154,11 @@ describe('Isochrone - mode et détail NDVI', () => {
     expect(setStyle.mock.calls[1][0](feature).fillColor).not.toBe(dense);
   });
 
-  it('masque le bouton NDVI et toute information NDVI quand le feature flag est inactif', () => {
+  it('masque le bouton Végétation et toute information de végétation quand le feature flag est inactif', () => {
     features.ndvi = false;
     const wrapper = mountIsochrone();
 
-    expect(wrapper.find('button.ndvi-toggle').exists()).toBe(false);
+    expect(wrapper.find('button.vegetation-toggle').exists()).toBe(false);
     expect(wrapper.vm.buildNdviHtml(feature.properties)).toBe('');
   });
 
@@ -172,8 +178,10 @@ describe('Isochrone - mode et détail NDVI', () => {
     expect(html).toContain('Citadelle');
     expect(html).toContain('<b>NDVI moyen : 0,593</b>');
     expect(html).toContain('(min 0,100, max 0,900, écart-type 0,300)');
-    expect(html).toContain('Végétation en croissance');
-    expect(html).toContain('Structure spatiale');
+    expect(html).not.toContain('Structure spatiale');
+    expect(html).toContain('Recouvrement : <b>Couvert faible / Pelouse ouverte ou arbustif jeune</b>');
+    expect(html).toContain('Score santé : <b>42,500 / 100</b> (confiance Moyenne)');
+    expect(html).toContain('Diagnostic : Normal');
   });
 
   it('affiche les autres indices et l’évaluation de végétation dans le détail', () => {
@@ -256,7 +264,7 @@ describe('Isochrone - changement d’EPCI', () => {
   });
 });
 
-describe('Isochrone - sélection des calques en mode NDVI', () => {
+describe('Isochrone - sélection des calques en mode végétation', () => {
   const coches = (wrapper) => ({
     parcs: wrapper.find('#cbParcs').element.checked,
     isochrones: wrapper.find('#cbIsochrones').element.checked,
@@ -268,61 +276,61 @@ describe('Isochrone - sélection des calques en mode NDVI', () => {
     localStorage.clear();
   });
 
-  it('coche Parcs et décoche les autres calques à l’activation du mode NDVI', async () => {
+  it('coche Parcs et décoche les autres calques à l’activation du mode végétation', async () => {
     const wrapper = mountIsochrone();
     await wrapper.find('#cbIsochrones').setValue(true);
 
-    await wrapper.find('button.ndvi-toggle').trigger('click');
+    await wrapper.find('button.vegetation-toggle').trigger('click');
 
     expect(coches(wrapper)).toEqual({ parcs: true, isochrones: false, carres: false, cadastre: false });
   });
 
-  it('restaure la sélection d’avant NDVI à la sortie du mode, et efface la mémoire', async () => {
+  it('restaure la sélection d’avant végétation à la sortie du mode, et efface la mémoire', async () => {
     const wrapper = mountIsochrone();
     await wrapper.find('#cbIsochrones').setValue(true);
     await wrapper.find('#cbCadastre').setValue(true);
     const avant = coches(wrapper);
-    const bouton = wrapper.find('button.ndvi-toggle');
+    const bouton = wrapper.find('button.vegetation-toggle');
 
     await bouton.trigger('click');
     await bouton.trigger('click');
 
     expect(coches(wrapper)).toEqual(avant);
-    expect(localStorage.getItem('layers-avant-ndvi')).toBeNull();
+    expect(localStorage.getItem('layers-avant-vegetation')).toBeNull();
   });
 
-  it('mémorise la sélection dans localStorage pendant le mode NDVI', async () => {
+  it('mémorise la sélection dans localStorage pendant le mode végétation', async () => {
     const wrapper = mountIsochrone();
     await wrapper.find('#cbCarre').setValue(false);
 
-    await wrapper.find('button.ndvi-toggle').trigger('click');
+    await wrapper.find('button.vegetation-toggle').trigger('click');
 
-    expect(JSON.parse(localStorage.getItem('layers-avant-ndvi'))).toEqual({
+    expect(JSON.parse(localStorage.getItem('layers-avant-vegetation'))).toEqual({
       showParcs: false, showIsochrones: false, showCarre: false, showCadastre: false
     });
   });
 
-  it('repart de la sélection nominale à chaque arrivée sur la carte, mémoire NDVI effacée', () => {
-    localStorage.setItem('layers-avant-ndvi', JSON.stringify({
+  it('repart de la sélection nominale à chaque arrivée sur la carte, mémoire végétation effacée', () => {
+    localStorage.setItem('layers-avant-vegetation', JSON.stringify({
       showParcs: false, showIsochrones: true, showCarre: false, showCadastre: true
     }));
 
     const wrapper = mountIsochrone();
 
     expect(coches(wrapper)).toEqual({ parcs: false, isochrones: false, carres: true, cadastre: false });
-    expect(localStorage.getItem('layers-avant-ndvi')).toBeNull();
-    expect(wrapper.find('button.ndvi-toggle').attributes('aria-pressed')).toBe('false');
+    expect(localStorage.getItem('layers-avant-vegetation')).toBeNull();
+    expect(wrapper.find('button.vegetation-toggle').attributes('aria-pressed')).toBe('false');
   });
 });
 
-describe('Isochrone - couleurs NDVI en mode daltonien', () => {
+describe('Isochrone - couleurs de végétation en mode daltonien', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('en mode daltonien, les parcs NDVI ont la palette daltonienne et un contour sombre', () => {
+  it('en mode daltonien, les parcs végétation ont la palette daltonienne et un contour sombre', () => {
     const wrapper = mountIsochrone();
-    wrapper.vm.ndviMode = true;
+    wrapper.vm.vegetationMode = true;
     wrapper.vm.colorblindMode = true;
 
     const style = wrapper.vm.computeParcStyle({ properties: { ndviEnabled: true, ndviMean: 0.6 } });
@@ -331,9 +339,9 @@ describe('Isochrone - couleurs NDVI en mode daltonien', () => {
     expect(style.color).toBe(NDVI_CONTOUR_DALTONIEN);
   });
 
-  it('hors mode daltonien, le contour NDVI reprend la couleur du parc', () => {
+  it('hors mode daltonien, le contour de végétation reprend la couleur du parc', () => {
     const wrapper = mountIsochrone();
-    wrapper.vm.ndviMode = true;
+    wrapper.vm.vegetationMode = true;
 
     const style = wrapper.vm.computeParcStyle({ properties: { ndviEnabled: true, ndviMean: 0.6 } });
 

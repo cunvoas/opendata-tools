@@ -6,6 +6,8 @@ Périmètre : `geoservice-isochrone-v2` (backend Spring Boot, templates Thymelea
 État revu : working tree au 2026-11-22, y compris les changements non commités (garde Siren, statistiques v2, messages d'erreur IHM).
 Statut : **revue seule**. Aucun code applicatif n'est modifié par ce document.
 
+> **Note (2026-12-22)** — Revue conservée dans son état du 2026-11-22. Depuis, le chantier végétation a renommé les classes/endpoints/écrans NDVI en `*Vegetation*` (tables `vegetation_results` / `vegetation_job`, API `/map/vegetation/summaries`, écrans `/vegetation` et `/mvc/vegetation`, suivi `/mvc/management/jobs/vegetation/progress`) et supprimé l'année des exports de végétation (`data/ndvi/{com2coId}/ndvi_{com2coId}.json`, `data/ndvi/{com2coId}/{insee}/ndvi_{insee}.json`). Les références ci-dessous à `writeNdviJson`, `NdviBatchJobService`, `/ndvi/request` et `ndviProgress` décrivent l'état audité à cette date.
+
 ## 1. SCOPE
 
 ### Dans le périmètre

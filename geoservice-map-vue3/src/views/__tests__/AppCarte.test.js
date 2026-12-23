@@ -56,7 +56,7 @@ describe('AppCarte', () => {
     const wrapper = mountAppCarte();
     const isochrone = wrapper.findComponent('[data-stub="isochrone"]');
 
-    isochrone.vm.$emit('ndvi-mode-changed', true);
+    isochrone.vm.$emit('vegetation-mode-changed', true);
     await wrapper.vm.$nextTick();
 
     const rows = ndviRows(wrapper);
@@ -69,7 +69,7 @@ describe('AppCarte', () => {
       expect(row.find('td div').attributes('style')).toContain(hexToRgba(NDVI_CATEGORIES[index].color, 0.5));
     });
 
-    isochrone.vm.$emit('ndvi-mode-changed', false);
+    isochrone.vm.$emit('vegetation-mode-changed', false);
     await wrapper.vm.$nextTick();
     expect(ndviRows(wrapper).every(isHidden)).toBe(true);
   });
@@ -90,7 +90,7 @@ describe('AppCarte', () => {
     const isochrone = wrapper.findComponent('[data-stub="isochrone"]');
 
     isochrone.vm.$emit('colorblind-mode-changed', true);
-    isochrone.vm.$emit('ndvi-mode-changed', true);
+    isochrone.vm.$emit('vegetation-mode-changed', true);
     await wrapper.vm.$nextTick();
 
     ndviRows(wrapper).forEach((row, index) => {

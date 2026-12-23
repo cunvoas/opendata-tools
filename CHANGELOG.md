@@ -1,6 +1,14 @@
 # Changelog
 
 
+
+## V2.1.10 - 2026-12-23
+
+ - Enrichissement des informations de méthodologie
+ - Revue de version des dépendances
+ - Refonte des traitements de végetalisation
+ - video.js supprimé suite au fix cybersecurité
+ 
 ## V2.1.9 - 2026-12-18
 
  - création en masse de parcs et jardins depuis les données OSM

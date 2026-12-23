@@ -100,7 +100,7 @@ class TestPublishService {
 		assertTrue(status.getSteps().stream().allMatch(s -> s.getState() == PublicationStatus.StepState.DONE));
 		assertEquals("referentiel", status.getFiles().get(0).getType());
 		assertEquals("territoires", status.getFiles().get(11).getType());
-		assertEquals(tempDir + "/data/ndvi/1/ndvi_2025_1.json", status.getFiles().get(10).getPath());
+		assertEquals(tempDir + "/data/ndvi/1/ndvi_1.json", status.getFiles().get(10).getPath());
 		assertEquals(tempDir + "/data/territoires.json", status.getFiles().get(11).getPath());
 	}
 
@@ -156,7 +156,7 @@ class TestPublishService {
 		Files.writeString(tempDir.resolve("data/stats/com2co/1/stats_c2c_1_urbans_2025.json"), "{}");
 		Files.writeString(tempDir.resolve("data/stats/com2co/1/stats_c2c_1_suburbs_2025.json"), "{}");
 		Files.writeString(tempDir.resolve("data/stats/com2co/1/stats_c2c_1_all_2025.json"), "{}");
-		Files.writeString(tempDir.resolve("data/ndvi/1/ndvi_2025_1.json"), "{}");
+		Files.writeString(tempDir.resolve("data/ndvi/1/ndvi_1.json"), "{}");
 		Files.writeString(tempDir.resolve("geojson/parkOutline/1/parkOutline_2025_1.json"), "{}");
 		Files.writeString(tempDir.resolve("geojson/isochrones/1/isochrone_2025_1.json"), "{}");
 		Files.writeString(tempDir.resolve("geojson/carres/1/carre_2025_1.json"), "{}");
