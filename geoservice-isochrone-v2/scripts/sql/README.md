@@ -10,6 +10,8 @@ Ce dossier contient les scripts d'analyse et de nettoyage des doublons
 | `12_parc_jardin_chevauchements.sql` | non | homonymes `parc_jardin`, contours qui se recouvrent, points identiques |
 | `20_cleanup_park.sql` | **oui** | nettoyage psql avec variables (`-v park_area_id=...`) |
 | `30_cleanup_park_function.sql` | DDL | crée la fonction `public.clean_park_duplicate(...)` |
+| `40_insert_vegetation_job_iris_cadastre_region.sql` | **oui** | ajoute les jobs `vegetation_job` IRIS et CADASTRE d'une région, sans doublon |
+| `pgadmin/40_insert_vegetation_job_iris_cadastre_region_pgadmin.sql` | **oui** | même ajout, sans variables psql (`ROLLBACK` par défaut) |
 | `pgadmin/20_cleanup_park_pgadmin.sql` | **oui** | même nettoyage, sans variables psql (ids littéraux, `ROLLBACK` par défaut) |
 | `pgadmin/README.md` | non | mode d'emploi détaillé pour pgAdmin |
 
@@ -35,6 +37,21 @@ psql "$DB_URL" -f scripts/sql/11_park_area_chevauchements.sql
 ```
 
 En pgAdmin, voir `pgadmin/README.md` (les méta-commandes `\` ne sont pas supportées).
+
+### Ajout des jobs de végétation IRIS / CADASTRE par région
+
+```bash
+psql "$DB_URL" -f scripts/sql/40_insert_vegetation_job_iris_cadastre_region.sql \
+  -v id_region=9
+```
+
+Le script affiche les volumes avant insertion, insère uniquement les IRIS et
+CADASTRE de la région qui n'ont pas déjà une ligne `vegetation_job` du même
+type (quel que soit le statut), puis affiche les volumes après insertion.
+
+Version pgAdmin : ouvrir `scripts/sql/pgadmin/40_insert_vegetation_job_iris_cadastre_region_pgadmin.sql`,
+éditer uniquement `id_region` dans le bloc `CIBLE`, exécuter (F5), vérifier les
+compteurs, puis remplacer `ROLLBACK` par `COMMIT` et ré-exécuter.
 
 ## 2. Détection
 

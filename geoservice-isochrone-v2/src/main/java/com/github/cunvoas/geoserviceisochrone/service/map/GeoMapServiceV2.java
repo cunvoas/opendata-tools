@@ -39,6 +39,7 @@ import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ParkPropos
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ParkView;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ProjetSimulView;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ProjetSimulWorkView;
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.VegetationView;
 import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationClientCopernicus;
 import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationStatistics;
 import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationEvaluator;
@@ -231,6 +232,8 @@ public class GeoMapServiceV2 {
 				cv.setIdInsee(cadastre.getIdInsee());
 				cv.setNom(cadastre.getNom());
 				//cv.setCommunauteCommune(com2co.get().getName());
+				cv.setNdviEnabled(clientCopernicusVegetation.isEnabled());
+				applyVegetation(cv, cadastre.getIdInsee());
 				feature.setProperties(cv);
 			}
 		}
@@ -273,6 +276,8 @@ public class GeoMapServiceV2 {
 					cv.setIdInsee(cadastre.getIdInsee());
 					cv.setNom(cadastre.getNom());
 					cv.setCommunauteCommune(com2co.get().getName());
+					cv.setNdviEnabled(clientCopernicusVegetation.isEnabled());
+					applyVegetation(cv, cadastre.getIdInsee());
 					feature.setProperties(cv);
 				}
     		}
@@ -304,6 +309,8 @@ public class GeoMapServiceV2 {
 					CadastreView cv = new CadastreView();
 					cv.setIdInsee(cadastre.getIdInsee());
 					cv.setNom(cadastre.getNom());
+					cv.setNdviEnabled(clientCopernicusVegetation.isEnabled());
+					applyVegetation(cv, cadastre.getIdInsee());
 					feature.setProperties(cv);
 				}
     		}
@@ -1109,35 +1116,7 @@ public class GeoMapServiceV2 {
 	 * @param parcEtJardinId identifiant du parc
 	 */
 	private void applyVegetation(ParkGardenView pv, Long parcEtJardinId) {
-		VegetationResults latest = latestVegetation(parcEtJardinId);
-		if (latest == null) {
-			return;
-		}
-		pv.setNdviMean(latest.getNdviMean());
-		pv.setNdviMin(latest.getNdviMin());
-		pv.setNdviMax(latest.getNdviMax());
-		pv.setNdviStddev(latest.getNdviStddev());
-		pv.setNdreMean(latest.getNdreMean());
-		pv.setNdreMin(latest.getNdreMin());
-		pv.setNdreMax(latest.getNdreMax());
-		pv.setNdreStddev(latest.getNdreStddev());
-		pv.setGndviMean(latest.getGndviMean());
-		pv.setGndviMin(latest.getGndviMin());
-		pv.setGndviMax(latest.getGndviMax());
-		pv.setGndviStddev(latest.getGndviStddev());
-		pv.setSaviMean(latest.getSaviMean());
-		pv.setSaviMin(latest.getSaviMin());
-		pv.setSaviMax(latest.getSaviMax());
-		pv.setSaviStddev(latest.getSaviStddev());
-		pv.setNdviAcquisitionDate(latest.getNdviAcquisitionDate());
-
-		VegetationEvaluation evaluation = VegetationEvaluator.evaluate(statistics(latest));
-		pv.setVegetationRecouvrement(evaluation.recouvrement());
-		pv.setVegetationScore(evaluation.scoreSante());
-		pv.setVegetationConfiance(evaluation.confiance());
-		pv.setVegetationDiagnostic(evaluation.diagnosticPhysiologique());
-		pv.setVegetationHomogeneite(evaluation.homogeneite());
-		pv.setVegetationAnomalie(evaluation.anomalieLocaleDetectee());
+		fillVegetation(pv, latestVegetation(parcEtJardinId));
 	}
 
 	/**
@@ -1147,35 +1126,61 @@ public class GeoMapServiceV2 {
 	 * @param parcEtJardinId identifiant du parc
 	 */
 	private void applyVegetation(ParkView pv, Long parcEtJardinId) {
-		VegetationResults latest = latestVegetation(parcEtJardinId);
+		fillVegetation(pv, latestVegetation(parcEtJardinId));
+	}
+
+	/**
+	 * Complète une vue IRIS avec sa mesure de végétation.
+	 * @param view vue IRIS
+	 * @param irisFid identifiant fid de l'IRIS
+	 */
+	private void applyVegetation(IrisView view, Integer irisFid) {
+		fillVegetation(view, latestVegetationIris(irisFid));
+	}
+
+	/**
+	 * Complète une vue cadastre avec sa mesure de végétation.
+	 * @param view vue cadastre
+	 * @param cadastreId code INSEE du cadastre
+	 */
+	private void applyVegetation(CadastreView view, String cadastreId) {
+		fillVegetation(view, latestVegetationCadastre(cadastreId));
+	}
+
+	/**
+	 * Recopie les quatre indices et l'évaluation de végétation dans une vue GeoJSON.
+	 * @param view vue cible
+	 * @param latest mesure de végétation persistée, null si aucune
+	 */
+	private void fillVegetation(VegetationView view, VegetationResults latest) {
 		if (latest == null) {
 			return;
 		}
-		pv.setNdviMean(latest.getNdviMean());
-		pv.setNdviMin(latest.getNdviMin());
-		pv.setNdviMax(latest.getNdviMax());
-		pv.setNdviStddev(latest.getNdviStddev());
-		pv.setNdreMean(latest.getNdreMean());
-		pv.setNdreMin(latest.getNdreMin());
-		pv.setNdreMax(latest.getNdreMax());
-		pv.setNdreStddev(latest.getNdreStddev());
-		pv.setGndviMean(latest.getGndviMean());
-		pv.setGndviMin(latest.getGndviMin());
-		pv.setGndviMax(latest.getGndviMax());
-		pv.setGndviStddev(latest.getGndviStddev());
-		pv.setSaviMean(latest.getSaviMean());
-		pv.setSaviMin(latest.getSaviMin());
-		pv.setSaviMax(latest.getSaviMax());
-		pv.setSaviStddev(latest.getSaviStddev());
-		pv.setNdviAcquisitionDate(latest.getNdviAcquisitionDate());
+		view.setNdviMean(latest.getNdviMean());
+		view.setNdviMin(latest.getNdviMin());
+		view.setNdviMax(latest.getNdviMax());
+		view.setNdviStddev(latest.getNdviStddev());
+		view.setNdreMean(latest.getNdreMean());
+		view.setNdreMin(latest.getNdreMin());
+		view.setNdreMax(latest.getNdreMax());
+		view.setNdreStddev(latest.getNdreStddev());
+		view.setGndviMean(latest.getGndviMean());
+		view.setGndviMin(latest.getGndviMin());
+		view.setGndviMax(latest.getGndviMax());
+		view.setGndviStddev(latest.getGndviStddev());
+		view.setSaviMean(latest.getSaviMean());
+		view.setSaviMin(latest.getSaviMin());
+		view.setSaviMax(latest.getSaviMax());
+		view.setSaviStddev(latest.getSaviStddev());
+		view.setNdviAcquisitionDate(latest.getNdviAcquisitionDate());
 
 		VegetationEvaluation evaluation = VegetationEvaluator.evaluate(statistics(latest));
-		pv.setVegetationRecouvrement(evaluation.recouvrement());
-		pv.setVegetationScore(evaluation.scoreSante());
-		pv.setVegetationConfiance(evaluation.confiance());
-		pv.setVegetationDiagnostic(evaluation.diagnosticPhysiologique());
-		pv.setVegetationHomogeneite(evaluation.homogeneite());
-		pv.setVegetationAnomalie(evaluation.anomalieLocaleDetectee());
+		view.setVegetationRecouvrement(evaluation.recouvrement());
+		view.setVegetationScore(evaluation.scoreSante());
+		view.setVegetationConfiance(evaluation.confiance());
+		view.setVegetationDiagnostic(evaluation.diagnosticPhysiologique());
+		view.setVegetationHomogeneite(evaluation.homogeneite());
+		view.setVegetationAnomalie(evaluation.anomalieLocaleDetectee());
 	}
 
 	/**
@@ -1189,6 +1194,34 @@ public class GeoMapServiceV2 {
 		}
 		return vegetationResultsRepository
 				.findByTypeObjetAndParcEtJardinId(VegetationResultObjectType.PARC_ET_JARDIN, parcEtJardinId)
+				.orElse(null);
+	}
+
+	/**
+	 * Mesure de végétation persistée pour un IRIS.
+	 * @param irisFid identifiant fid de l'IRIS
+	 * @return mesure, null si aucune
+	 */
+	private VegetationResults latestVegetationIris(Integer irisFid) {
+		if (irisFid == null) {
+			return null;
+		}
+		return vegetationResultsRepository
+				.findByTypeObjetAndIrisFid(VegetationResultObjectType.IRIS, irisFid)
+				.orElse(null);
+	}
+
+	/**
+	 * Mesure de végétation persistée pour un cadastre.
+	 * @param cadastreId code INSEE du cadastre
+	 * @return mesure, null si aucune
+	 */
+	private VegetationResults latestVegetationCadastre(String cadastreId) {
+		if (cadastreId == null) {
+			return null;
+		}
+		return vegetationResultsRepository
+				.findByTypeObjetAndCadastreId(VegetationResultObjectType.CADASTRE, cadastreId)
 				.orElse(null);
 	}
 
@@ -1469,6 +1502,8 @@ public class GeoMapServiceV2 {
 			feature.setProperties(v);
 			v.setId(irisShape.getIris());
 			v.setIdIris(irisShape.getNomIris());
+			v.setNdviEnabled(clientCopernicusVegetation.isEnabled());
+			applyVegetation(v, irisShape.getFid());
 			
 			City city = cityRepository.findByInseeCode(irisShape.getCodeInsee());
 			if (city!=null) {

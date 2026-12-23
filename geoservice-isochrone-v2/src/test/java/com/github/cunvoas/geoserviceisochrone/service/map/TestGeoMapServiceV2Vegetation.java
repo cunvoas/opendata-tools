@@ -18,6 +18,8 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.CadastreView;
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.IrisView;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ParkGardenView;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ParkView;
 import com.github.cunvoas.geoserviceisochrone.model.vegetation.VegetationResultObjectType;
@@ -117,5 +119,41 @@ class TestGeoMapServiceV2Vegetation {
 		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, (Long) null);
 
 		assertNull(pv.getVegetationScore());
+	}
+
+	@Test
+	void la_vue_iris_expose_les_quatre_indices() {
+		VegetationResults result = result();
+		result.setTypeObjet(VegetationResultObjectType.IRIS);
+		result.setParcEtJardinId(null);
+		result.setIrisFid(42);
+		when(vegetationResultsRepository.findByTypeObjetAndIrisFid(
+				VegetationResultObjectType.IRIS, 42)).thenReturn(Optional.of(result));
+		IrisView view = new IrisView();
+
+		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", view, 42);
+
+		assertEquals(new BigDecimal("0.50"), view.getNdviMean());
+		assertEquals(new BigDecimal("0.45"), view.getGndviMean());
+		assertEquals(new BigDecimal("0.30"), view.getNdreMean());
+		assertEquals(new BigDecimal("0.30"), view.getSaviMean());
+		assertEquals("Couvert faible / Pelouse ouverte ou arbustif jeune", view.getVegetationRecouvrement());
+	}
+
+	@Test
+	void la_vue_cadastre_expose_les_quatre_indices() {
+		VegetationResults result = result();
+		result.setTypeObjet(VegetationResultObjectType.CADASTRE);
+		result.setParcEtJardinId(null);
+		result.setCadastreId("59350");
+		when(vegetationResultsRepository.findByTypeObjetAndCadastreId(
+				VegetationResultObjectType.CADASTRE, "59350")).thenReturn(Optional.of(result));
+		CadastreView view = new CadastreView();
+
+		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", view, "59350");
+
+		assertEquals(new BigDecimal("0.50"), view.getNdviMean());
+		assertEquals(new BigDecimal("0.30"), view.getSaviMean());
+		assertEquals("Élevée", view.getVegetationConfiance());
 	}
 }
