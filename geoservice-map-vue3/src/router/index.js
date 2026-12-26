@@ -49,11 +49,11 @@ const routes = [
     name: 'statsCommune',
     component: () => import("../views/AppStatistics.vue"),
   },
-  // Écran NDVI derrière le flag VITE_FEATURE_NDVI : sans lui, /ndvi retombe sur la redirection vers /carte.
+  // Écran végétation derrière le flag VITE_FEATURE_NDVI : sans lui, /vegetation retombe sur la redirection vers /carte.
   ...(features.ndvi ? [{
-    path: '/ndvi',
-    name: 'ndvi',
-    component: () => import("../views/AppNdvi.vue"),
+    path: '/vegetation',
+    name: 'vegetation',
+    component: () => import("../views/AppVegetation.vue"),
     meta: {
       title: 'Végétation des parcs et jardins – MEL | Parcs & Jardins',
       description: 'Indices de végétation (NDVI, NDRE, GNDVI, SAVI) mesurés par satellite sur les parcs et jardins de la Métropole Européenne de Lille : moyenne, minimum, maximum et écart-type par parc.',

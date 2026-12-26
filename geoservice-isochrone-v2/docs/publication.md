@@ -4,7 +4,7 @@ Cette documentation décrit le processus de publication des données géographiq
 
 ## Vue d'ensemble
 
-Le processus de publication permet de générer des fichiers statiques (GeoJSON) et des indicateurs de performance (statistiques de surface) pour une communauté de communes et une année données. Ces fichiers sont destinés à être consommés par le front-end ou par des services tiers.
+Le processus de publication permet de générer des fichiers statiques (GeoJSON) et des indicateurs de performance (statistiques de surface) pour une communauté de communes et une année données. Ces fichiers sont destinés à être consommés par le front-end (écran public `/vegetation`) ou par des services tiers ; les données de végétation sont sans année.
 
 ## Fonctionnement asynchrone
 
@@ -22,9 +22,10 @@ Le service de production réalise les étapes suivantes :
 
 1. **Référentiels** (`writeRegions`) : `data/regions.json`, EPCI par région `data/com2cos/{regionId}/com2cos_{regionId}.json`, villes par EPCI `data/cities/com2co/cities_{com2coId}.json` et densité `data/cities/densite.json`.
 2. **Statistiques** : par ville (`statsSurfaceService.writeStatsSurfaceByCom2CoIdAndAnnee`), zones denses (urbaines), zones péri-urbaines (suburbs), globales consolidées.
-3. **Données géographiques de l'EPCI et de l'année** : `parkOutline`, `isochrone`, `carreaux`, `iris`, puis NDVI EPCI et villes.
-4. **Index des territoires** (`writeTerritoires`) : `data/territoires.json`, classé avec le référentiel dans le commit final.
-5. **Aucun push Git** : la production s'arrête après l'écriture des fichiers.
+3. **Données géographiques de l'EPCI et de l'année** : `parkOutline`, `isochrone`, `carreaux`, `iris`.
+4. **Végétation** (`writeVegetationJson`) : résumés de végétation de l'EPCI (`data/ndvi/{com2coId}/ndvi_{com2coId}.json`) et des communes ayant des mesures (`data/ndvi/{com2coId}/{insee}/ndvi_{insee}.json`). Ces fichiers sont **sans année** : les mesures de végétation Copernicus ne portent pas de millésime.
+5. **Index des territoires** (`writeTerritoires`) : `data/territoires.json`, classé avec le référentiel dans le commit final.
+6. **Aucun push Git** : la production s'arrête après l'écriture des fichiers.
 
 `data/territoires.json` dépend des statistiques : il est écrit après elles, mais il fait partie du lot référentiel du dashboard et du commit.
 
@@ -49,3 +50,7 @@ La configuration Git attendue (`application.git.*`) est : `localPath` (clone loc
 Les fichiers générés sont stockés selon la configuration définie dans `ApplicationBusinessProperties`. Par défaut, ils se trouvent dans le dossier `jsonFileFolder` structuré comme suit :
 - `/geojson/carres/{com2coId}/carre_{annee}_{com2coId}.json`
 - `/data/stats/com2co/{com2coId}/stats_c2c_{com2coId}_..._{annee}.json`
+- `/data/ndvi/{com2coId}/ndvi_{com2coId}.json`
+- `/data/ndvi/{com2coId}/{insee}/ndvi_{insee}.json`
+
+L'écran public `/vegetation` et l'API dynamique `GET /map/vegetation/summaries?com2co=&city=` lisent ces mêmes résumés, sans paramètre d'année.

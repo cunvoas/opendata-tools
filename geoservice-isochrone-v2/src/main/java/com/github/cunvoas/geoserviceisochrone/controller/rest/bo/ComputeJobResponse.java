@@ -16,6 +16,7 @@ public class ComputeJobResponse extends ComputeJobRequest {
 	}
 	private Integer nbCarre;
 	private Integer nbIris;
+	private Integer nbCadastre;
 	private boolean canPublish;
 	private String message;
 	private PublicationStatus publication;

@@ -1,6 +1,7 @@
 package com.github.cunvoas.geoserviceisochrone.repo.reference;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.locationtech.jts.geom.Geometry;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -31,6 +32,13 @@ public interface IrisShapeRepository extends JpaRepository< IrisShape,String> {
 	 * @return List<IrisShape>
 	 */
 	List<IrisShape> findByCodeInsee(String codeInsee);
+
+	/**
+	 * Recherche un IRIS par son identifiant technique fid.
+	 * @param fid identifiant fid
+	 * @return IRIS correspondant
+	 */
+	Optional<IrisShape> findByFid(Integer fid);
 
 	
 	/**

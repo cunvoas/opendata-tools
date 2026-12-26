@@ -19,7 +19,7 @@ import com.github.cunvoas.geoserviceisochrone.config.property.ApplicationBusines
 import com.github.cunvoas.geoserviceisochrone.controller.mvc.validator.TokenManagement;
 import com.github.cunvoas.geoserviceisochrone.controller.rest.bo.ComputeJobRequest;
 import com.github.cunvoas.geoserviceisochrone.controller.rest.bo.ComputeJobResponse;
-import com.github.cunvoas.geoserviceisochrone.extern.ndvi.NdviBatchJobService;
+import com.github.cunvoas.geoserviceisochrone.extern.vegetation.VegetationBatchJobService;
 import com.github.cunvoas.geoserviceisochrone.model.admin.Contributeur;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.City;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.CommunauteCommune;
@@ -29,13 +29,13 @@ import com.github.cunvoas.geoserviceisochrone.repo.reference.CommunauteCommuneRe
 import com.github.cunvoas.geoserviceisochrone.repo.reference.ParkJardinRepository;
 import com.github.cunvoas.geoserviceisochrone.service.admin.AccessScopeService;
 import com.github.cunvoas.geoserviceisochrone.service.compute.BatchJobService;
-import com.github.cunvoas.geoserviceisochrone.service.park.OverpassBatchStatus;
-import com.github.cunvoas.geoserviceisochrone.service.park.ParkOverpassBatchService;
+import com.github.cunvoas.geoserviceisochrone.service.osm.OverpassBatchStatus;
+import com.github.cunvoas.geoserviceisochrone.service.osm.ParkOverpassBatchService;
 import com.github.cunvoas.geoserviceisochrone.util.LogSanitizer;
 import com.github.cunvoas.geoserviceisochrone.util.NumberHelper;
 
 /**
- * Contrôleur REST de lancement des calculs (parc, ville, EPCI) et des calculs NDVI.
+ * Contrôleur REST de lancement des calculs (parc, ville, EPCI) et des calculs de végétation.
  */
 @RestController
 @RequestMapping("/mvc/ajax/jobs/api")
@@ -50,7 +50,7 @@ public class ComputeJobRestControler {
 	@Autowired
 	private ParkOverpassBatchService parkOverpassBatchService;
 	@Autowired
-	private NdviBatchJobService ndviBatchJobService;
+	private VegetationBatchJobService vegetationBatchJobService;
 	@Autowired
 	private ApplicationBusinessProperties applicationBusinessProperties;
 
@@ -215,16 +215,16 @@ public class ComputeJobRestControler {
 	 * @param req demande (token, com2coId ou cityId, requestedYear facultatif)
 	 * @return nombre de parcs relancés
 	 */
-	@PostMapping("/ndvi/request")
+	@PostMapping("/vegetation/request")
     @PreAuthorize("hasAuthority('ADMINISTRATOR')")
-	public ResponseEntity<ComputeJobResponse> requestNdvi(@RequestBody ComputeJobRequest req) {
+	public ResponseEntity<ComputeJobResponse> requestVegetation(@RequestBody ComputeJobRequest req) {
 		if (!tokenManagement.isTokenValid(req.getToken())) {
 			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
 		}
 		Contributeur contrib = accessScopeService.current();
 		Long cityId = NumberHelper.toLong(req.getCityId());
 		Long com2coId = NumberHelper.toLong(req.getCom2coId());
-		if (cityId == null && com2coId == null) {
+		if ((cityId == null && com2coId == null) || (cityId != null && com2coId != null)) {
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
 		}
 		if (cityId != null) {
@@ -239,28 +239,32 @@ public class ComputeJobRestControler {
 		if (com2coId != null && !accessScopeService.canAccessEpci(contrib, com2coId)) {
 			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
 		}
-		Integer annee = req.getRequestedYear() != null
-				? req.getRequestedYear()
-				: applicationBusinessProperties.getDerniereAnnee();
 		ComputeJobResponse resp = new ComputeJobResponse(req);
+		// Relance administrateur : force un nouvel appel Copernicus même si une mesure existe.
 		if (req.isIris()) {
 			resp.setNbIris(cityId != null
-					? ndviBatchJobService.requestIrisForCity(cityId)
-					: ndviBatchJobService.requestIrisForCom2Co(com2coId));
+					? vegetationBatchJobService.requestIrisForCity(cityId, true)
+					: vegetationBatchJobService.requestIrisForCom2Co(com2coId, true));
+			return new ResponseEntity<>(resp, HttpStatus.ACCEPTED);
+		}
+		if (req.isCadastre()) {
+			resp.setNbCadastre(cityId != null
+					? vegetationBatchJobService.requestCadastreForCity(cityId, true)
+					: vegetationBatchJobService.requestCadastreForCom2Co(com2coId, true));
 			return new ResponseEntity<>(resp, HttpStatus.ACCEPTED);
 		}
 		resp.setNbCarre(cityId != null
-				? ndviBatchJobService.requestForcedForCity(cityId, annee)
-				: ndviBatchJobService.requestForcedForCom2Co(com2coId, annee));
+				? vegetationBatchJobService.requestParksForCity(cityId, true)
+				: vegetationBatchJobService.requestParksForCom2Co(com2coId, true));
 		return new ResponseEntity<>(resp, HttpStatus.ACCEPTED);
 	}
 
 	/**
-	 * Demande un calcul NDVI (sans force) pour un parc.
+	 * Demande un calcul de végétation (sans force) pour un parc.
 	 */
-	@PostMapping("/ndvi/request/park")
+	@PostMapping("/vegetation/request/park")
     @PreAuthorize("hasAnyAuthority('ADMINISTRATOR','ASSO_MANAGER')")
-	public ResponseEntity<ComputeJobResponse> requestNdviForPark(@RequestBody ComputeJobRequest req) {
+	public ResponseEntity<ComputeJobResponse> requestVegetationForPark(@RequestBody ComputeJobRequest req) {
 		if (!tokenManagement.isTokenValid(req.getToken())) {
 			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
 		}
@@ -277,7 +281,7 @@ public class ComputeJobRestControler {
 		}
 		ComputeJobResponse resp = new ComputeJobResponse(req);
 		resp.setParkId(req.getParkId());
-		resp.setNbCarre(ndviBatchJobService.requestForParc(parkId) ? 1 : 0);
+		resp.setNbCarre(vegetationBatchJobService.requestForParc(parkId) ? 1 : 0);
 		return new ResponseEntity<>(resp, HttpStatus.ACCEPTED);
 	}
 }

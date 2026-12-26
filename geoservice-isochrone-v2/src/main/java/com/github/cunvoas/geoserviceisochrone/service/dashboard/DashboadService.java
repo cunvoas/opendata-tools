@@ -21,7 +21,7 @@ import com.github.cunvoas.geoserviceisochrone.repo.admin.AssociationRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.admin.ComputeJobIrisRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.admin.ComputeJobRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.admin.ContributeurRepository;
-import com.github.cunvoas.geoserviceisochrone.repo.admin.NdviJobRepository;
+import com.github.cunvoas.geoserviceisochrone.repo.admin.VegetationJobRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.CadastreRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.CommunauteCommuneRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.Filosofil200mRepository;
@@ -65,7 +65,7 @@ public class DashboadService {
 	@Autowired
 	private ComputeJobIrisRepository computeJobIrisRepository;
 	@Autowired
-	private NdviJobRepository ndviJobRepository;
+	private VegetationJobRepository vegetationJobRepository;
 	
 	/**
 	 * refresh.
@@ -84,7 +84,7 @@ public class DashboadService {
 		cache.add(new DashboardCache(DashboardCache.PARC_CHCK, parkAreaRepository.count()));
 		cache.add(new DashboardCache(DashboardCache.PARC_ENTREE, parkEntranceRepository.count()));
 		cache.add(new DashboardCache(DashboardCache.PARC_REF, parkJardinRepository.count()));
-		cache.add(new DashboardCache(DashboardCache.NDVI_JOB_PENDING, ndviJobRepository.countByStatus(ComputeJobStatusEnum.TO_PROCESS)));
+		cache.add(new DashboardCache(DashboardCache.VEGETATION_JOB_PENDING, vegetationJobRepository.countByStatus(ComputeJobStatusEnum.TO_PROCESS)));
 		cache.add(new DashboardCache(DashboardCache.IRIS_JOB_PENDING, computeJobIrisRepository.countByStatus(ComputeJobStatusEnum.TO_PROCESS)));
 
 		if (featureFlippingProperties.isDashboardCacheComputeJobPending()) {
@@ -117,7 +117,7 @@ public class DashboadService {
 				DashboardCache.ASSOS, DashboardCache.CONTRIB, DashboardCache.COM2CO,
 				DashboardCache.COMMUNE, DashboardCache.PARC_CALC, DashboardCache.PARC_CHCK,
 				DashboardCache.PARC_ENTREE, DashboardCache.PARC_REF,
-				DashboardCache.NDVI_JOB_PENDING, DashboardCache.IRIS_JOB_PENDING));
+				DashboardCache.VEGETATION_JOB_PENDING, DashboardCache.IRIS_JOB_PENDING));
 		if (cacheComputeJob) {
 			expectedCodes.add(DashboardCache.COMPUTE_JOB_PENDING);
 		}
@@ -152,7 +152,7 @@ public class DashboadService {
 		} else {
 			ret.setNbComputeJobPending(computeJobRepository.countByStatus(ComputeJobStatusEnum.TO_PROCESS));
 		}
-		ret.setNbNdviJobPending(indicators.get(DashboardCache.NDVI_JOB_PENDING));
+		ret.setNbVegetationJobPending(indicators.get(DashboardCache.VEGETATION_JOB_PENDING));
 		ret.setNbIrisJobPending(indicators.get(DashboardCache.IRIS_JOB_PENDING));
 
 		return ret;

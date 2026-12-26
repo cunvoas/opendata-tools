@@ -64,6 +64,10 @@ LIST_ARGS="-d $DB -h $HOST -p $PORT -U $USER"
 [ "$OPENDATA" = true ] && LIST_ARGS="$LIST_ARGS --opendata"
 TABLES=$(bash "$SCRIPT_DIR/backup_restore_db.sh" list $LIST_ARGS | sed -n 's/^  \[[0-9]*\] //p')
 [ -n "$TABLES" ] || { echo "ERROR: no table list from backup_restore_db.sh" >&2; exit 1; }
+for required in public.vegetation_job public.vegetation_results; do
+  printf '%s\n' "$TABLES" | grep -qx "$required" \
+    || { echo "ERROR: table obligatoire absente de la liste: $required" >&2; exit 1; }
+done
 
 echo "=== 1. Vérification des fichiers de $OUTDIR/ ==="
 ERRORS=0
@@ -130,6 +134,9 @@ for tbl in $TABLES; do
   echo "  données: $tbl ..."
   gunzip -c "$OUTDIR/${safe_tbl}.sql.gz" | psql $TGT_OPTS -v ON_ERROR_STOP=1 -q
 done
+
+echo "  séquences ..."
+psql $TGT_OPTS -v ON_ERROR_STOP=1 -q -f "$SCRIPT_DIR/seq_update.sql"
 
 echo "=== 4. Comparaison des nombres de lignes (source / cible) ==="
 MISMATCH=0

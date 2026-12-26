@@ -29,7 +29,7 @@
 
     <sec:authorize access="hasRole('ADMINISTRATOR')">
       <button id="btnCompute" onclick="requestCompute()" type="button" class="btn btn-outline-secondary" th:text="#{park.new.requestCompute}">requestCompute</button>
-      <button id="btnNdviPark" onclick="requestNdviPark()" type="button" class="btn btn-outline-secondary">Copernicus</button>
+      <button id="btnVegetationPark" onclick="requestVegetationPark()" type="button" class="btn btn-outline-secondary">Copernicus</button>
     </sec:authorize>
 
   <a th:text="#{park.new.help}" class="btn btn-danger" style="position:absolute;right:10px" data-bs-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">
@@ -1053,13 +1053,13 @@
         }
     }
     
-    async function requestNdviPark() {
+    async function requestVegetationPark() {
         const parkId = document.getElementById("idPark").value;
         if (!parkId) return;
-        const btn = document.getElementById("btnNdviPark");
+        const btn = document.getElementById("btnVegetationPark");
         if (btn) btn.disabled = true;
         try {
-            const response = await fetch([[@{/mvc/ajax/jobs/api/ndvi/request/park}]], {
+            const response = await fetch([[@{/mvc/ajax/jobs/api/vegetation/request/park}]], {
                 method: "POST",
                 headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
                 body: JSON.stringify({
