@@ -20,7 +20,7 @@ L'implémentation actuelle de `VegetationEvaluator` (décrite dans `../evaluatio
 
 1. **Confusion pelouse dense / strate arborée** : un parc composé d'une pelouse irriguée et tondue peut dépasser `SAVI >= 0,42` (`Couvert dense / Strate arborée ou parc mature`) alors qu'il ne possède aucun arbre ni îlot de fraîcheur vertical.
 2. **Silence sur la stratification** : l'écart-type spectral (`SAVI_stddev`) reflète l'hétérogénéité horizontale des couleurs/sols, mais ne distingue pas un parc mono-strate d'un boisement multi-strates (herbacé + arbustif + arboré).
-3. **Asymétrie géométrique historique** : `NdviBatchJobService` interroge Sentinel-2 sur `park_area.polygon` (isochrone ou zone élargie) là où `LidarBatchJobService` mesure le MNH sur `parc_jardin.contour` (emprise réelle du parc). Toute fusion des scores doit explicitement documenter ou harmoniser l'emprise mesurée.
+3. **Asymétrie géométrique historique** : `VegetationBatchJobService` interroge Sentinel-2 sur `ParcEtJardin.contour` (emprise réelle du parc) comme `LidarBatchJobService` mesure le MNH sur `parc_jardin.contour`. Toute fusion des scores doit explicitement documenter ou harmoniser l'emprise mesurée.
 
 ---
 
@@ -50,9 +50,9 @@ $$\text{indiceDiversiteStrates} = \text{nb de tranches} \ge 10\,\% \text{ (de } 
 
 ### 4.1 Signature et rétrocompatibilité
 
-- Conserver `VegetationEvaluator.evaluate(NdviStatistics)` inchangé pour la rétrocompatibilité stricte.
+- Conserver `VegetationEvaluator.evaluate(VegetationStatistics)` inchangé pour la rétrocompatibilité stricte.
 - Ajouter une surcharge dédiée :
-  `VegetationEvaluator.evaluate(NdviStatistics ndviStats, LidarMnhStatistics lidarStats)` (ou DTO `LidarSummary` optionnel, `null` si absent / non couvert).
+  `VegetationEvaluator.evaluate(VegetationStatistics vegetationStats, LidarMnhStatistics lidarStats)` (ou DTO `LidarSummary` optionnel, `null` si absent / non couvert).
 - Enrichir `VegetationEvaluation` (ou introduire `VegetationEvaluationV2`) par trois champs optionnels :
   - `structureVerticale` (libellé de stratification réelle, `null` ou `"Non mesurée (LiDAR indisponible)"` sans MNH),
   - `tauxCanopeeArboree` (`Double`, `null` sans MNH),

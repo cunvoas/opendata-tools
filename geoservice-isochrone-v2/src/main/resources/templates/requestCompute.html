@@ -122,11 +122,11 @@
                                 </button>
                             </div>
                             <div class="d-flex flex-wrap gap-2 mb-2">
-                                <button id="btnNdviEpci" onclick="requestNdviEpci()" type="button" class="btn btn-outline-danger">
-                                    <i class="fas fa-satellite me-1"></i><span th:text="#{compute.request.ndvi.epci}">Calculer avec Copernicus la végétation des parcs de l'EPCI</span>
+                                <button id="btnVegetationEpci" onclick="requestVegetationEpci()" type="button" class="btn btn-outline-danger">
+                                    <i class="fas fa-satellite me-1"></i><span th:text="#{compute.request.vegetation.epci}">Calculer avec Copernicus la végétation des parcs de l'EPCI</span>
                                 </button>
-                                <button id="btnNdviCity" onclick="requestNdviCity()" type="button" class="btn btn-outline-danger">
-                                    <i class="fas fa-satellite me-1"></i><span th:text="#{compute.request.ndvi.city}">Calculer avec Copernicus la végétation des parcs de la ville</span>
+                                <button id="btnVegetationCity" onclick="requestVegetationCity()" type="button" class="btn btn-outline-danger">
+                                    <i class="fas fa-satellite me-1"></i><span th:text="#{compute.request.vegetation.city}">Calculer avec Copernicus la végétation des parcs de la ville</span>
                                 </button>
                             </div>
                             <div class="d-flex flex-wrap gap-2 align-items-center">
@@ -180,11 +180,29 @@
                                 </button>
                             </div>
                             <div class="d-flex flex-wrap gap-2">
-                                <button id="btnNdviIrisEpci" onclick="requestNdviIrisEpci()" type="button" class="btn btn-outline-warning">
-                                    <i class="fas fa-satellite me-1"></i><span th:text="#{compute.request.ndvi.iris.epci}">Lancer Copernicus sur les IRIS de l'EPCI</span>
+                                <button id="btnVegetationIrisEpci" onclick="requestVegetationIrisEpci()" type="button" class="btn btn-outline-warning">
+                                    <i class="fas fa-satellite me-1"></i><span th:text="#{compute.request.vegetation.iris.epci}">Lancer Copernicus sur les IRIS de l'EPCI</span>
                                 </button>
-                                <button id="btnNdviIrisCity" onclick="requestNdviIrisCity()" type="button" class="btn btn-outline-warning">
-                                    <i class="fas fa-satellite me-1"></i><span th:text="#{compute.request.ndvi.iris.city}">Lancer Copernicus sur les IRIS de la ville</span>
+                                <button id="btnVegetationIrisCity" onclick="requestVegetationIrisCity()" type="button" class="btn btn-outline-warning">
+                                    <i class="fas fa-satellite me-1"></i><span th:text="#{compute.request.vegetation.iris.city}">Lancer Copernicus sur les IRIS de la ville</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bloc Cadastre -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-map-marked-alt me-1"></i>
+                            <span th:text="#{compute.request.block.cadastre}">Cadastre</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap gap-2">
+                                <button id="btnVegetationCadastreEpci" onclick="requestVegetationCadastreEpci()" type="button" class="btn btn-outline-info">
+                                    <i class="fas fa-satellite me-1"></i><span th:text="#{compute.request.vegetation.cadastre.epci}">Lancer Copernicus sur le cadastre de l'EPCI</span>
+                                </button>
+                                <button id="btnVegetationCadastreCity" onclick="requestVegetationCadastreCity()" type="button" class="btn btn-outline-info">
+                                    <i class="fas fa-satellite me-1"></i><span th:text="#{compute.request.vegetation.cadastre.city}">Lancer Copernicus sur le cadastre de la ville</span>
                                 </button>
                             </div>
                         </div>
@@ -217,7 +235,7 @@
     /*<![CDATA[*/
     const endpointCompute = /*[[@{/mvc/ajax/jobs/api/request}]]*/ '/mvc/ajax/jobs/api/request';
     const endpointOverpassStatus = /*[[@{/mvc/ajax/jobs/api/overpass/status}]]*/ '/mvc/ajax/jobs/api/overpass/status';
-    const endpointNdvi = /*[[@{/mvc/ajax/jobs/api/ndvi/request}]]*/ '/mvc/ajax/jobs/api/ndvi/request';
+    const endpointVegetation = /*[[@{/mvc/ajax/jobs/api/vegetation/request}]]*/ '/mvc/ajax/jobs/api/vegetation/request';
     const endpointPublish = /*[[@{/mvc/ajax/publish/api/request}]]*/ '/mvc/ajax/publish/api/request';
     const endpointPublishReferential = /*[[@{/mvc/ajax/publish/api/referential}]]*/ '/mvc/ajax/publish/api/referential';
     const spinner = document.getElementById("computeSpinner");
@@ -304,7 +322,7 @@
         if (countsEl) {
             countsEl.textContent = "Parcs cr\u00e9\u00e9s : " + (s.parksCreated || 0)
                 + " \u2014 parcs existants : " + (s.parksMatched || 0)
-                + " \u2014 NDVI en file : " + (s.ndviQueued || 0)
+                + " \u2014 v\u00e9g\u00e9tation en file : " + (s.vegetationQueued || 0)
                 + " \u2014 erreurs : " + (s.errors || 0)
                 + (s.lastError ? " \u2014 derni\u00e8re erreur : " + s.lastError : "");
         }
@@ -367,11 +385,11 @@
         if (status && status.running) scheduleOverpassPolling();
     });
 
-    async function doPostNdvi(payload, btn, field = "nbCarre", label = "parc(s)") {
+    async function doPostVegetation(payload, btn, field = "nbCarre", label = "parc(s)") {
         showSpinner();
         btn.disabled = true;
         try {
-            let response = await fetch(endpointNdvi, {
+            let response = await fetch(endpointVegetation, {
                 method: "POST",
                 headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
@@ -381,14 +399,14 @@
                 const count = content[field] || 0;
                 alert(count > 0
                     ? "Relance Copernicus demand\u00e9e pour " + count + " " + label + "."
-                    : "Aucun " + label + " NDVI trouv\u00e9.");
+                    : "Aucun " + label + " de v\u00e9g\u00e9tation trouv\u00e9.");
             } else if (response.status == 403) {
                 alert("Action r\u00e9serv\u00e9e aux administrateurs.");
             } else {
                 alert("Relance Copernicus impossible.");
             }
         } catch (error) {
-            console.error("Error requesting NDVI refresh:", error);
+            console.error("Error requesting vegetation refresh:", error);
             alert("Relance Copernicus impossible.");
         } finally {
             hideSpinner();
@@ -401,44 +419,62 @@
         return yearSel ? (yearSel.value || null) : null;
     }
 
-    function requestNdviEpci() {
+    function requestVegetationEpci() {
         const sel = document.getElementById("idCommunauteDeCommunes");
         if (!sel || !sel.value) { alert("Veuillez s\u00e9lectionner un EPCI."); return; }
-        doPostNdvi({
+        doPostVegetation({
             token: [[${token}]],
-            com2coId: sel.value,
-            requestedYear: requestedYearValue()
-        }, document.getElementById("btnNdviEpci"));
+            com2coId: sel.value
+        }, document.getElementById("btnVegetationEpci"));
     }
 
-    function requestNdviCity() {
+    function requestVegetationCity() {
         const sel = document.getElementById("idCity");
         if (!sel || !sel.value) { alert("Veuillez s\u00e9lectionner une ville."); return; }
-        doPostNdvi({
+        doPostVegetation({
             token: [[${token}]],
-            cityId: sel.value,
-            requestedYear: requestedYearValue()
-        }, document.getElementById("btnNdviCity"));
+            cityId: sel.value
+        }, document.getElementById("btnVegetationCity"));
     }
 
-    function requestNdviIrisEpci() {
+    function requestVegetationIrisEpci() {
         const sel = document.getElementById("idCommunauteDeCommunes");
         if (!sel || !sel.value) { alert("Veuillez s\u00e9lectionner un EPCI."); return; }
-        doPostNdvi({
+        doPostVegetation({
             token: [[${token}]],
             com2coId: sel.value,
             iris: true
-        }, document.getElementById("btnNdviIrisEpci"), "nbIris", "IRIS");
+        }, document.getElementById("btnVegetationIrisEpci"), "nbIris", "IRIS");
     }
 
-    function requestNdviIrisCity() {
+    function requestVegetationIrisCity() {
         const sel = document.getElementById("idCity");
         if (!sel || !sel.value) { alert("Veuillez s\u00e9lectionner une ville."); return; }
-        doPostNdvi({
+        doPostVegetation({
             token: [[${token}]],
             cityId: sel.value,
             iris: true
-        }, document.getElementById("btnNdviIrisCity"), "nbIris", "IRIS");
+        }, document.getElementById("btnVegetationIrisCity"), "nbIris", "IRIS");
+    }
+
+    function requestVegetationCadastreEpci() {
+        const sel = document.getElementById("idCommunauteDeCommunes");
+        if (!sel || !sel.value) { alert("Veuillez s\u00e9lectionner un EPCI."); return; }
+        doPostVegetation({
+            token: [[${token}]],
+            com2coId: sel.value,
+            cadastre: true
+        }, document.getElementById("btnVegetationCadastreEpci"), "nbCadastre", "cadastre(s)");
+    }
+
+    function requestVegetationCadastreCity() {
+        const sel = document.getElementById("idCity");
+        if (!sel || !sel.value) { alert("Veuillez s\u00e9lectionner une ville."); return; }
+        doPostVegetation({
+            token: [[${token}]],
+            cityId: sel.value,
+            cadastre: true
+        }, document.getElementById("btnVegetationCadastreCity"), "nbCadastre", "cadastre(s)");
     }
 
     function selectedText(id) {

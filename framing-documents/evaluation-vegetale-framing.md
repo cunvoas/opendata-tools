@@ -8,10 +8,10 @@ Code concerné :
 
 | Rôle | Fichier |
 |---|---|
-| Calcul des 4 indices (evalscript CDSE) et parsing | `extern/ndvi/ClientCopernicusNdvi.java` |
-| Statistiques par zone | `extern/ndvi/NdviStatistics.java` |
-| Arbre de décision et dégradation gracieuse | `extern/ndvi/VegetationEvaluator.java` |
-| Persistance des mesures | `model/isochrone/NdviResult.java`, `db/migration/v2.2.4_ndvi_savi.sql` |
+| Calcul des 4 indices (evalscript CDSE) et parsing | `extern/vegetation/VegetationClientCopernicus.java` |
+| Statistiques par zone | `extern/vegetation/VegetationStatistics.java` |
+| Arbre de décision et dégradation gracieuse | `extern/vegetation/VegetationEvaluator.java` |
+| Persistance des mesures | `model/vegetation/VegetationResults.java`, `db/migration/v2.2.6_vegetation_results.sql` |
 
 ---
 
@@ -25,7 +25,7 @@ Un satellite ne mesure pas directement la santé d'un arbre : il mesure la lumi�
 
 #### 1. Ce que le calcul reçoit
 
-Le calcul ne part pas d'une image mais de statistiques zonales. `ClientCopernicusNdvi` appelle l'API Statistical de Copernicus Data Space Ecosystem sur les réflectances de surface Sentinel-2 L2A. L'evalscript calcule, pixel par pixel, les quatre indices, puis Sentinel Hub agrège les valeurs sur le polygone du parc. `NdviStatistics` transporte la moyenne, le minimum, le maximum, l'écart-type et le nombre de pixels valides (`sampleCount`). `VegetationEvaluator` ne voit donc ni la distribution complète des pixels ni les scènes individuelles : il travaille sur des résumés. C'est une limite de fond, pas un détail d'implémentation.
+Le calcul ne part pas d'une image mais de statistiques zonales. `VegetationClientCopernicus` appelle l'API Statistical de Copernicus Data Space Ecosystem sur les réflectances de surface Sentinel-2 L2A. L'evalscript calcule, pixel par pixel, les quatre indices, puis Sentinel Hub agrège les valeurs sur le polygone ciblé (parc, IRIS ou cadastre). `VegetationStatistics` transporte la moyenne, le minimum, le maximum, l'écart-type et le nombre de pixels valides (`sampleCount`). `VegetationEvaluator` ne voit donc ni la distribution complète des pixels ni les scènes individuelles : il travaille sur des résumés. C'est une limite de fond, pas un détail d'implémentation.
 
 | Indice | Bandes | Formule | Ce qu'il apporte |
 |---|---|---|---|
@@ -109,27 +109,27 @@ Le SAVI ou le NDVI est indispensable : sans l'un des deux, l'évaluation est ref
 
 #### 7. La fenêtre temporelle : ce qui est réellement implémenté
 
-Une description fréquente de ce projet annonce « une fenêtre de mai à la deuxième semaine de juin, par tranches hebdomadaires, pour repérer le pic de vigueur ». **Ce n'est pas ce que fait le code actuel.** Voici le comportement réel de `ClientCopernicusNdvi` :
+Une description fréquente de ce projet annonce « une fenêtre de mai à la deuxième semaine de juin, par tranches hebdomadaires, pour repérer le pic de vigueur ». **Ce n'est pas ce que fait le code actuel.** Voici le comportement réel de `VegetationClientCopernicus` :
 
-- une seule requête Statistical par fenêtre ; si la fenêtre principale ne renvoie rien, une seconde requête est faite sur la fenêtre de secours ;
+- une seule requête Statistical par fenêtre ; si la fenêtre principale ne renvoie rien, jusqu'à deux fenêtres de secours sont essayées ;
 - un seul `aggregationInterval` couvrant toute la fenêtre, pas une boucle hebdomadaire ;
 - `mosaickingOrder: leastCC` : Sentinel Hub sélectionne les scènes les moins nuageuses sur la fenêtre ;
 - masque SCL `[1, 3, 6, 8, 9, 10]` : pixels saturés/défectueux, ombres de nuages, eau, nuages moyens et hauts, cirrus fins ;
-- année demandée : année précédente (`LocalDate.now().getYear() - 1`), pour disposer de l'archive L2A complète ;
-- fenêtre principale dans `application.yml` : **1er–15 juin** ; fenêtre de secours : **16–30 juin** ;
-- les valeurs par défaut codées dans les annotations `@Value` sont différentes (1–6 juin, repli 1–6 juillet), mais le YAML les remplace. En configuration standard, ce sont donc les bornes 1–15 juin et 16–30 juin qui s'appliquent.
+- année demandée au fournisseur : année précédente (`LocalDate.now().getYear() - 1`), pour disposer de l'archive L2A complète ; **aucune année n'est stockée dans les mesures** ;
+- fenêtre principale dans `application.yml` : **1er–15 juin** ; secours 1 : **16–30 juin** ; secours 2 : **16–31 mai** ;
+- les valeurs par défaut codées dans les annotations `@Value` sont différentes, mais le YAML les remplace. En configuration standard, ce sont donc les bornes 1–15 juin, 16–30 juin et 16–31 mai qui s'appliquent.
 
 Il n'y a donc **ni découpage hebdomadaire, ni sélection d'une scène par semaine, ni détection d'un pic phénologique**. La sélection des scènes est déléguée au mosaïquage `leastCC`. La fréquence de repasse de Sentinel-2 (de l'ordre de quelques jours) n'est pas exploitée comme une série temporelle : elle sert au mosaïquage, pas à un suivi intra-saisonnier. Le protocole est plus simple que celui décrit dans le texte cité. Les arguments de fond — éviter la sécheresse estivale, viser une canopée déployée, tenir compte de la nébulosité — restent valables ; ce sont les mécanismes annoncés qui ne sont pas implémentés.
 
 Le choix de juin reste défendable : à cette période, la canopée des essences feuillues est déployée et les strates herbacées n'ont pas encore subi le jaunissement des sécheresses de juillet-août. C'est un compromis raisonnable entre phénologie et nébulosité dans le Nord de la France. Mais c'est un **choix opérationnel de configuration**, pas un protocole validé par une publication. Il ne « renforce » pas à lui seul la validité scientifique : il réduit un biais saisonnier à condition que la même fenêtre soit appliquée à toutes les mesures comparées.
 
-La période réellement stockée doit être lue avec chaque mesure. Le framing de restitution relève une période observée du 8 au 16 juin 2025, qui ne correspond pas exactement aux bornes configurées aujourd'hui (1–15 juin). La requête utilise une borne de fin exclusive (`endExclusive = to + 1 jour`), ce qui peut expliquer un `period_end` au 16 pour une fenêtre finissant le 15 ; quoi qu'il en soit, la configuration a pu changer entre campagnes. Toute comparaison doit s'appuyer sur `period_start` et `period_end` de `ndvi_result`, pas sur une hypothèse de fenêtre fixe.
+La date d'acquisition réellement stockée doit être lue avec chaque mesure. Le framing de restitution relève une période observée du 8 au 16 juin 2025, qui ne correspond pas exactement aux bornes configurées aujourd'hui (1–15 juin). La requête utilise une borne de fin exclusive (`endExclusive = to + 1 jour`), ce qui peut expliquer une date au 16 pour une fenêtre finissant le 15 ; quoi qu'il en soit, la configuration a pu changer entre campagnes. Toute comparaison doit s'appuyer sur `ndvi_acquisition_date` de `vegetation_results`, pas sur une hypothèse de fenêtre fixe.
 
 #### 8. Ce que la méthode permet — et ne permet pas de conclure
 
 **Ce qu'elle permet :** produire, pour chaque parc, un instantané reproductible de l'état du couvert à une période donnée, avec quatre indices complémentaires, une lecture de recouvrement, un score relatif, un diagnostic de stress débutant, une mesure d'hétérogénéité et un niveau de confiance. La mesure est objective et reproductible : le NDVI a été validé comme mesure de verdure de quartier contre une cotation d'experts (Rhew et al., 2011, r ≈ 0,69), et la formule, la plage de valeurs et la sensibilité aux nuages sont documentées par la NASA Earth Observatory.
 
-**Ce qu'elle ne permet pas :** conclure à une évolution temporelle. Le backend enregistre une mesure dans `ndvi_result` et s'arrête là : `hasResult` empêche un nouvel appel tant qu'une mesure existe, sauf relance forcée. Il n'y a donc **pas de série annuelle automatique**. Les colonnes NDVI de `park_area_computed` ne sont plus alimentées (le commentaire de `NdviBatchJobService` est explicite), et la table `ndvi_observation` existe encore dans le schéma mais n'est pas alimentée par le code actuel. Le framing `ndvi-par-parc-park-area-computed` (v1.3) décrit encore une recopie sur toutes les années de `park_area_computed` ; le code actuel a évolué et c'est `ndvi_result` qui fait foi. Les millésimes 2015, 2017, 2019 et 2021 sont des années de référence INSEE utilisées par l'application, pas quatre acquisitions satellite. Comparer 2015 et 2021 dans les données exposées ne mesure donc pas l'évolution du couvert : au mieux, cela répète la même mesure ; au pire, l'année 2015 n'a aucune donnée. La période stockée dans `ndvi_result.period_start` / `period_end` permet de savoir ce qui a été mesuré, pas de reconstituer une série sans campagnes annuelles dédiées.
+**Ce qu'elle ne permet pas :** conclure à une évolution temporelle. Le backend enregistre une mesure dans `vegetation_results` et s'arrête là : `hasResult` empêche un nouvel appel tant qu'une mesure existe, sauf relance forcée. Il n'y a donc **pas de série annuelle automatique**. Les colonnes de végétation de `park_area_computed` ne sont plus alimentées et sont supprimées par le script manuel de migration ; les anciennes tables `ndvi_result`, `ndvi_job` et `ndvi_observation` ne sont plus utilisées par le code et restent en base jusqu'à leur suppression manuelle. Les millésimes 2015, 2017, 2019 et 2021 sont des années de référence INSEE utilisées par l'application, pas quatre acquisitions satellite. Comparer 2015 et 2021 dans les données exposées ne mesure donc pas l'évolution du couvert : au mieux, cela répète la même mesure ; au pire, l'année 2015 n'a aucune donnée. La date `ndvi_acquisition_date` de `vegetation_results` permet de savoir quand la mesure a été faite, pas de reconstituer une série sans campagnes annuelles dédiées.
 
 **Ce qu'elle ne remplace pas :** une calibration terrain. Les seuils, les poids et la pénalité d'écart-type sont des valeurs de travail. Le score n'a pas été validé contre des relevés de LAI, des inspections phytosanitaires ou des notes d'expert sur la MEL. Les pixels mixtes restent la première source d'incertitude : le masque SCL écarte les nuages, les ombres et l'eau, mais pas le bâti inclus dans un pixel de canopée. L'agrégation par le fournisseur masque la distribution des pixels et les scènes retenues. Enfin, le NDVI seul sature en couvert dense et reste sensible au sol en couvert ouvert, ce qui justifie le SAVI, le NDRE et le GNDVI, mais ne les rend pas parfaits (D'Silva, 2025 ; HAL tel-05407531).
 
@@ -191,7 +191,7 @@ Le facteur `L = 0,5` du SAVI est la valeur usuelle pour un couvert intermédiair
 ### 2.1 Aucune image n'est téléchargée : le calcul est déporté dans l'evalscript
 
 Le projet n'utilise pas d'archive d'images : il appelle l'**API Statistical** de CDSE, qui
-exécute l'evalscript de `ClientCopernicusNdvi` côté Sentinel Hub, sur les réflectances
+exécute l'evalscript de `VegetationClientCopernicus` côté Sentinel Hub, sur les réflectances
 Sentinel-2 L2A, puis renvoie uniquement les statistiques zonales.
 
 Conséquences pour la lecture de ce document :
@@ -215,7 +215,7 @@ Conséquences pour la lecture de ce document :
 
 ```mermaid
 flowchart TD
-    IN(["Entrée : NdviStatistics<br/>SAVI, NDVI, NDRE, GNDVI, sampleCount"]) --> CHECK{"SAVI ou NDVI<br/>présent ?"}
+    IN(["Entrée : VegetationStatistics<br/>SAVI, NDVI, NDRE, GNDVI, sampleCount"]) --> CHECK{"SAVI ou NDVI<br/>présent ?"}
     CHECK -- Non --> INSUF["Données insuffisantes<br/>score = null · confiance = Nulle"]
     CHECK -- Oui --> REF["Confiance : 4→Élevée, 2-3→Moyenne, 1→Faible<br/>refCouvert = SAVI sinon NDVI"]
     REF --> MIN{"refCouvert < seuil minéral ?<br/>(SAVI 0,18 / NDVI 0,22)"}
@@ -292,7 +292,7 @@ Un niveau de confiance accompagne le résultat : 4 indices disponibles → **Él
 
 ### Exposition API
 
-`NdviController` (`/map/ndvi/summaries`, aussi écrit dans les JSON de publication) expose
+`VegetationController` (`/map/vegetation/summaries`, aussi écrit dans les JSON de publication) expose
 pour chaque parc les **quatre indices avec moyenne, min, max et écart-type**, ainsi que le
 bloc `evaluation` produit par `VegetationEvaluator` (recouvrement, score, confiance,
 diagnostic, homogénéité, anomalie). Le `sample_count` de la mesure est transmis à
@@ -302,17 +302,17 @@ l'évaluateur : une zone d'un seul pixel bascule en « pixels insuffisants » pl
 La **carte** (`GeoMapServiceV2`, vues `ParkView` / `ParkGardenView`) porte aussi les quatre
 indices avec moyenne, min, max et écart-type, plus les champs `vegetation*` (recouvrement,
 score, confiance, diagnostic, homogénéité, anomalie). Les valeurs sont lues dans la
-**dernière mesure `ndvi_result`** de la zone de parc ; les colonnes héritées de
-`park_area_computed` ne servent que de repli quand aucune mesure n'existe.
+**mesure `vegetation_results`** du parc ; il n'y a plus de repli sur `park_area_computed`.
 
-Le **batch de publication** (`ServicePublicationExporter.writeNdviJson`) écrit les mêmes
-données dans `data/ndvi/<com2co>/ndvi_<année>_<com2co>.json` et dans le fichier de chaque
-commune : indices et bloc `evaluation` y sont sérialisés tels quels.
+Le **batch de publication** (`ServicePublicationExporter.writeVegetationJson`) écrit les mêmes
+données dans `data/ndvi/<com2co>/ndvi_<com2co>.json` et dans le fichier de chaque
+commune (`data/ndvi/<com2co>/<insee>/ndvi_<insee>.json`) : indices et bloc `evaluation` y sont sérialisés tels quels, sans année.
 
 Côté **front** (`geoservice-map-vue3`) : `utils/vegetation.js` normalise ces champs (indices
-plats pour la carte, objet `evaluation` imbriqué pour l'écran NDVI). Le détail d'un parc sur
-la carte affiche les quatre indices avec moyenne/min/max/écart-type puis l'évaluation ;
-l'écran NDVI ajoute les colonnes NDRE, GNDVI, SAVI, score de santé et confiance.
+plats pour la carte, objet `evaluation` imbriqué pour l'écran végétation `/vegetation`,
+composant `AppVegetation.vue`). Le détail d'un parc sur la carte affiche les quatre indices
+avec moyenne/min/max/écart-type puis l'évaluation ; l'écran végétation ajoute les colonnes
+NDRE, GNDVI, SAVI, score de santé et confiance.
 
 ## 4. Justification scientifique
 
@@ -389,10 +389,10 @@ pas mesurable.
   la mosaïque, non d'un vrai défaut de la zone.
 - Pas d'**imputation temporelle** à ce jour : une fenêtre sans image exploitable donne
   « aucune donnée », pas une valeur estimée depuis l'année précédente.
-- La **fenêtre** est une configuration (1–15 juin, repli 16–30 juin), pas un découpage
+- La **fenêtre** est une configuration (1–15 juin, repli 16–30 juin, 16–31 mai), pas un découpage
   hebdomadaire : une seule agrégation `leastCC` par fenêtre, sans détection de pic
   phénologique.
-- Pas de **série annuelle** : une mesure par parc en pratique dans `ndvi_result`, et
+- Pas de **série annuelle** : une mesure par objet dans `vegetation_results`, et
   `hasResult` empêche un nouvel appel tant qu'elle existe. Les millésimes
   2015/2017/2019/2021 sont des années INSEE, pas des campagnes NDVI : la comparaison
   2015/2021 n'est pas une mesure d'évolution.

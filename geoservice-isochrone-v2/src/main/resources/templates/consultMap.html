@@ -153,6 +153,7 @@
 <div th:replace="~{fragments/fragment-footer :: footer}"></div>
 <div th:replace="~{fragments/fragment-jslibs :: newMap}"></div>
 <script th:src="@{/mvc/static/js/scripts.js}"></script>
+<script th:src="@{/mvc/static/js/vegetation.js}"></script>
 
 <script th:inline="javascript">
 // ----------- INITIALISATION TERRITOIRE (datalist commune) -----------
@@ -587,6 +588,19 @@ const GNDVI_CATEGORIES = [
     description: 'Eau et infrastructures.' }
 ];
 
+/**
+ * Grille SAVI : seuils alignés sur l'évaluation de recouvrement (0,18 / 0,42).
+ * min = borne basse incluse, classement du plus élevé au plus faible.
+ */
+const SAVI_CATEGORIES = [
+  { min: 0.42, range: '0,42 à 1,0',
+    description: 'Couvert dense / Strate arborée ou parc mature.' },
+  { min: 0.18, range: '0,18 à 0,42',
+    description: 'Couvert faible / Pelouse ouverte ou arbustif jeune.' },
+  { min: -Infinity, range: '-1,0 à 0,18',
+    description: 'Minéral, bâti, ombre dense ou sol nu.' }
+];
+
 const INDICE_FORMAT = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
 /**
@@ -668,15 +682,42 @@ function diagnostiquerCroisement(ndviMean, ndreMean, gndviMean) {
  * @param {Object} props - Propriétés GeoJSON du parc
  * @returns {string} HTML des indices, vide si le NDVI n'est pas activé
  */
+function createPublicEvaluationHtml(props) {
+  const evaluation = window.VegetationUtils
+    ? window.VegetationUtils.vegetationEvaluation(props)
+    : null;
+  if (!evaluation) return '';
+  let html = `<span style="display:block;margin-top:.5em"><b>Données affichées publiquement :</b></span>`;
+  if (evaluation.recouvrement) {
+    html += `<span style="display:block">Recouvrement : <b>${escapeHtml(evaluation.recouvrement)}</b></span>`;
+  }
+  if (evaluation.score !== null) {
+    let score = `Score santé : <b>${INDICE_FORMAT.format(evaluation.score)} / 100</b>`;
+    if (evaluation.confiance) score += ` (confiance ${escapeHtml(evaluation.confiance)})`;
+    html += `<span style="display:block">${score}</span>`;
+  }
+  if (evaluation.diagnostic) {
+    html += `<span style="display:block">Diagnostic : ${escapeHtml(evaluation.diagnostic)}</span>`;
+  }
+  if (evaluation.homogeneite) {
+    html += `<span style="display:block">Homogénéité : ${escapeHtml(evaluation.homogeneite)}</span>`;
+  }
+  const anomalie = window.VegetationUtils ? window.VegetationUtils.anomalieLabel(evaluation.anomalie) : 'non calculable';
+  html += `<span style="display:block">Anomalie locale : ${escapeHtml(anomalie)}</span>`;
+  return html;
+}
+
 function createIndicesVegetationHtml(props) {
   if (!props || !props.ndviEnabled) return '';
   let html = createNdviHtml(props);
   html += createIndiceHtml('NDRE', props.ndreMean, props.ndreMin, props.ndreMax, NDRE_CATEGORIES);
   html += createIndiceHtml('GNDVI', props.gndviMean, props.gndviMin, props.gndviMax, GNDVI_CATEGORIES);
+  html += createIndiceHtml('SAVI', props.saviMean, props.saviMin, props.saviMax, SAVI_CATEGORIES);
   const diagnostic = diagnostiquerCroisement(props.ndviMean, props.ndreMean, props.gndviMean);
   if (diagnostic) {
     html += `<span style="display:block;margin-top:.3em">${diagnostic}</span>`;
   }
+  html += createPublicEvaluationHtml(props);
   return html;
 }
 
@@ -696,8 +737,12 @@ function createPopupContent(feat, layerName) {
   }
   
   let popupContent = `<strong>${escapeHtml(nm)}</strong>`;
-  
- 
+
+  // Détail végétation identique pour les parcs, IRIS et cadastres
+  if (layerName === 'Cadastre') {
+    const vegetationHtml = createIndicesVegetationHtml(feat.properties);
+    if (vegetationHtml) popupContent += `<div>${vegetationHtml}</div>`;
+  }
 
   // Lien édition parcs
   if (layerName === 'Parcs' && feat.properties.id) {
@@ -716,6 +761,8 @@ function createPopupContent(feat, layerName) {
     if (feat.properties.pop0to17) popupContent += `<p>0-17 ans: <b>${feat.properties.pop0to17}</b></p>`;
     if (feat.properties.pop18to65) popupContent += `<p>18-64 ans: <b>${feat.properties.pop18to65}</b></p>`;
     if (feat.properties.pop65Plus) popupContent += `<p>65+ ans: <b>${feat.properties.pop65Plus}</b></p>`;
+    const vegetationHtml = createIndicesVegetationHtml(feat.properties);
+    if (vegetationHtml) popupContent += `<div>${vegetationHtml}</div>`;
   }
 
   // Infos spécifiques Carrés

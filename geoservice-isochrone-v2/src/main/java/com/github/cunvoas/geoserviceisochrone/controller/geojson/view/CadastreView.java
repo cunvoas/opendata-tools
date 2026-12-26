@@ -1,7 +1,5 @@
 package com.github.cunvoas.geoserviceisochrone.controller.geojson.view;
 
-import com.github.cunvoas.geoserviceisochrone.model.geojson.GeoJsonProperty;
-
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -10,7 +8,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper=false, onlyExplicitlyIncluded = true)
-public class CadastreView extends GeoJsonProperty {
+public class CadastreView extends VegetationView {
 
 	@EqualsAndHashCode.Include
 	private String idInsee;

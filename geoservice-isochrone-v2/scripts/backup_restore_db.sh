@@ -104,12 +104,14 @@ TABLES_L3='
   public.park_proposal
   public.ndvi_job
   public.ndvi_observation
+  public.vegetation_job
 '
 
 # Level 4: FK to Level 0-3
 TABLES_L4='
   public.parc_prefecture
   public.ndvi_result
+  public.vegetation_results
 '
 
 TABLES_CORE="${TABLES_L0} ${TABLES_L1} ${TABLES_L2} ${TABLES_L3} ${TABLES_L4}"

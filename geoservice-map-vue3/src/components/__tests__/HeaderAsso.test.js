@@ -62,15 +62,15 @@ describe('HeaderAsso.vue : feature flag NDVI', () => {
   it('affiche les liens NDVI (navigation principale et plan du site) quand le flag est actif', async () => {
     const wrapper = await mountWithFlag('true')
 
-    expect(wrapper.findAll('a[href="/ndvi"]')).toHaveLength(2)
-    expect(wrapper.find('header nav a[href="/ndvi"]').exists()).toBe(true)
-    expect(wrapper.find('footer nav a[href="/ndvi"]').exists()).toBe(true)
+    expect(wrapper.findAll('a[href="/vegetation"]')).toHaveLength(2)
+    expect(wrapper.find('header nav a[href="/vegetation"]').exists()).toBe(true)
+    expect(wrapper.find('footer nav a[href="/vegetation"]').exists()).toBe(true)
   })
 
   it('masque les deux liens NDVI quand le flag est inactif, sans toucher aux autres', async () => {
     const wrapper = await mountWithFlag('false')
 
-    expect(wrapper.find('a[href="/ndvi"]').exists()).toBe(false)
+    expect(wrapper.find('a[href="/vegetation"]').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('NDVI')
     expect(wrapper.find('header nav a[href="/stats"]').exists()).toBe(true)
     expect(wrapper.find('footer nav a[href="/stats"]').exists()).toBe(true)

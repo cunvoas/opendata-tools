@@ -19,8 +19,8 @@ import org.springframework.stereotype.Service;
 
 import com.github.cunvoas.geoserviceisochrone.config.property.ApplicationBusinessProperties;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.GeoJsonCadastreController;
-import com.github.cunvoas.geoserviceisochrone.controller.geojson.NdviController;
-import com.github.cunvoas.geoserviceisochrone.controller.geojson.NdviController.NdviSummaries;
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.VegetationController;
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.VegetationController.VegetationSummaries;
 import com.github.cunvoas.geoserviceisochrone.controller.rest.analytics.StatsSurfaceJson;
 import com.github.cunvoas.geoserviceisochrone.model.geojson.GeoJsonRoot;
 import com.github.cunvoas.geoserviceisochrone.model.opendata.Cadastre;
@@ -63,14 +63,14 @@ public class ServicePublicationExporter {
             CadastreRepository cadastreRepository,
             GeoJsonCadastreController geoJsonCadastreController,
             GeoMapServiceV2 geoMapServiceV2,
-            NdviController ndviController) {
+            VegetationController vegetationController) {
         this.objectMapper = objectMapper;
         this.applicationBusinessProperties = applicationBusinessProperties;
         this.serviceReadReferences = serviceReadReferences;
         this.cadastreRepository = cadastreRepository;
         this.geoJsonCadastreController = geoJsonCadastreController;
         this.geoMapServiceV2 = geoMapServiceV2;
-        this.ndviController = ndviController;
+        this.vegetationController = vegetationController;
     }
 
 	private final ApplicationBusinessProperties applicationBusinessProperties;
@@ -83,7 +83,7 @@ public class ServicePublicationExporter {
 	
 	private final GeoMapServiceV2 geoMapServiceV2;
 
-	private final NdviController ndviController;
+	private final VegetationController vegetationController;
 	
 
 
@@ -176,32 +176,31 @@ public class ServicePublicationExporter {
 	}
 	
 	/**
-	 * Écrit les JSON NDVI publics d'un EPCI pour une année : un fichier pour l'EPCI et un par commune
+	 * Écrit les JSON NDVI publics d'un EPCI : un fichier pour l'EPCI et un par commune
 	 * ayant des mesures (une commune sans fichier est affichée « NDVI non disponible » par le front).
 	 * @param com2co communauté de communes
-	 * @param annee année de référence
 	 * @return les fichiers écrits : celui de l'EPCI, puis ceux des communes
 	 * @throws IOException en cas d'erreur d'écriture
 	 */
-	public List<File> writeNdviJson(CommunauteCommune com2co, Integer annee) throws IOException {
+	public List<File> writeVegetationJson(CommunauteCommune com2co) throws IOException {
 		List<File> written = new ArrayList<>();
 		String path = applicationBusinessProperties.getJsonFileFolder()+"/data/ndvi/"+String.valueOf(com2co.getId());
 		File folder = new File(path);
 		folder.mkdirs();
 
-		NdviSummaries summaries = ndviController.summaries(annee, com2co.getId());
-		File file = new File(folder, "ndvi_"+String.valueOf(annee)+"_"+String.valueOf(com2co.getId())+".json");
+		VegetationSummaries summaries = vegetationController.summaries(com2co.getId());
+		File file = new File(folder, "ndvi_"+String.valueOf(com2co.getId())+".json");
 		objectMapper.writeValue(file, summaries);
 		written.add(file);
 
 		for (City city : com2co.getCities()) {
-			NdviSummaries citySummaries = ndviController.summaries(annee, null, city.getInseeCode());
+			VegetationSummaries citySummaries = vegetationController.summaries(null, city.getInseeCode());
 			if (citySummaries.withNdvi() == 0) {
 				continue;
 			}
 			File cityFolder = new File(folder, city.getInseeCode());
 			cityFolder.mkdirs();
-			File cityFile = new File(cityFolder, "ndvi_"+String.valueOf(annee)+"_"+city.getInseeCode()+".json");
+			File cityFile = new File(cityFolder, "ndvi_"+city.getInseeCode()+".json");
 			objectMapper.writeValue(cityFile, citySummaries);
 			written.add(cityFile);
 		}
