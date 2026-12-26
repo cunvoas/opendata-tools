@@ -130,8 +130,8 @@ class TestExportDashboardService {
 		Files.writeString(root.resolve("data/stats/com2co/1/stats_c2c_1_suburbs_2025.json"), "{}");
 		Files.writeString(root.resolve("data/stats/com2co/1/stats_c2c_1_all_2025.json"), "{}");
 		Files.writeString(root.resolve("data/stats/59/" + insee + "/stats_" + insee + "_2025.json"), "{}");
-		Files.writeString(root.resolve("data/ndvi/1/ndvi_2025_1.json"), "{}");
-		Files.writeString(root.resolve("data/ndvi/1/" + insee + "/ndvi_2025_" + insee + ".json"), "{}");
+		Files.writeString(root.resolve("data/ndvi/1/ndvi_1.json"), "{}");
+		Files.writeString(root.resolve("data/ndvi/1/" + insee + "/ndvi_" + insee + ".json"), "{}");
 		Files.writeString(root.resolve("geojson/parkOutline/1/parkOutline_2025_1.json"), "{}");
 		Files.writeString(root.resolve("geojson/isochrones/1/isochrone_2025_1.json"), "{}");
 		Files.writeString(root.resolve("geojson/carres/1/carre_2025_1.json"), "{}");

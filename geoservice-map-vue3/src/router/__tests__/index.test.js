@@ -19,18 +19,18 @@ describe('router : écran NDVI derrière le feature flag VITE_FEATURE_NDVI', () 
     vi.resetModules();
   });
 
-  it('déclare la route /ndvi quand le flag est actif', async () => {
+  it('déclare la route /vegetation quand le flag est actif', async () => {
     const router = await loadRouter('true');
 
-    expect(router.hasRoute('ndvi')).toBe(true);
-    expect(router.resolve('/ndvi').name).toBe('ndvi');
+    expect(router.hasRoute('vegetation')).toBe(true);
+    expect(router.resolve('/vegetation').name).toBe('vegetation');
   });
 
-  it('redirige /ndvi vers /carte quand le flag est inactif', async () => {
+  it('redirige /vegetation vers /carte quand le flag est inactif', async () => {
     const router = await loadRouter('false');
 
-    expect(router.hasRoute('ndvi')).toBe(false);
-    await router.push('/ndvi');
+    expect(router.hasRoute('vegetation')).toBe(false);
+    await router.push('/vegetation');
     expect(router.currentRoute.value.path).toBe('/carte');
   });
 

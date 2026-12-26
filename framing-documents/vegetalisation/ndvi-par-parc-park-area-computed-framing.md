@@ -1,5 +1,7 @@
 # Framing — NDVI par parc — colonne ParkAreaComputed
 
+> **Révision v1.4 (2026-12-22)** — Ce cadrage est conservé comme historique. L'implémentation actuelle porte sur `VegetationResults` (`vegetation_results`) et `VegetationJob` (`vegetation_job`) pour les cibles `ParcEtJardin` (`ParcEtJardin.id`), `IrisShape` (`IrisShape.fid`) et `Cadastre` (`Cadastre.idInsee`), avec quatre indices (NDVI, NDRE, GNDVI, SAVI), sans année. `ParkAreaComputed` ne porte plus de mesures de végétation. Voir `geoservice-isochrone-v2/README.md`, `docs/copernicus-ndvi-oauth.md` et `sequence-vegetation-controller.md`.
+>
 **Epic :** NDVI par parc — colonne ParkAreaComputed (slug : `ndvi-par-parc-park-area-computed`)
 **Product Owner :** cunvoas · **Trimestre cible :** T4 2026 · **Statut :** implémenté — révision v1.3
 

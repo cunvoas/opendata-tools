@@ -7,7 +7,7 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.Date;
-import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,35 +18,34 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.CadastreView;
+import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.IrisView;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ParkGardenView;
 import com.github.cunvoas.geoserviceisochrone.controller.geojson.view.ParkView;
-import com.github.cunvoas.geoserviceisochrone.model.isochrone.NdviResult;
-import com.github.cunvoas.geoserviceisochrone.model.isochrone.NdviResultObjectType;
-import com.github.cunvoas.geoserviceisochrone.model.isochrone.ParkArea;
-import com.github.cunvoas.geoserviceisochrone.repo.NdviResultRepository;
+import com.github.cunvoas.geoserviceisochrone.model.vegetation.VegetationResultObjectType;
+import com.github.cunvoas.geoserviceisochrone.model.vegetation.VegetationResults;
+import com.github.cunvoas.geoserviceisochrone.repo.vegetation.VegetationResultsRepository;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class TestGeoMapServiceV2Vegetation {
 
 	@Mock
-	private NdviResultRepository ndviResultRepository;
+	private VegetationResultsRepository vegetationResultsRepository;
 
 	private GeoMapServiceV2 tested;
 
 	@BeforeEach
 	void setUp() {
 		tested = new GeoMapServiceV2();
-		ReflectionTestUtils.setField(tested, "ndviResultRepository", ndviResultRepository);
+		ReflectionTestUtils.setField(tested, "vegetationResultsRepository", vegetationResultsRepository);
 	}
 
-	private static NdviResult result() {
-		NdviResult r = new NdviResult();
-		r.setObjectType(NdviResultObjectType.PARK_AREA_COMPUTED);
-		r.setParkAreaComputedId(7L);
-		r.setSampleCount(120);
-		r.setPeriodStart(new Date(1000L));
-		r.setPeriodEnd(new Date(3000L));
+	private static VegetationResults result() {
+		VegetationResults r = new VegetationResults();
+		r.setTypeObjet(VegetationResultObjectType.PARC_ET_JARDIN);
+		r.setParcEtJardinId(7L);
+		r.setNdviAcquisitionDate(new Date(3000L));
 		r.setNdviMean(new BigDecimal("0.50"));
 		r.setNdviMin(new BigDecimal("0.20"));
 		r.setNdviMax(new BigDecimal("0.80"));
@@ -66,19 +65,13 @@ class TestGeoMapServiceV2Vegetation {
 		return r;
 	}
 
-	private static ParkArea parkArea() {
-		ParkArea pa = new ParkArea();
-		pa.setId(7L);
-		return pa;
-	}
-
 	@Test
 	void la_vue_de_parc_expose_les_quatre_indices_et_l_evaluation() {
-		when(ndviResultRepository.findByObjectTypeAndParkAreaComputedIdOrderByPeriodEndAsc(
-				NdviResultObjectType.PARK_AREA_COMPUTED, 7L)).thenReturn(List.of(result()));
+		when(vegetationResultsRepository.findByTypeObjetAndParcEtJardinId(
+				VegetationResultObjectType.PARC_ET_JARDIN, 7L)).thenReturn(Optional.of(result()));
 		ParkGardenView pv = new ParkGardenView();
 
-		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, parkArea());
+		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, 7L);
 
 		assertEquals(new BigDecimal("0.50"), pv.getNdviMean());
 		assertEquals(new BigDecimal("0.30"), pv.getSaviMean());
@@ -94,13 +87,11 @@ class TestGeoMapServiceV2Vegetation {
 	}
 
 	@Test
-	void la_vue_parc_utilise_la_derniere_mesure() {
-		NdviResult ancien = result();
-		ancien.setSaviMean(new BigDecimal("0.10"));
-		NdviResult recent = result();
-		recent.setSaviMean(new BigDecimal("0.60"));
-		when(ndviResultRepository.findByObjectTypeAndParkAreaComputedIdOrderByPeriodEndAsc(
-				NdviResultObjectType.PARK_AREA_COMPUTED, 7L)).thenReturn(List.of(ancien, recent));
+	void la_vue_parc_expose_la_mesure() {
+		VegetationResults result = result();
+		result.setSaviMean(new BigDecimal("0.60"));
+		when(vegetationResultsRepository.findByTypeObjetAndParcEtJardinId(
+				VegetationResultObjectType.PARC_ET_JARDIN, 7L)).thenReturn(Optional.of(result));
 		ParkView pv = new ParkView();
 
 		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, 7L);
@@ -111,22 +102,58 @@ class TestGeoMapServiceV2Vegetation {
 
 	@Test
 	void sans_mesure_la_vue_reste_vide() {
-		when(ndviResultRepository.findByObjectTypeAndParkAreaComputedIdOrderByPeriodEndAsc(
-				NdviResultObjectType.PARK_AREA_COMPUTED, 7L)).thenReturn(List.of());
+		when(vegetationResultsRepository.findByTypeObjetAndParcEtJardinId(
+				VegetationResultObjectType.PARC_ET_JARDIN, 7L)).thenReturn(Optional.empty());
 		ParkGardenView pv = new ParkGardenView();
 
-		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, parkArea());
+		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, 7L);
 
 		assertNull(pv.getSaviMean());
 		assertNull(pv.getVegetationScore());
 	}
 
 	@Test
-	void zone_nulle_ne_declenche_aucune_requete() {
+	void identifiant_nul_ne_declenche_aucune_requete() {
 		ParkGardenView pv = new ParkGardenView();
 
-		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, (ParkArea) null);
+		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", pv, (Long) null);
 
 		assertNull(pv.getVegetationScore());
+	}
+
+	@Test
+	void la_vue_iris_expose_les_quatre_indices() {
+		VegetationResults result = result();
+		result.setTypeObjet(VegetationResultObjectType.IRIS);
+		result.setParcEtJardinId(null);
+		result.setIrisFid(42);
+		when(vegetationResultsRepository.findByTypeObjetAndIrisFid(
+				VegetationResultObjectType.IRIS, 42)).thenReturn(Optional.of(result));
+		IrisView view = new IrisView();
+
+		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", view, 42);
+
+		assertEquals(new BigDecimal("0.50"), view.getNdviMean());
+		assertEquals(new BigDecimal("0.45"), view.getGndviMean());
+		assertEquals(new BigDecimal("0.30"), view.getNdreMean());
+		assertEquals(new BigDecimal("0.30"), view.getSaviMean());
+		assertEquals("Couvert faible / Pelouse ouverte ou arbustif jeune", view.getVegetationRecouvrement());
+	}
+
+	@Test
+	void la_vue_cadastre_expose_les_quatre_indices() {
+		VegetationResults result = result();
+		result.setTypeObjet(VegetationResultObjectType.CADASTRE);
+		result.setParcEtJardinId(null);
+		result.setCadastreId("59350");
+		when(vegetationResultsRepository.findByTypeObjetAndCadastreId(
+				VegetationResultObjectType.CADASTRE, "59350")).thenReturn(Optional.of(result));
+		CadastreView view = new CadastreView();
+
+		ReflectionTestUtils.invokeMethod(tested, "applyVegetation", view, "59350");
+
+		assertEquals(new BigDecimal("0.50"), view.getNdviMean());
+		assertEquals(new BigDecimal("0.30"), view.getSaviMean());
+		assertEquals("Élevée", view.getVegetationConfiance());
 	}
 }

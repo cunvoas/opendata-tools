@@ -30,7 +30,7 @@ import com.github.cunvoas.geoserviceisochrone.repo.admin.AssociationRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.admin.ComputeJobIrisRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.admin.ComputeJobRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.admin.ContributeurRepository;
-import com.github.cunvoas.geoserviceisochrone.repo.admin.NdviJobRepository;
+import com.github.cunvoas.geoserviceisochrone.repo.admin.VegetationJobRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.CadastreRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.CommunauteCommuneRepository;
 import com.github.cunvoas.geoserviceisochrone.repo.reference.Filosofil200mRepository;
@@ -56,7 +56,7 @@ class TestDashboadService {
 	@Mock private FeatureFlippingProperties featureFlippingProperties;
 	@Mock private ComputeJobRepository computeJobRepository;
 	@Mock private ComputeJobIrisRepository computeJobIrisRepository;
-	@Mock private NdviJobRepository ndviJobRepository;
+	@Mock private VegetationJobRepository vegetationJobRepository;
 
 	@InjectMocks
 	private DashboadService tested;
@@ -74,7 +74,7 @@ class TestDashboadService {
 		when(parkAreaRepository.count()).thenReturn(18L);
 		when(parkEntranceRepository.count()).thenReturn(19L);
 		when(parkJardinRepository.count()).thenReturn(20L);
-		when(ndviJobRepository.countByStatus(ComputeJobStatusEnum.TO_PROCESS)).thenReturn(21L);
+		when(vegetationJobRepository.countByStatus(ComputeJobStatusEnum.TO_PROCESS)).thenReturn(21L);
 		when(computeJobIrisRepository.countByStatus(ComputeJobStatusEnum.TO_PROCESS)).thenReturn(22L);
 		when(computeJobRepository.countByStatus(ComputeJobStatusEnum.TO_PROCESS)).thenReturn(23L);
 	}
@@ -92,7 +92,7 @@ class TestDashboadService {
 		cache.add(new DashboardCache(DashboardCache.PARC_CHCK, 18L));
 		cache.add(new DashboardCache(DashboardCache.PARC_ENTREE, 19L));
 		cache.add(new DashboardCache(DashboardCache.PARC_REF, 20L));
-		cache.add(new DashboardCache(DashboardCache.NDVI_JOB_PENDING, 21L));
+		cache.add(new DashboardCache(DashboardCache.VEGETATION_JOB_PENDING, 21L));
 		cache.add(new DashboardCache(DashboardCache.IRIS_JOB_PENDING, 22L));
 		if (withComputeJob) {
 			cache.add(new DashboardCache(DashboardCache.COMPUTE_JOB_PENDING, 23L));

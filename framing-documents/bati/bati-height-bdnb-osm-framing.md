@@ -14,7 +14,7 @@
 - **S05 — Modèle de données bâti** : table(s) dédiée(s) du schéma `bati` portant géométrie, hauteur, nombre de niveaux, source (BDNB / OSM / heuristique), millésime, horodatage d'import, identifiant source.
 - **S06 — File de batch `bati_job` et service planifié dédié** : même gestion que carre et Copernicus — statuts `TO_PROCESS` → `IN_PROCESS` → `PROCESSED` / `IN_ERROR`, clé d'idempotence, non-doublon en file, recyclage des jobs bloqués, reprise des erreurs, feature flipping.
 - **S07 — API REST de gestion de batch par lot** : dépôt de demandes (lot national ou département + source), suivi d'avancement (compteurs `toProcess` / `inProcess` / `processed` / `inError`), jeton + droits, sur le patron `/mvc/ajax/jobs/api` (carre, NDVI, LiDAR).
-- **S08 — Écran de suivi du batch** : page d'avancement dans l'app `bati`, sur le patron `computeProgress` / `ndviProgress` / `lidarProgress`.
+- **S08 — Écran de suivi du batch** : page d'avancement dans l'app `bati`, sur le patron `computeProgress` / `vegetationProgress` / `lidarProgress`.
 - **S09 — Arbitrage des hauteurs entre sources** : règle de precedence BDNB / OSM et heuristique documentée `nb_niveaux × ~3 m` quand la hauteur est absente.
 - **S10 — API de lecture des hauteurs (LAN)** : contrat REST versionné par territoire, consommable ultérieurement par `geoservice-isochrone-v2`.
 
@@ -40,7 +40,7 @@
   - `raises` : IS03, IS07 · `requires` : CA02
 - **IM04 — Acquisition OSM/Overpass par zones bornées** : découpage du territoire en requêtes bornées (areas + timeout), accumulation par lots puis écriture massive, avec hétérogénéité de couverture et de tags.
   - `raises` : IS04, IS07 · `requires` : CA03
-- **IM05 — File `bati_job` et batch planifié dédié** : mêmes statuts et même résilience que `ndvi_job` (carre/Copernicus) — idempotence, recyclage `IN_PROCESS`, reprise `IN_ERROR`, feature flipping.
+- **IM05 — File `bati_job` et batch planifié dédié** : mêmes statuts et même résilience que `vegetation_job` (carre/Copernicus) — idempotence, recyclage `IN_PROCESS`, reprise `IN_ERROR`, feature flipping.
   - `raises` : IS05, IS06 · `requires` : CA05, CA09
 - **IM06 — API REST de gestion de batch par lot et écran de suivi** : dépôt de demandes (lot national/département + source), compteurs `toProcess` / `inProcess` / `processed` / `inError`, jeton + droits `ADMINISTRATOR`, découpage territorial en lecture seule sur le schéma isochrone (`city`, `com2co`).
   - `raises` : IS06, IS08 · `requires` : CA06, CA07, CA09
@@ -85,7 +85,7 @@
 - **D05 — File `bati_job` et batch planifié sur le patron carre/Copernicus** : statuts `TO_PROCESS` → `IN_PROCESS` → `PROCESSED` / `IN_ERROR`, clé d'idempotence (lot + source) sans doublon en file, marquage `IN_PROCESS` avant traitement, recyclage des jobs bloqués, reprise quotidienne des `IN_ERROR`, consommation par lots planifiés, feature flipping `false` par défaut.
   - `addresses` : IS01, IS05 · `requires` : CA05, CA09
   - **D05.1 — Paramètres d'exécution** : à arbitrer au raffinement — taille de lot, intervalle de polling, timeouts, seuils de recyclage, en configuration externalisée.
-- **D06 — API REST de gestion de batch par lot + écran de suivi** : dépôt de demande sur un **lot** (national ou département) et une **source** (BDNB, OSM), réponse `202` avec compteurs `toProcess` / `inProcess` / `processed` / `inError`, jeton + droits `ADMINISTRATOR`, écran sur le patron `computeProgress` / `ndviProgress` / `lidarProgress`.
+- **D06 — API REST de gestion de batch par lot + écran de suivi** : dépôt de demande sur un **lot** (national ou département) et une **source** (BDNB, OSM), réponse `202` avec compteurs `toProcess` / `inProcess` / `processed` / `inError`, jeton + droits `ADMINISTRATOR`, écran sur le patron `computeProgress` / `vegetationProgress` / `lidarProgress`.
   - `addresses` : IS05, IS06, IS08 · `requires` : CA06, CA09
   - **D06.1 — Lecture territoriale sans dépendance fragile** : le découpage lit `city` / `com2co` du schéma isochrone en lecture seule, sans clé étrangère ; à arbitrer au raffinement — requêtes nommées tolérantes aux renommages vs duplication d'un référentiel minimal dans `bati`.
     - `requires` : CA07
@@ -108,7 +108,7 @@
   - `implements` : IM02, IM07, D02, D03, D07, D07.1, D07.2 · `is realized by` : AV01, AV02, AV05
 - **CA05 — File `bati_job` et batch planifié résilient** : service planifié consommant la file par lots avec idempotence (lot + source), marquage `IN_PROCESS` avant traitement, recyclage des jobs bloqués, reprise quotidienne des `IN_ERROR`, découplé des batches de l'app isochrone qui tourne sur la même instance.
   - `implements` : IM05, D05, D05.1 · `is realized by` : AV03, AV04
-- **CA06 — API REST de gestion de batch et écran de suivi** : dépôt de demande par lot + source avec jeton et droits `ADMINISTRATOR`, réponse `202` avec compteurs `toProcess` / `inProcess` / `processed` / `inError`, page d'avancement sur le patron `computeProgress` / `ndviProgress` / `lidarProgress`.
+- **CA06 — API REST de gestion de batch et écran de suivi** : dépôt de demande par lot + source avec jeton et droits `ADMINISTRATOR`, réponse `202` avec compteurs `toProcess` / `inProcess` / `processed` / `inError`, page d'avancement sur le patron `computeProgress` / `vegetationProgress` / `lidarProgress`.
   - `implements` : IM06, D06, D06.1 · `is realized by` : AV03
 - **CA07 — Lecture territoriale en lecture seule sur le schéma isochrone** : requêtes `SELECT` vers `city` / `com2co` du schéma voisin, sans clé étrangère ni écriture, tolérance explicite aux changements du schéma non contrôlé par cet epic.
   - `implements` : IM06, D02, D06.1 · `is realized by` : AV06
@@ -416,10 +416,10 @@ Scenario 07.5 : millésime absente
 ### Ancrage code vérifié (`geoservice-isochrone-v2`)
 
 - Patron de chargement massif : `src/test/resources/sql/massImportCarreau200mSeuls.sql` — `COPY` (13,7 M lignes / 38 s), `INSERT … SELECT` de conversion, `VACUUM (FULL, ANALYZE)`, `REINDEX`, gain ×528 vs `MassGeoJsonIntegratorParser`.
-- Patron batch file : `extern/ndvi/NdviBatchJobService.java` (`ndvi_job`, statuts, idempotence, `@Scheduled`, `recycleUndoneJobs`, `recycleErrorJobs`) et `service/compute/BatchJobService.java` (carre).
-- API batch : `controller/rest/ComputeJobRestControler.java` (`/mvc/ajax/jobs/api`, `/ndvi/request`, `/lidar/request`, jeton `TokenManagement`, droits `ADMINISTRATOR` / `ASSO_MANAGER`).
-- Écrans de suivi : `controller/mvc/admin/ComputeJobControler.java` (`computeProgress`, `ndviProgress`, `lidarProgress`).
-- Client externe : `extern/ndvi/ClientCopernicusNdvi.java` (Spring `RestClient`, configuration par propriétés).
+- Patron batch file : `extern/vegetation/VegetationBatchJobService.java` (`vegetation_job`, statuts, idempotence, `@Scheduled`, `recycleUndoneJobs`, `recycleErrorJobs`) et `service/compute/BatchJobService.java` (carre).
+- API batch : `controller/rest/ComputeJobRestControler.java` (`/mvc/ajax/jobs/api`, `/vegetation/request`, `/lidar/request`, jeton `TokenManagement`, droits `ADMINISTRATOR` / `ASSO_MANAGER`).
+- Écrans de suivi : `controller/mvc/admin/ComputeJobControler.java` (`computeProgress`, `vegetationProgress`, `lidarProgress`).
+- Client externe : `extern/vegetation/VegetationClientCopernicus.java` (Spring `RestClient`, configuration par propriétés).
 - Stack : Spring Boot 4.2.0, Java 21, PostgreSQL + Hibernate Spatial + JTS, Flyway, `ddl-auto: none` en prod.
 
 ## DOCUMENT METADATA
@@ -435,7 +435,7 @@ Scenario 07.5 : millésime absente
 | Application cible | nouvelle app Spring Boot `geoservice-bati`, LAN uniquement |
 | Base | instance PostgreSQL partagée, schéma applicatif `bati` |
 | Feature flipping | batch bâti `false` par défaut |
-| Patterns batch | carre (`BatchJobService`) + Copernicus (`NdviBatchJobService`) |
+| Patterns batch | carre (`BatchJobService`) + Copernicus (`VegetationBatchJobService`) |
 | Charge | chargement massif privilégié (`COPY`, patron `massImportCarreau200mSeuls.sql`) |
 | Décisions ouvertes (raffinement) | D01.1 (profils, OpenBao non déployé), D03.1, D03.2, D04.1, D05.1, D06.1, D07.1 (PO), D07.2 |
 | Documents liés | `building-height-data-sources-framing.md` (source amont) |

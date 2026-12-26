@@ -5,7 +5,7 @@
         
         <div class="border-2 border-transparent mt-4">
             <div class="text-center relative z-10">
-                <Isochrone msg="Cartographie des parcs" :location="location" @colorblind-mode-changed="updateColorblindMode" @parcs-visibility-changed="updateParcsLegend" @ndvi-mode-changed="updateNdviLegend" />
+                <Isochrone msg="Cartographie des parcs" :location="location" @colorblind-mode-changed="updateColorblindMode" @parcs-visibility-changed="updateParcsLegend" @vegetation-mode-changed="updateVegetationLegend" />
             </div>
         </div>
     </div>
@@ -122,8 +122,8 @@ export default {
         updateParcsLegend(isShowParcs) {
             this.showParcsLegend = isShowParcs;
         },
-        updateNdviLegend(isNdviMode) {
-            this.showNdviLegend = isNdviMode;
+        updateVegetationLegend(isVegetationMode) {
+            this.showNdviLegend = isVegetationMode;
         }
     }
 };

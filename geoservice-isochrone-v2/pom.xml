@@ -13,7 +13,7 @@
   
   <groupId>com.github.cunvoas</groupId>
   <artifactId>geoservice-isochrone</artifactId>
-  <version>2.1.9</version>
+  <version>2.1.10</version>
   <name>geoservice-isochrone-v2</name>
 
   <licenses>
@@ -40,7 +40,7 @@
       <dependency>
         <groupId>org.json</groupId>
         <artifactId>json</artifactId>
-        <version>20260814</version>
+        <version>20261213</version>
       </dependency>
       <dependency>
         <groupId>org.apache.tomcat.embed</groupId>
@@ -303,9 +303,26 @@
   
   <build>
     <resources>
+      <!-- filtering des yml uniquement : @project.version@ + évite de filtrer les binaires -->
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>true</filtering>
+        <includes>
+          <include>**/application*.yml</include>
+        </includes>
+        <excludes>
+          <exclude>**/application-dev.yml</exclude>
+          <exclude>**/application-pi*.yml</exclude>
+          <exclude>**/application-nuc.yml</exclude>
+          <exclude>**/application-rep.yml</exclude>
+          <exclude>**/application-secret.yml</exclude>
+          <exclude>**/*.secret*</exclude>
+        </excludes>
+      </resource>
       <resource>
         <directory>src/main/resources</directory>
         <excludes>
+          <exclude>**/application*.yml</exclude>
           <exclude>**/application-dev.yml</exclude>
           <exclude>**/application-pi*.yml</exclude>
           <exclude>**/application-nuc.yml</exclude>

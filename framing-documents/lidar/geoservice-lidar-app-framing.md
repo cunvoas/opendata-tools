@@ -353,7 +353,7 @@ Scenario 06.3 : documentation des impacts du code non commité
 ### Ancrage code vérifié
 
 - Implémentation non commitée isochrone : `extern/lidar/`, `controller/geojson/LidarController.java`, `controller/rest/ComputeJobRestControler.java` (`/lidar/request`), `controller/mvc/admin/ComputeJobControler.java` (`lidarProgress`), `db/migration/v2.2.5_lidar_tables.sql`.
-- Patrons batch et API : `extern/ndvi/NdviBatchJobService.java`, `service/compute/BatchJobService.java`, `controller/rest/ComputeJobRestControler.java` (`/mvc/ajax/jobs/api`).
+- Patrons batch et API : `extern/vegetation/VegetationBatchJobService.java`, `service/compute/BatchJobService.java`, `controller/rest/ComputeJobRestControler.java` (`/mvc/ajax/jobs/api`).
 - Référentiel territorial lu : `public.park_area`, `public.parc_jardin`, `public.park_area_computed`, `public.city`, `public.adm_com2commune` ; reprojection `ST_Transform` (`ParkJardinRepository.toLambert93Wkt`).
 - Stack : Spring Boot 4.2.0, Java 21, PostgreSQL + PostGIS, Hibernate Spatial, JTS 1.20.0, Flyway, Guava `RateLimiter`.
 

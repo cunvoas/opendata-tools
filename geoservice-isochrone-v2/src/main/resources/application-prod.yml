@@ -50,6 +50,14 @@ application:
     senderEmail: ${MAILJET_EMAIL}
     senderName: ${MAILJET_NAME}
     attachementPath: /var/isochrone/mail
+  ndvi:
+    # Quota gratuit CDSE : 10 000 requêtes et 10 000 PU par mois (reset le 1er du mois).
+    # https://documentation.dataspace.copernicus.eu/Quotas.html
+    monthly-quota: 10000
+    batch:
+      # Cadence minimale : le limiteur CDSE (2 req/s, 120 req/min) reste le seul frein.
+      delay-seconds: 1
+      initial-delay-seconds: 15
   git:
     localPath: ${MOUNT_PATH}/isochrone/data
     username: ${GIT_USERNAME}
