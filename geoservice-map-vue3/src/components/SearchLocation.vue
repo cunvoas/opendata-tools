@@ -7,6 +7,7 @@
             id="selRegion"
             list="regionsList"
             v-model="regionSearch"
+            @input="handleRegionSearchChange($event, false)"
             @change="handleRegionSearchChange"
             placeholder="Rechercher une région..."
             title="Région : saisir pour rechercher, puis choisir dans la liste"
@@ -19,6 +20,7 @@
             id="selCom2co"
             list="com2cosList"
             v-model="com2coSearch"
+            @input="handleCom2coSearchChange($event, false)"
             @change="handleCom2coSearchChange"
             :disabled="!selectedRegion"
             placeholder="Rechercher une intercommunalité..."
@@ -32,6 +34,7 @@
             id="selCity"
             list="citiesList"
             v-model="citySearch"
+            @input="handleCitySearchChange($event, false)"
             @change="handleCitySearchChange"
             :disabled="!selectedCom2co"
             placeholder="Rechercher une commune..."
@@ -304,12 +307,12 @@ export default {
                 return [];
             }
         }, 350),
-        handleRegionSearchChange(event) {
+        handleRegionSearchChange(event, restoreOnNoMatch = true) {
             const target = this.normalize(event.target.value);
             const region = this.sortedRegions.find(r => this.normalize(r.name) === target);
             if (!region) {
-                // Saisie libre : on restaure la région réellement sélectionnée.
-                this.regionSearch = this.selectedRegionName || '';
+                // Saisie libre : on restaure la région réellement sélectionnée (uniquement à la validation).
+                if (restoreOnNoMatch) this.regionSearch = this.selectedRegionName || '';
                 return;
             }
             this.selectedRegion = region.id;
@@ -327,12 +330,12 @@ export default {
             this.citySearch = '';
             this.fetchCom2cos();
         },
-        handleCom2coSearchChange(event) {
+        handleCom2coSearchChange(event, restoreOnNoMatch = true) {
             const target = this.normalize(event.target.value);
             const com2co = this.sortedCom2cos.find(c => this.normalize(c.name) === target);
             if (!com2co) {
-                // Saisie libre : on restaure l'EPCI réellement sélectionné.
-                this.com2coSearch = this.selectedCom2coName || '';
+                // Saisie libre : on restaure l'EPCI réellement sélectionné (uniquement à la validation).
+                if (restoreOnNoMatch) this.com2coSearch = this.selectedCom2coName || '';
                 return;
             }
             this.selectCom2co(com2co);
@@ -408,14 +411,14 @@ export default {
             // Choix explicite d'une commune : les écrans qui filtrent par commune (ex. NDVI) rappellent leurs données.
             this.$emit('city-selected', loc);
         },
-        handleCitySearchChange(event) {
+        handleCitySearchChange(event, restoreOnNoMatch = true) {
             const target = this.normalize(event.target.value);
             const city = this.sortedCities.find(c => this.normalize(this.cityLabel(c)) === target)
                 || this.sortedCities.find(c => this.normalize(c.name) === target);
             if (city) {
                 this.selectCity(city);
-            } else {
-                // Saisie libre : on restaure la commune réellement sélectionnée.
+            } else if (restoreOnNoMatch) {
+                // Saisie libre : on restaure la commune réellement sélectionnée (uniquement à la validation).
                 this.citySearch = this.selectedCityName || '';
             }
         },
